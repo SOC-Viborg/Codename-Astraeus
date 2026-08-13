@@ -1,0 +1,16 @@
+<Project Sdk="Aspire.AppHost.Sdk/13.2.4">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>3396d6a7-78ca-4dc0-bfbb-33220f25fd11</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Astraeus.Api\Astraeus.Api.csproj" />
+    <ProjectReference Include="..\Astraeus.Blazor\Astraeus.Blazor.csproj" />
+  </ItemGroup>
+
+</Project>
