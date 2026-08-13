@@ -1,4 +1,5 @@
 using Astraeus.Api.Extensions;
+using Astraeus.Api.Middlewares;
 
 namespace Astraeus.Api
 {
@@ -30,6 +31,9 @@ namespace Astraeus.Api
             app.UseAuthorization();
 
             app.UseSwaggerServices();
+
+            // Global exception handling middleware
+            app.UseMiddleware<ApiExceptionMiddleware>();
 
             app.MapControllers();
 

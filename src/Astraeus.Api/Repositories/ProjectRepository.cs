@@ -1,39 +1,40 @@
 ﻿using Astraeus.Api.Data;
 using Astraeus.Api.Models.Database;
+using Microsoft.EntityFrameworkCore;
 
 namespace Astraeus.Api.Repositories
 {
     public class ProjectRepository(AppDbContext dbContext)
     {
-        public void AddProject(ProjectEntity project)
+        public async Task AddProject(ProjectEntity project)
         {
-            dbContext.Projects.Add(project);
-            dbContext.SaveChanges();
+            await dbContext.Projects.AddAsync(project);
+            await dbContext.SaveChangesAsync();
         }
 
-        public ProjectEntity? GetProjectById(Guid projectId)
+        public async Task<ProjectEntity?> GetProjectById(Guid projectId)
         {
-            return dbContext.Projects.FirstOrDefault(p => p.Id == projectId);
+            return await dbContext.Projects.FirstOrDefaultAsync(p => p.Id == projectId);
         }
 
-        public IEnumerable<ProjectEntity> GetAllProjects()
+        public async Task<IEnumerable<ProjectEntity>> GetAllProjects()
         {
-            return [.. dbContext.Projects];
+            return await dbContext.Projects.ToListAsync();
         }
 
-        public void UpdateProject(ProjectEntity project)
+        public async Task UpdateProject(ProjectEntity project)
         {
             dbContext.Projects.Update(project);
-            dbContext.SaveChanges();
+            await dbContext.SaveChangesAsync();
         }
 
-        public void DeleteProject(Guid projectId)
+        public async Task DeleteProject(Guid projectId)
         {
-            var project = dbContext.Projects.FirstOrDefault(p => p.Id == projectId);
+            var project = await dbContext.Projects.FirstOrDefaultAsync(p => p.Id == projectId);
             if (project != null)
             {
                 dbContext.Projects.Remove(project);
-                dbContext.SaveChanges();
+                await dbContext.SaveChangesAsync();
             }
         }
     }
