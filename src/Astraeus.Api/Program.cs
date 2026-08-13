@@ -14,6 +14,7 @@ namespace Astraeus.Api
             builder.Services.AddControllers();
 
             builder.Services.AddSwaggerServices();
+            builder.Services.AddDatabaseServices(builder.Configuration);
 
             var app = builder.Build();
 
