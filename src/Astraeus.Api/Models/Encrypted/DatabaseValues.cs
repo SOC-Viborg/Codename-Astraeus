@@ -1,4 +1,4 @@
-﻿namespace Astraeus.Api.Models.DataValue
+﻿namespace Astraeus.Api.Models.Encrypted
 {
     public class DatabaseValues
     {

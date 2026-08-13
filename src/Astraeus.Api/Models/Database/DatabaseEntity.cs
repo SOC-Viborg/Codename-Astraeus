@@ -1,4 +1,4 @@
-﻿using Astraeus.Api.Models.DataValue;
+﻿using Astraeus.Api.Models.Encrypted;
 
 namespace Astraeus.Api.Models.Database
 {
