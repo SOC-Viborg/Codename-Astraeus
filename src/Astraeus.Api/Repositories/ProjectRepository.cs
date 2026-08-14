@@ -6,10 +6,17 @@ namespace Astraeus.Api.Repositories
 {
     public class ProjectRepository(AppDbContext dbContext)
     {
-        public async Task AddProject(ProjectEntity project)
+        public async Task<ProjectEntity> AddProject(ProjectEntity project)
         {
             await dbContext.Projects.AddAsync(project);
             await dbContext.SaveChangesAsync();
+
+            return project;
+        }
+
+        public async Task<bool> IsNameUnique(string name, Guid? ownerId)
+        {
+            return !await dbContext.Projects.AnyAsync(p => p.Name == name && p.OwnerId == ownerId);
         }
 
         public async Task<ProjectEntity?> GetProjectById(Guid projectId)
@@ -27,6 +34,18 @@ namespace Astraeus.Api.Repositories
             dbContext.Projects.Update(project);
             await dbContext.SaveChangesAsync();
         }
+
+        //public async Task<int> FindRandomValidPort(int[]? reservedPorts = null)
+        //{
+        //    reservedPorts ??= [];
+        //    var random = new Random();
+        //    int port;
+        //    do
+        //    {
+        //        port = random.Next(10240, 65535);
+        //    } while (reservedPorts.Contains(port) || await dbContext.Projects.AnyAsync(p => p.ContainerPort == port));
+        //    return port;
+        //}
 
         public async Task DeleteProject(Guid projectId)
         {

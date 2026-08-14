@@ -15,6 +15,22 @@ namespace Astraeus.Api.Data
                 .HasMany(p => p.Databases)
                 .WithOne(d => d.Project)
                 .HasForeignKey(d => d.ProjectId);
+
+            modelBuilder.Entity<ProjectEntity>()
+               .Property(p => p.DatabaseVersion)
+               .HasConversion<string>();
+
+            modelBuilder.Entity<ProjectEntity>()
+                .HasIndex(p => new { p.OwnerId, p.Name })
+                .IsUnique();
+
+            //modelBuilder.Entity<ProjectEntity>()
+            //    .HasIndex(p => p.ContainerPort)
+            //    .IsUnique();
+
+            modelBuilder.Entity<DatabaseEntity>()
+                .HasIndex(p => new { p.ProjectId, p.Name })
+                .IsUnique();
         }
     }
 }

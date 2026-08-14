@@ -11,7 +11,7 @@ namespace Astraeus.Api.Extensions
 
             //services.AddScoped<UserRepository>();
             services.AddScoped<ProjectRepository>();
-            //services.AddScoped<DatabaseRepository>();
+            services.AddScoped<DatabaseRepository>();
 
             return services;
         }

@@ -1,4 +1,6 @@
-﻿namespace Astraeus.Shared.Enums
+﻿using System.Text.Json.Serialization;
+
+namespace Astraeus.Shared.Enums
 {
     public enum DatabaseType
     {

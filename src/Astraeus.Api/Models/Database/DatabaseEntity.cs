@@ -1,4 +1,5 @@
 ﻿using Astraeus.Api.Models.Encrypted;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Astraeus.Api.Models.Database
 {
@@ -8,6 +9,7 @@ namespace Astraeus.Api.Models.Database
         public required Guid ProjectId { get; set; }
 
         // Navigation properties
+        [NotMapped]
         public ProjectEntity Project { get; set; } = default!;
     }
 }

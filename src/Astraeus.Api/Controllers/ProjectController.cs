@@ -1,5 +1,5 @@
 ﻿using Astraeus.Api.Services;
-using Astraeus.Shared.Dtos;
+using Astraeus.Shared.Dtos.Requests;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Astraeus.Api.Controllers
@@ -21,5 +21,7 @@ namespace Astraeus.Api.Controllers
             await projectService.DeleteProject(request);
             return Ok();
         }
+
+
     }
 }

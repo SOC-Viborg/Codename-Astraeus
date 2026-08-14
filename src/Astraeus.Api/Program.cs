@@ -14,7 +14,8 @@ namespace Astraeus.Api
 
             builder.Services.AddControllers();
 
-            builder.Services.AddSwaggerServices();
+            builder.Services.AddOidcAuthentication(builder.Configuration);
+            builder.Services.AddSwaggerServices(builder.Configuration);
             builder.Services.AddDatabaseServices(builder.Configuration);
 
             builder.Services.AddApiRepositories();
@@ -28,6 +29,7 @@ namespace Astraeus.Api
 
             app.UseHttpsRedirection();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.UseSwaggerServices();

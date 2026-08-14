@@ -16,11 +16,16 @@ namespace Astraeus.Api.Data.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    OwnerId = table.Column<Guid>(type: "uuid", nullable: true),
                     Name = table.Column<string>(type: "text", nullable: false),
-                    Database = table.Column<int>(type: "integer", nullable: false),
+                    DatabaseVersion = table.Column<string>(type: "text", nullable: false),
                     ContainerId = table.Column<string>(type: "text", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    EncryptedDataValue = table.Column<byte[]>(type: "bytea", nullable: false),
+                    DataValueNonce = table.Column<byte[]>(type: "bytea", nullable: false),
+                    EncryptedDataKey = table.Column<byte[]>(type: "bytea", nullable: false),
+                    DataKeyNonce = table.Column<byte[]>(type: "bytea", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -69,9 +74,16 @@ namespace Astraeus.Api.Data.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Databases_ProjectId",
+                name: "IX_Databases_ProjectId_Name",
                 table: "Databases",
-                column: "ProjectId");
+                columns: new[] { "ProjectId", "Name" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Projects_OwnerId_Name",
+                table: "Projects",
+                columns: new[] { "OwnerId", "Name" },
+                unique: true);
         }
 
         /// <inheritdoc />
