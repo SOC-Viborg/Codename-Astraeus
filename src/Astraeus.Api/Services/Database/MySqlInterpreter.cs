@@ -1,14 +1,23 @@
-﻿using Astraeus.Api.Services.Docker;
+﻿using Astraeus.Api.Models.Configuration;
+using Astraeus.Api.Services.Docker;
+using Microsoft.Extensions.Options;
 using MySqlConnector;
 
 namespace Astraeus.Api.Services.Database
 {
     public class MySqlInterpreter : IDatabaseInterpreter
     {
+        private readonly NetworkSettings network;
+
+        public MySqlInterpreter(IOptions<NetworkSettings> network)
+        {
+            this.network = network.Value;
+        }
+
         public async Task<bool> IsReadyAsync(QueueParameters p, int port, CancellationToken ct)
         {
             // MySQL root user is always "root"
-            var cs = $"Server=localhost;Port={port};User=root;Password={p.AdminPassword};";
+            var cs = $"Server={network.Hostname};Port={port};User=root;Password={p.AdminPassword};";
 
             try
             {
@@ -24,7 +33,7 @@ namespace Astraeus.Api.Services.Database
 
         public async Task CreateDefaultDatabaseAndUserAsync(QueueParameters p, int port, CancellationToken ct)
         {
-            var adminCs = $"Server=localhost;Port={port};User=root;Password={p.AdminPassword};";
+            var adminCs = $"Server={network.Hostname};Port={port};User=root;Password={p.AdminPassword};";
 
             await using var conn = new MySqlConnection(adminCs);
             await conn.OpenAsync(ct);

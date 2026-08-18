@@ -18,6 +18,7 @@ namespace Astraeus.Api
             builder.Services.AddSwaggerServices(builder.Configuration);
             builder.Services.AddDatabaseServices(builder.Configuration);
 
+            builder.Services.AddApiConfiguration(builder.Configuration);
             builder.Services.AddApiRepositories();
             builder.Services.AddApiServices();
 

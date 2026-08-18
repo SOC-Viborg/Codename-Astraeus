@@ -1,4 +1,5 @@
-﻿using Astraeus.Api.Repositories;
+﻿using Astraeus.Api.Models.Configuration;
+using Astraeus.Api.Repositories;
 using Astraeus.Api.Services;
 using Astraeus.Api.Services.Database;
 using Astraeus.Api.Services.Docker;
@@ -7,6 +8,12 @@ namespace Astraeus.Api.Extensions
 {
     public static class ApiServiceExtensions
     {
+        public static IServiceCollection AddApiConfiguration(this IServiceCollection services, IConfiguration configuration)
+        {
+            services.Configure<NetworkSettings>(configuration.GetSection("Network"));
+
+            return services;
+        }
 
         public static IServiceCollection AddApiRepositories(this IServiceCollection services)
         {

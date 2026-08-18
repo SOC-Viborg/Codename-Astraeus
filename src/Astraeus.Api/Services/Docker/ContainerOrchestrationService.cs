@@ -1,14 +1,32 @@
-﻿using Astraeus.Api.Models.Database;
+﻿using Astraeus.Api.Models.Configuration;
+using Astraeus.Api.Models.Database;
 using Astraeus.Api.Models.Encrypted;
 using Astraeus.Api.Repositories;
 using Astraeus.Api.Services.Database;
 using Astraeus.Shared.Enums;
-using OpenTelemetry.Trace;
+using Microsoft.Extensions.Options;
 
 namespace Astraeus.Api.Services.Docker
 {
-    public class ContainerOrchestrationService(DockerService docker, DatabaseInterpreterFactory interpreterFactory, IServiceScopeFactory scopeFactory)
+    public class ContainerOrchestrationService
     {
+        private readonly DockerService docker;
+        private readonly DatabaseInterpreterFactory interpreterFactory;
+        private readonly IServiceScopeFactory scopeFactory;
+        private readonly NetworkSettings network;
+
+        public ContainerOrchestrationService(
+            DockerService docker,
+            DatabaseInterpreterFactory interpreterFactory,
+            IServiceScopeFactory scopeFactory,
+            IOptions<NetworkSettings> network)
+        {
+            this.docker = docker;
+            this.interpreterFactory = interpreterFactory;
+            this.scopeFactory = scopeFactory;
+            this.network = network.Value;
+        }
+
         public async Task SetupAsync(QueueParameters parameters, CancellationToken ct)
         {
             using var scope = scopeFactory.CreateScope();
@@ -32,15 +50,13 @@ namespace Astraeus.Api.Services.Docker
                     throw new InvalidOperationException("Container is not ready.");
 
                 // 2. Health check: vent på TCP-port
-                while (!await docker.IsPortOpenAsync("localhost", containerResult.HostPort, ct))
-                    await Task.Delay(500, ct);
+                await WaitForPortAsync(network.Hostname, containerResult.HostPort, TimeSpan.FromSeconds(30), ct);
 
                 // 3. Get database interpreter for the specified version
                 var interpreter = interpreterFactory.Get(parameters.Version);
 
                 // 4. Health check: vent på database-login
-                while (!await interpreter.IsReadyAsync(parameters, containerResult.HostPort, ct))
-                    await Task.Delay(500, ct);
+                await WaitForInterpreterReadyAsync(interpreter, parameters, containerResult.HostPort, TimeSpan.FromSeconds(30), ct);
 
                 // 5. Opret default database + bruger
                 await interpreter.CreateDefaultDatabaseAndUserAsync(parameters, containerResult.HostPort, ct);
@@ -102,6 +118,42 @@ namespace Astraeus.Api.Services.Docker
             await repo.AddContainerAsync(containerEntity);
 
             return containerEntity;
+        }
+
+        private async Task WaitForPortAsync(string host, int port, TimeSpan timeout, CancellationToken ct)
+        {
+            var deadline = DateTime.UtcNow + timeout;
+
+            while (DateTime.UtcNow < deadline)
+            {
+                if (await docker.IsPortOpenAsync(host, port, ct))
+                    return;
+
+                await Task.Delay(500, ct);
+            }
+
+            throw new TimeoutException($"Port {port} did not open within {timeout.TotalSeconds} seconds.");
+        }
+
+        private async Task WaitForInterpreterReadyAsync(
+            IDatabaseInterpreter interpreter,
+            QueueParameters p,
+            int port,
+            TimeSpan timeout,
+            CancellationToken ct)
+        {
+            var deadline = DateTime.UtcNow + timeout;
+
+            while (DateTime.UtcNow < deadline)
+            {
+                if (await interpreter.IsReadyAsync(p, port, ct))
+                    return;
+
+                await Task.Delay(500, ct);
+            }
+
+            throw new TimeoutException(
+                $"Database interpreter for {p.Version} did not become ready within {timeout.TotalSeconds} seconds.");
         }
     }
 }

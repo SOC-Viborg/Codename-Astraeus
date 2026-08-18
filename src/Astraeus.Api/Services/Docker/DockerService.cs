@@ -2,20 +2,34 @@
 using Astraeus.Shared.Enums;
 using Docker.DotNet;
 using Docker.DotNet.Models;
-using Npgsql;
 using System.Net.Sockets;
 
 namespace Astraeus.Api.Services.Docker
 {
+    /// <summary>
+    /// Provides Docker container management operations including creation, deletion, and state monitoring.
+    /// Manages database containers with automatic port allocation and volume management.
+    /// </summary>
     public class DockerService
     {
         private readonly DockerClient _client;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="DockerService"/> class.
+        /// Creates and initializes the Docker client for container operations.
+        /// </summary>
         public DockerService()
         {
             _client = DockerClientFactory.Create();
         }
 
+        /// <summary>
+        /// Creates and starts a new Docker container with the specified parameters.
+        /// Automatically pulls the image if missing, allocates a free port, and sets up environment variables.
+        /// </summary>
+        /// <param name="parameters">Queue parameters containing project ID, version, and credentials.</param>
+        /// <param name="ct">Cancellation token to cancel the operation.</param>
+        /// <returns>A <see cref="ContainerCreationResult"/> containing the container ID and allocated host port.</returns>
         public async Task<ContainerCreationResult> CreateContainerAsync(QueueParameters parameters, CancellationToken ct)
         {
             var name = $"project-{parameters.ProjectId}";
@@ -77,6 +91,13 @@ namespace Astraeus.Api.Services.Docker
             };
         }
 
+        /// <summary>
+        /// Deletes a Docker container and its associated volume.
+        /// Stops the container, removes it, and cleans up the named volume.
+        /// </summary>
+        /// <param name="projectId">The project ID associated with the container.</param>
+        /// <param name="containerId">The Docker container ID to delete.</param>
+        /// <param name="ct">Cancellation token to cancel the operation.</param>
         public async Task DeleteAsync(Guid projectId, string containerId, CancellationToken ct)
         {
             var volumeName = $"project-{projectId}-data";
@@ -101,6 +122,14 @@ namespace Astraeus.Api.Services.Docker
             catch { /* ignore */ }
         }
 
+        /// <summary>
+        /// Checks if a TCP port is open and accessible on the specified host.
+        /// Uses a 2-second timeout for the connection attempt.
+        /// </summary>
+        /// <param name="host">The hostname or IP address to connect to.</param>
+        /// <param name="port">The port number to check.</param>
+        /// <param name="ct">Cancellation token to cancel the operation.</param>
+        /// <returns>True if the port is open and accessible; otherwise, false.</returns>
         public async Task<bool> IsPortOpenAsync(string host, int port, CancellationToken ct)
         {
             try
@@ -116,47 +145,13 @@ namespace Astraeus.Api.Services.Docker
             }
         }
 
-        //public async Task<bool> IsDatabaseReadyAsync(
-        //    string host,
-        //    int port,
-        //    string user,
-        //    string password,
-        //    CancellationToken ct)
-        //{
-        //    var cs = $"Host={host};Port={port};Username={user};Password={password};Database=postgres";
-
-        //    try
-        //    {
-        //        await using var conn = new NpgsqlConnection(cs);
-        //        await conn.OpenAsync(ct);
-        //        return true;
-        //    }
-        //    catch
-        //    {
-        //        return false;
-        //    }
-        //}
-
-        //public async Task CreateDefaultDatabaseAndUserAsync(
-        //    QueueParameters p,
-        //    int port,
-        //    CancellationToken ct)
-        //{
-        //    var adminCs = $"Host=localhost;Port={port};Username={p.AdminUsername};Password={p.AdminPassword};Database=postgres";
-
-        //    await using var conn = new NpgsqlConnection(adminCs);
-        //    await conn.OpenAsync(ct);
-
-        //    await using (var cmd = new NpgsqlCommand($"CREATE DATABASE \"{p.DefaultDbname}\";", conn))
-        //        await cmd.ExecuteNonQueryAsync(ct);
-
-        //    await using (var cmd = new NpgsqlCommand($"CREATE USER \"{p.DefaultUsername}\" WITH PASSWORD '{p.DefaultPassword}';", conn))
-        //        await cmd.ExecuteNonQueryAsync(ct);
-
-        //    await using (var cmd = new NpgsqlCommand($"GRANT ALL PRIVILEGES ON DATABASE \"{p.DefaultDbname}\" TO \"{p.DefaultUsername}\";", conn))
-        //        await cmd.ExecuteNonQueryAsync(ct);
-        //}
-
+        /// <summary>
+        /// Pulls a Docker image from the registry if it's not already present locally.
+        /// Parses the image string in format "repository:tag" (e.g., "postgres:16").
+        /// </summary>
+        /// <param name="dockerImage">The Docker image name in format "repository:tag" or "repository" for "latest".</param>
+        /// <param name="ct">Cancellation token to cancel the operation.</param>
+        /// <exception cref="ArgumentException">Thrown when the docker image is null or empty.</exception>
         private async Task PullImageAsync(string dockerImage, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(dockerImage))
@@ -182,6 +177,11 @@ namespace Astraeus.Api.Services.Docker
                 ct);
         }
 
+        /// <summary>
+        /// Retrieves all ports currently in use by running and stopped containers.
+        /// </summary>
+        /// <param name="ct">Cancellation token to cancel the operation.</param>
+        /// <returns>A <see cref="HashSet{T}"/> of port numbers currently in use.</returns>
         private async Task<HashSet<int>> GetUsedPortsAsync(CancellationToken ct)
         {
             var containers = await _client.Containers.ListContainersAsync(
@@ -200,6 +200,13 @@ namespace Astraeus.Api.Services.Docker
             return ports;
         }
 
+        /// <summary>
+        /// Finds and returns an available port in the range 30000-40000.
+        /// Checks all containers to identify already-used ports.
+        /// </summary>
+        /// <param name="ct">Cancellation token to cancel the operation.</param>
+        /// <returns>An available port number.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when no available ports are found in the specified range.</exception>
         private async Task<int> FindAvailablePortAsync(CancellationToken ct)
         {
             var used = await GetUsedPortsAsync(ct);
@@ -213,6 +220,13 @@ namespace Astraeus.Api.Services.Docker
             throw new InvalidOperationException("No available ports in range.");
         }
 
+        /// <summary>
+        /// Gets the current state of a Docker container.
+        /// Maps Docker container states to application <see cref="ContainerState"/> enumerations.
+        /// </summary>
+        /// <param name="containerId">The Docker container ID to inspect.</param>
+        /// <param name="ct">Cancellation token to cancel the operation.</param>
+        /// <returns>A <see cref="ContainerState"/> value representing the container's current state.</returns>
         public async Task<Shared.Enums.ContainerState> GetStateAsync(string containerId, CancellationToken ct)
         {
             try
@@ -240,9 +254,19 @@ namespace Astraeus.Api.Services.Docker
         }
     }
 
+    /// <summary>
+    /// Represents the result of a successful container creation operation.
+    /// </summary>
     public sealed class ContainerCreationResult
     {
+        /// <summary>
+        /// Gets or sets the Docker container ID.
+        /// </summary>
         public string ContainerId { get; set; }
+
+        /// <summary>
+        /// Gets or sets the host port allocated for this container.
+        /// </summary>
         public int HostPort { get; set; }
     }
 }
