@@ -1,5 +1,7 @@
 ﻿using Astraeus.Api.Repositories;
 using Astraeus.Api.Services;
+using Astraeus.Api.Services.Database;
+using Astraeus.Api.Services.Docker;
 
 namespace Astraeus.Api.Extensions
 {
@@ -12,6 +14,7 @@ namespace Astraeus.Api.Extensions
             //services.AddScoped<UserRepository>();
             services.AddScoped<ProjectRepository>();
             services.AddScoped<DatabaseRepository>();
+            services.AddScoped<ContainerRepository>();
 
             return services;
         }
@@ -19,6 +22,17 @@ namespace Astraeus.Api.Extensions
         public static IServiceCollection AddApiServices(this IServiceCollection services)
         {
             services.AddScoped<ProjectService>();
+
+            services.AddSingleton<ContainerRequestQueue>();
+            services.AddSingleton<DockerService>();
+            services.AddSingleton<ContainerOrchestrationService>();
+            services.AddHostedService<ContainerWorker>();
+
+            services.AddSingleton<PostgresInterpreter>();
+            services.AddSingleton<MySqlInterpreter>();
+            services.AddSingleton<MariaDbInterpreter>();
+
+            services.AddSingleton<DatabaseInterpreterFactory>();
 
             return services;
         }

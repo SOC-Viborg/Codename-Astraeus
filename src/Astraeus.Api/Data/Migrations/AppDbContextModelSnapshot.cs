@@ -22,6 +22,49 @@ namespace Astraeus.Api.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Astraeus.Api.Models.Database.ContainerEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContainerId")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DatabaseVersion")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Message")
+                        .HasColumnType("text");
+
+                    b.Property<int>("OrchistrationVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Port")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId")
+                        .IsUnique();
+
+                    b.ToTable("Containers");
+                });
+
             modelBuilder.Entity("Astraeus.Api.Models.Database.DatabaseEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -71,9 +114,6 @@ namespace Astraeus.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("ContainerId")
-                        .HasColumnType("text");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -84,10 +124,6 @@ namespace Astraeus.Api.Data.Migrations
                     b.Property<byte[]>("DataValueNonce")
                         .IsRequired()
                         .HasColumnType("bytea");
-
-                    b.Property<string>("DatabaseVersion")
-                        .IsRequired()
-                        .HasColumnType("text");
 
                     b.Property<byte[]>("EncryptedDataKey")
                         .IsRequired()
@@ -144,6 +180,17 @@ namespace Astraeus.Api.Data.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("Astraeus.Api.Models.Database.ContainerEntity", b =>
+                {
+                    b.HasOne("Astraeus.Api.Models.Database.ProjectEntity", "Project")
+                        .WithOne("Container")
+                        .HasForeignKey("Astraeus.Api.Models.Database.ContainerEntity", "ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
             modelBuilder.Entity("Astraeus.Api.Models.Database.DatabaseEntity", b =>
                 {
                     b.HasOne("Astraeus.Api.Models.Database.ProjectEntity", "Project")
@@ -157,6 +204,8 @@ namespace Astraeus.Api.Data.Migrations
 
             modelBuilder.Entity("Astraeus.Api.Models.Database.ProjectEntity", b =>
                 {
+                    b.Navigation("Container");
+
                     b.Navigation("Databases");
                 });
 #pragma warning restore 612, 618

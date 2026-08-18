@@ -21,7 +21,10 @@ namespace Astraeus.Api.Repositories
 
         public async Task<ProjectEntity?> GetProjectById(Guid projectId)
         {
-            return await dbContext.Projects.FirstOrDefaultAsync(p => p.Id == projectId);
+            return await dbContext.Projects
+                .Include(p => p.Databases)
+                .Include(p => p.Container)
+                .FirstOrDefaultAsync(p => p.Id == projectId);
         }
 
         public async Task<IEnumerable<ProjectEntity>> GetAllProjects()

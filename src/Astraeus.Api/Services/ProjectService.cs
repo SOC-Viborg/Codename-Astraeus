@@ -1,41 +1,87 @@
 ﻿using Astraeus.Api.Models.Database;
 using Astraeus.Api.Models.Encrypted;
 using Astraeus.Api.Repositories;
+using Astraeus.Api.Services.Docker;
 using Astraeus.Shared.Dtos.Requests;
+using Astraeus.Shared.Dtos.Responses;
+using Astraeus.Shared.Enums;
 
 namespace Astraeus.Api.Services
 {
-    public class ProjectService(ProjectRepository projectRepository, DatabaseRepository databaseRepository)
+    public class ProjectService(ProjectRepository projectRepository, ContainerRepository containerRepository, DockerService docker, ContainerRequestQueue requestQueue)
     {
-        public async Task CreateProject(CreateProjectRequest request)
+        public async Task<CreateProjectResponse> CreateProject(CreateProjectRequest request)
         {
             if (!await projectRepository.IsNameUnique(request.Name, request.OwnerId))
                 throw new ArgumentException($"Project name '{request.Name}' is already in use by the owner with ID {request.OwnerId}.");
 
+            // Create the project
             var project = await projectRepository.AddProject(new ProjectEntity
             {
                 OwnerId = request.OwnerId,
                 Name = request.Name,
-                DatabaseVersion = request.DatabaseVersion,
-                Data = DatabaseValues.GenerateRandom()
+                Data = new DatabaseValues
+                {
+                    Username = "root",
+                    Password = GeneratePassword(12)
+                }
             });
 
-            await databaseRepository.AddDatabase(new DatabaseEntity
+            // Enqueue a request to create a Docker container for the project
+            requestQueue.Enqueue(new QueueParameters
             {
                 ProjectId = project.Id,
-                Name = "Default",
-                Data = new DatabaseValues { Username = "admin", Password = "admin" }
+                Version = request.DatabaseVersion,
+                DefaultDbname = "default", // This can be changed to a more meaningful name if needed
+                DefaultUsername = "admin", // This can be changed to a more meaningful username if needed
+                DefaultPassword = GeneratePassword(12),
+                AdminUsername = project.Data.Username,
+                AdminPassword = project.Data.Password
             });
+
+            return new CreateProjectResponse(project.Id, project.Name);
         }
 
-        public async Task DeleteProject(DeleteProjectRequest request)
+        public async Task DeleteProject(DeleteProjectRequest request, CancellationToken ct)
         {
+            // 1. Hent projekt
             var project = await projectRepository.GetProjectById(request.ProjectId)
                 ?? throw new KeyNotFoundException($"Project with ID {request.ProjectId} not found.");
+
             if (project.Name != request.Name)
                 throw new ArgumentException($"Project name does not match. Expected: {project.Name}, Provided: {request.Name}");
 
+            // 2. Hent container-entity
+            var container = await containerRepository.GetContainerByProjectIdAsync(request.ProjectId);
+
+            if (container is not null && container.ContainerId is not null)
+            {
+                // 3. Stop og fjern container + volume
+                await docker.DeleteAsync(
+                    projectId: request.ProjectId,
+                    containerId: container.ContainerId,
+                    ct: ct
+                );
+            }
+
+            // 4. Slet projektet i databasen
             await projectRepository.DeleteProject(request.ProjectId);
+        }
+
+        public async Task<ProjectEntity> GetDebugInfoAsync(Guid projectId)
+        {
+            return await projectRepository.GetProjectById(projectId);
+        }
+
+        private static string GeneratePassword(int length)
+        {
+            var random = new Random();
+            const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
+            var password = new string(Enumerable.Repeat(chars, length)
+                .Select(s => s[random.Next(s.Length)]).ToArray());
+
+            return password;
         }
     }
 }

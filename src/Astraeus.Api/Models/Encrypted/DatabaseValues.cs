@@ -5,6 +5,7 @@
         public string Username { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
 
+        [Obsolete("This method is deprecated and will be removed in a future version.")]
         public static DatabaseValues GenerateRandom()
         {
             var random = new Random();

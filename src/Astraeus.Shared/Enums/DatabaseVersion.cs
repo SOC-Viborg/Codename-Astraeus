@@ -1,6 +1,4 @@
-﻿using System.Text.Json.Serialization;
-
-namespace Astraeus.Shared.Enums
+﻿namespace Astraeus.Shared.Enums
 {
     public enum DatabaseVersion
     {
@@ -16,14 +14,19 @@ namespace Astraeus.Shared.Enums
         // MariaDB
         MariaDb106,
         MariaDb1011,
-        MariaDb114
+        MariaDb114,
+
+        Unknown
     }
 
     public sealed record DatabaseVersionMetadata(
         DatabaseType Type,
         DatabaseVersion Version,
         string DockerImage,
-        int DefaultPort
+        int DefaultPort,
+        string DataPath,
+        string? UsernameEnvVar,
+        string PasswordEnvVar
     );
 
     public static class DatabaseVersionExtensions
@@ -54,19 +57,28 @@ namespace Astraeus.Shared.Enums
                     DatabaseType.Postgres,
                     DatabaseVersion.Postgres14,
                     "postgres:14",
-                    5432
+                    5432,
+                    "/var/lib/postgresql/data",
+                    "POSTGRES_USER",
+                    "POSTGRES_PASSWORD"
                 ),
                 [DatabaseVersion.Postgres15] = new(
                     DatabaseType.Postgres,
                     DatabaseVersion.Postgres15,
                     "postgres:15",
-                    5432
+                    5432,
+                    "/var/lib/postgresql/data",
+                    "POSTGRES_USER",
+                    "POSTGRES_PASSWORD"
                 ),
                 [DatabaseVersion.Postgres16] = new(
                     DatabaseType.Postgres,
                     DatabaseVersion.Postgres16,
                     "postgres:16",
-                    5432
+                    5432,
+                    "/var/lib/postgresql/data",
+                    "POSTGRES_USER",
+                    "POSTGRES_PASSWORD"
                 ),
 
                 // MySQL
@@ -74,13 +86,19 @@ namespace Astraeus.Shared.Enums
                     DatabaseType.MySql,
                     DatabaseVersion.MySql57,
                     "mysql:5.7",
-                    3306
+                    3306,
+                    "/var/lib/mysql",
+                    null,
+                    "MYSQL_ROOT_PASSWORD"
                 ),
                 [DatabaseVersion.MySql80] = new(
                     DatabaseType.MySql,
                     DatabaseVersion.MySql80,
                     "mysql:8.0",
-                    3306
+                    3306,
+                    "/var/lib/mysql",
+                    null,
+                    "MYSQL_ROOT_PASSWORD"
                 ),
 
                 // MariaDB
@@ -88,19 +106,28 @@ namespace Astraeus.Shared.Enums
                     DatabaseType.MariaDb,
                     DatabaseVersion.MariaDb106,
                     "mariadb:10.6",
-                    3306
+                    3306,
+                    "/var/lib/mysql",
+                    null,
+                    "MARIADB_ROOT_PASSWORD"
                 ),
                 [DatabaseVersion.MariaDb1011] = new(
                     DatabaseType.MariaDb,
                     DatabaseVersion.MariaDb1011,
                     "mariadb:10.11",
-                    3306
+                    3306,
+                    "/var/lib/mysql",
+                    null,
+                    "MARIADB_ROOT_PASSWORD"
                 ),
                 [DatabaseVersion.MariaDb114] = new(
                     DatabaseType.MariaDb,
                     DatabaseVersion.MariaDb114,
                     "mariadb:11.4",
-                    3306
+                    3306,
+                    "/var/lib/mysql",
+                    null,
+                    "MARIADB_ROOT_PASSWORD"
                 ),
             };
 
