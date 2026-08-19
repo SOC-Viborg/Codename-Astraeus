@@ -32,8 +32,10 @@ namespace Astraeus.Api.Services.Docker
             using var scope = scopeFactory.CreateScope();
             var databaseRepository = scope.ServiceProvider.GetRequiredService<DatabaseRepository>();
             var containerRepository = scope.ServiceProvider.GetRequiredService<ContainerRepository>();
+            var dbUserRepository = scope.ServiceProvider.GetRequiredService<DbUserRepository>();
 
-            await CreateDatabaseEntity(databaseRepository, parameters);
+            var dbUserId = await CreateDatabaseUserEntity(dbUserRepository, parameters);
+            await CreateDatabaseEntity(databaseRepository, parameters, dbUserId);
             var containerEntity = await CreateContainerEntity(containerRepository, parameters);
 
             try
@@ -93,17 +95,30 @@ namespace Astraeus.Api.Services.Docker
             }
         }
 
-        private static async Task CreateDatabaseEntity(DatabaseRepository repo, QueueParameters parameters)
+        private static async Task<Guid> CreateDatabaseUserEntity(DbUserRepository repo, QueueParameters parameters)
         {
-            var databaseEntity = new DatabaseEntity
+            var dbUserEntity = new DbUserEntity
             {
                 ProjectId = parameters.ProjectId,
-                Name = parameters.DefaultDbname,
+                Name = parameters.DefaultUsername,
                 Data = new DatabaseValues
                 {
                     Username = parameters.DefaultUsername,
                     Password = parameters.DefaultPassword
                 }
+            };
+            await repo.AddDbUserAsync(dbUserEntity);
+
+            return dbUserEntity.Id;
+        }
+
+        private static async Task CreateDatabaseEntity(DatabaseRepository repo, QueueParameters parameters, Guid dbUserId)
+        {
+            var databaseEntity = new DatabaseEntity
+            {
+                ProjectId = parameters.ProjectId,
+                Name = parameters.DefaultDbname,
+                DbUserId = dbUserId
             };
             await repo.AddDatabase(databaseEntity);
         }

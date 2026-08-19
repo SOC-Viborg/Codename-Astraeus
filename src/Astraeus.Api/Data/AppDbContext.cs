@@ -8,6 +8,7 @@ namespace Astraeus.Api.Data
         public DbSet<UserEntity> Users { get; set; }
         public DbSet<ProjectEntity> Projects { get; set; }
         public DbSet<DatabaseEntity> Databases { get; set; }
+        public DbSet<DbUserEntity> DbUsers { get; set; }
         public DbSet<ContainerEntity> Containers { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -24,6 +25,20 @@ namespace Astraeus.Api.Data
             modelBuilder.Entity<DatabaseEntity>()
                 .HasIndex(d => new { d.ProjectId, d.Name })
                 .IsUnique();
+
+            modelBuilder.Entity<DatabaseEntity>()
+                .HasOne(d => d.DbUser)
+                .WithMany(u => u.Databases)
+                .HasForeignKey(d => d.DbUserId);
+
+            modelBuilder.Entity<DbUserEntity>()
+                .HasIndex(u => new { u.ProjectId, u.Name })
+                .IsUnique();
+
+            modelBuilder.Entity<DbUserEntity>()
+                .HasOne(u => u.Project)
+                .WithMany()
+                .HasForeignKey(u => u.ProjectId);
 
             modelBuilder.Entity<ContainerEntity>()
                 .HasOne(c => c.Project)

@@ -37,9 +37,9 @@ namespace Astraeus.Api.Controllers
                 Databases = info.Databases.Select(db => new
                 {
                     db.Name,
-                    db.Data.Username,
-                    db.Data.Password,
-                    ConnectionString = $"Host=localhost;Port={info.Container?.Port};Username={db.Data.Username};Password={db.Data.Password};Database={db.Name}"
+                    db.DbUser.Data.Username,
+                    db.DbUser.Data.Password,
+                    ConnectionString = $"Host=localhost;Port={info.Container?.Port};Username={db.DbUser.Data.Username};Password={db.DbUser.Data.Password};Database={db.Name}"
                 }),
                 Container = new
                 {

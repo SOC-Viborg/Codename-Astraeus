@@ -1,6 +1,9 @@
-﻿namespace Astraeus.Api.Services.Database
+﻿using Astraeus.Api.Models.Configuration;
+using Microsoft.Extensions.Options;
+
+namespace Astraeus.Api.Services.Database
 {
-    public class MariaDbInterpreter : MySqlInterpreter
+    public class MariaDbInterpreter(IOptions<NetworkSettings> network) : MySqlInterpreter(network)
     {
         // Can be empty – inherits everything from MySqlInterpreter
         // This is because MariaDB is compatible with MySQL, so the same logic applies.

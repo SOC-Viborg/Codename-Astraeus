@@ -74,6 +74,38 @@ namespace Astraeus.Api.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid>("DbUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DbUserId");
+
+                    b.HasIndex("ProjectId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("Databases");
+                });
+
+            modelBuilder.Entity("Astraeus.Api.Models.Database.DbUserEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<byte[]>("DataKeyNonce")
                         .IsRequired()
                         .HasColumnType("bytea");
@@ -105,7 +137,7 @@ namespace Astraeus.Api.Data.Migrations
                     b.HasIndex("ProjectId", "Name")
                         .IsUnique();
 
-                    b.ToTable("Databases");
+                    b.ToTable("DbUsers");
                 });
 
             modelBuilder.Entity("Astraeus.Api.Models.Database.ProjectEntity", b =>
@@ -193,13 +225,37 @@ namespace Astraeus.Api.Data.Migrations
 
             modelBuilder.Entity("Astraeus.Api.Models.Database.DatabaseEntity", b =>
                 {
+                    b.HasOne("Astraeus.Api.Models.Database.DbUserEntity", "DbUser")
+                        .WithMany("Databases")
+                        .HasForeignKey("DbUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Astraeus.Api.Models.Database.ProjectEntity", "Project")
                         .WithMany("Databases")
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("DbUser");
+
                     b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("Astraeus.Api.Models.Database.DbUserEntity", b =>
+                {
+                    b.HasOne("Astraeus.Api.Models.Database.ProjectEntity", "Project")
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("Astraeus.Api.Models.Database.DbUserEntity", b =>
+                {
+                    b.Navigation("Databases");
                 });
 
             modelBuilder.Entity("Astraeus.Api.Models.Database.ProjectEntity", b =>

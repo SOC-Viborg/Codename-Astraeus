@@ -23,6 +23,7 @@ namespace Astraeus.Api.Repositories
         {
             return await dbContext.Projects
                 .Include(p => p.Databases)
+                .ThenInclude(d => d.DbUser)
                 .Include(p => p.Container)
                 .FirstOrDefaultAsync(p => p.Id == projectId);
         }
