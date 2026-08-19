@@ -1,10 +1,12 @@
-﻿namespace Astraeus.Shared.Dtos.Responses
+﻿using Astraeus.Shared.Enums;
+
+namespace Astraeus.Shared.Dtos.Responses
 {
-    public record CreateProjectResponse(Guid ProjectId, string ProjectName);
+    public record CreateProjectResponse(Guid ProjectId, string Name);
 
     public record ProjectResponse(Guid Id, string Name, DateTime CreatedAt);
 
-    public record ContainerResponse(Guid Id, string Name, string Status, string Image, int Port);
+    public record ContainerStatusResponse(ContainerState State);
 
     public record DbUserResponse(Guid Id, string Username);
 

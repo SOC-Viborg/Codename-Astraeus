@@ -30,17 +30,15 @@ namespace Astraeus.Api.Services.Docker
         public async Task SetupAsync(QueueParameters parameters, CancellationToken ct)
         {
             using var scope = scopeFactory.CreateScope();
-            var databaseRepository = scope.ServiceProvider.GetRequiredService<DatabaseRepository>();
             var containerRepository = scope.ServiceProvider.GetRequiredService<ContainerRepository>();
-            var dbUserRepository = scope.ServiceProvider.GetRequiredService<DbUserRepository>();
 
-            var dbUserId = await CreateDatabaseUserEntity(dbUserRepository, parameters);
-            await CreateDatabaseEntity(databaseRepository, parameters, dbUserId);
-            var containerEntity = await CreateContainerEntity(containerRepository, parameters);
+            var containerEntity = await containerRepository.GetContainerByProjectIdAsync(parameters.ProjectId)
+                ?? throw new InvalidOperationException($"No container entity found for project ID {parameters.ProjectId}.");
 
             try
             {
                 var containerResult = await docker.CreateContainerAsync(parameters, ct);
+
                 containerEntity.ContainerId = containerResult.ContainerId;
                 containerEntity.Port = containerResult.HostPort;
                 containerEntity.State = ContainerState.Starting;
@@ -93,46 +91,6 @@ namespace Astraeus.Api.Services.Docker
                 container.State = state;
                 await containerRepository.UpdateContainerAsync(container);
             }
-        }
-
-        private static async Task<Guid> CreateDatabaseUserEntity(DbUserRepository repo, QueueParameters parameters)
-        {
-            var dbUserEntity = new DbUserEntity
-            {
-                ProjectId = parameters.ProjectId,
-                Name = parameters.DefaultUsername,
-                Data = new DatabaseValues
-                {
-                    Username = parameters.DefaultUsername,
-                    Password = parameters.DefaultPassword
-                }
-            };
-            await repo.AddDbUserAsync(dbUserEntity);
-
-            return dbUserEntity.Id;
-        }
-
-        private static async Task CreateDatabaseEntity(DatabaseRepository repo, QueueParameters parameters, Guid dbUserId)
-        {
-            var databaseEntity = new DatabaseEntity
-            {
-                ProjectId = parameters.ProjectId,
-                Name = parameters.DefaultDbname,
-                DbUserId = dbUserId
-            };
-            await repo.AddDatabase(databaseEntity);
-        }
-
-        private static async Task<ContainerEntity> CreateContainerEntity(ContainerRepository repo, QueueParameters parameters)
-        {
-            var containerEntity = new ContainerEntity
-            {
-                ProjectId = parameters.ProjectId,
-                DatabaseVersion = parameters.Version,
-            };
-            await repo.AddContainerAsync(containerEntity);
-
-            return containerEntity;
         }
 
         private async Task WaitForPortAsync(string host, int port, TimeSpan timeout, CancellationToken ct)

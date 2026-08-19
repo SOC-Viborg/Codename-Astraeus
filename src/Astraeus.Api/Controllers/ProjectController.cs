@@ -54,6 +54,13 @@ namespace Astraeus.Api.Controllers
             return Ok(info);
         }
 
+        [HttpGet("{projectId}/ContainerStatus")]
+        public async Task<ActionResult<ContainerStatusResponse>> GetProjectContainerStatus(Guid projectId)
+        {
+            var status = await projectService.GetProjectContainerStatus(projectId);
+            return Ok(status);
+        }
+
         [HttpDelete("Delete")]
         public async Task<ActionResult> DeleteProject(DeleteProjectRequest request, CancellationToken ct)
         {

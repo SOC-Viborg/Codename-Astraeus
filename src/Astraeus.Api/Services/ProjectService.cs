@@ -9,7 +9,7 @@ using Astraeus.Shared.Enums;
 
 namespace Astraeus.Api.Services
 {
-    public class ProjectService(ProjectRepository projectRepository, ContainerRepository containerRepository, DockerService docker, ContainerRequestQueue requestQueue, AccountService accountService)
+    public class ProjectService(ProjectRepository projectRepository, DbUserRepository dbUserRepository, DatabaseRepository databaseRepository, ContainerRepository containerRepository, DockerService docker, ContainerRequestQueue requestQueue, AccountService accountService)
     {
         public async Task<CreateProjectResponse> CreateProject(CreateProjectRequest request)
         {
@@ -32,8 +32,7 @@ namespace Astraeus.Api.Services
                 }
             });
 
-            // Enqueue a request to create a Docker container for the project
-            requestQueue.Enqueue(new QueueParameters
+            var parameters = new QueueParameters
             {
                 ProjectId = project.Id,
                 Version = request.DatabaseVersion,
@@ -42,7 +41,34 @@ namespace Astraeus.Api.Services
                 DefaultPassword = GeneratePassword(12),
                 AdminUsername = project.Data.Username,
                 AdminPassword = project.Data.Password
+            };
+
+            var dbUserEntity = await dbUserRepository.AddDbUserAsync(new DbUserEntity
+            {
+                ProjectId = parameters.ProjectId,
+                Name = parameters.DefaultUsername,
+                Data = new DatabaseValues
+                {
+                    Username = parameters.DefaultUsername,
+                    Password = parameters.DefaultPassword
+                }
             });
+
+            var databaseEntity = await databaseRepository.AddDatabase(new DatabaseEntity
+            {
+                ProjectId = parameters.ProjectId,
+                Name = parameters.DefaultDbname,
+                DbUserId = dbUserEntity.Id
+            });
+
+            var containerEntity = await containerRepository.AddContainerAsync(new ContainerEntity
+            {
+                ProjectId = parameters.ProjectId,
+                DatabaseVersion = parameters.Version,
+            });
+
+            // Enqueue a request to create a Docker container for the project
+            requestQueue.Enqueue(parameters);
 
             return new CreateProjectResponse(project.Id, project.Name);
         }
@@ -139,6 +165,19 @@ namespace Astraeus.Api.Services
                 password: database.DbUser.Data.Password,
                 databaseName: database.Name
             );
+        }
+
+        public async Task<ContainerStatusResponse> GetProjectContainerStatus(Guid projectId)
+        {
+            var project = await projectRepository.GetProjectById(projectId)
+                ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
+
+            await ValidateUserAccess(project);
+
+            var container = project.Container
+                ?? throw new Exception("Failed to retrieve container status.");
+            
+            return new ContainerStatusResponse(container.State);
         }
 
         public async Task<ProjectEntity?> GetDebugInfoAsync(Guid projectId)
