@@ -5,7 +5,7 @@ namespace Astraeus.Api.Data
 {
     public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
     {
-        public DbSet<UserEntity> Users { get; set; }
+        //public DbSet<UserEntity> Users { get; set; }
         public DbSet<ProjectEntity> Projects { get; set; }
         public DbSet<DatabaseEntity> Databases { get; set; }
         public DbSet<DbUserEntity> DbUsers { get; set; }

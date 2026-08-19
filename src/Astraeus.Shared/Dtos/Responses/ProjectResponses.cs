@@ -2,6 +2,14 @@
 {
     public record CreateProjectResponse(Guid ProjectId, string ProjectName);
 
+    public record ProjectResponse(Guid Id, string Name, DateTime CreatedAt);
+
+    public record ContainerResponse(Guid Id, string Name, string Status, string Image, int Port);
+
+    public record DbUserResponse(Guid Id, string Username);
+
+    public record DatabaseResponse(Guid Id, string Name, DbUserResponse DbUser);
+
     public sealed class ConnectionStringExamplesResponse
     {
         public required string Php { get; init; }

@@ -33,6 +33,13 @@ namespace Astraeus.Api.Repositories
             return await dbContext.Projects.ToListAsync();
         }
 
+        public async Task<IEnumerable<ProjectEntity>> GetProjectsByOwnerId(Guid ownerId)
+        {
+            return await dbContext.Projects
+                .Where(p => p.OwnerId == ownerId)
+                .ToListAsync();
+        }
+
         public async Task UpdateProject(ProjectEntity project)
         {
             dbContext.Projects.Update(project);

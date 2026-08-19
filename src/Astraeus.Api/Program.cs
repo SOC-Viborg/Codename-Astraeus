@@ -22,6 +22,8 @@ namespace Astraeus.Api
             builder.Services.AddApiRepositories();
             builder.Services.AddApiServices();
 
+            builder.Services.AddHttpContextAccessor();
+
             var app = builder.Build();
 
             app.MapDefaultEndpoints();

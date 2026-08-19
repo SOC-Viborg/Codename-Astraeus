@@ -183,35 +183,6 @@ namespace Astraeus.Api.Data.Migrations
                     b.ToTable("Projects");
                 });
 
-            modelBuilder.Entity("Astraeus.Api.Models.Database.UserEntity", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("FullName")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("OidcSubject")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Username")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Users");
-                });
-
             modelBuilder.Entity("Astraeus.Api.Models.Database.ContainerEntity", b =>
                 {
                     b.HasOne("Astraeus.Api.Models.Database.ProjectEntity", "Project")

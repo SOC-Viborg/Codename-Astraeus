@@ -9,19 +9,21 @@ using Astraeus.Shared.Enums;
 
 namespace Astraeus.Api.Services
 {
-    public class ProjectService(ProjectRepository projectRepository, ContainerRepository containerRepository, DockerService docker, ContainerRequestQueue requestQueue)
+    public class ProjectService(ProjectRepository projectRepository, ContainerRepository containerRepository, DockerService docker, ContainerRequestQueue requestQueue, AccountService accountService)
     {
         public async Task<CreateProjectResponse> CreateProject(CreateProjectRequest request)
         {
-            if (!await projectRepository.IsNameUnique(request.Name, request.OwnerId))
-                throw new ArgumentException($"Project name '{request.Name}' is already in use by the owner with ID {request.OwnerId}.");
+            var signedInUser = await accountService.GetSignedInUser();
+
+            if (!await projectRepository.IsNameUnique(request.Name, signedInUser.OidcSubject))
+                throw new ArgumentException($"Project name '{request.Name}' is already in use by the owner with ID {signedInUser.OidcSubject}.");
 
             var metadata = request.DatabaseVersion.GetMetadata();
 
             // Create the project
             var project = await projectRepository.AddProject(new ProjectEntity
             {
-                OwnerId = request.OwnerId,
+                OwnerId = signedInUser.OidcSubject,
                 Name = request.Name,
                 Data = new DatabaseValues
                 {
@@ -45,11 +47,51 @@ namespace Astraeus.Api.Services
             return new CreateProjectResponse(project.Id, project.Name);
         }
 
+        public async Task<List<ProjectResponse>> GetMyProjects()
+        {
+            var signedInUser = await accountService.GetSignedInUser();
+            var projects = await projectRepository.GetProjectsByOwnerId(signedInUser.OidcSubject);
+
+            return projects.Select(p => new ProjectResponse(p.Id, p.Name, p.CreatedAt)).ToList();
+        }
+
+        public async Task<List<DatabaseResponse>> GetProjectDatabases(Guid projectId)
+        {
+            var project = await projectRepository.GetProjectById(projectId)
+                ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
+
+            await ValidateUserAccess(project);
+
+            return project.Databases.Select(db => new DatabaseResponse(
+                Id: db.Id,
+                Name: db.Name,
+                DbUser: new DbUserResponse(
+                    Id: db.DbUser.Id,
+                    Username: db.DbUser.Data.Username
+                )
+            )).ToList();
+        }
+
+        public async Task<List<DbUserResponse>> GetProjectDbUsers(Guid projectId)
+        {
+            var project = await projectRepository.GetProjectById(projectId)
+                ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
+
+            await ValidateUserAccess(project);
+
+            return project.Databases.Select(db => new DbUserResponse(
+                Id: db.DbUser.Id,
+                Username: db.DbUser.Data.Username
+            )).ToList();
+        }
+
         public async Task DeleteProject(DeleteProjectRequest request, CancellationToken ct)
         {
             // 1. Fetch the project from the repository
             var project = await projectRepository.GetProjectById(request.ProjectId)
                 ?? throw new KeyNotFoundException($"Project with ID {request.ProjectId} not found.");
+
+            await ValidateUserAccess(project);
 
             if (project.Name != request.Name)
                 throw new ArgumentException($"Project name does not match. Expected: {project.Name}, Provided: {request.Name}");
@@ -76,14 +118,17 @@ namespace Astraeus.Api.Services
             var project = await projectRepository.GetProjectById(projectId)
                 ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
 
+            await ValidateUserAccess(project);
+
             var database = project.Databases.FirstOrDefault(db => db.Id == databaseId)
                 ?? throw new KeyNotFoundException($"Database with ID {databaseId} not found in project {projectId}.");
 
-            var dbType = project.Container?.DatabaseVersion.GetMetadata().Type
-                ?? throw new Exception("Invalid database type found.");
+            var container = project.Container;
+            if (container is null || container.ContainerId is null || container.Port is null)
+                throw new InvalidOperationException("Container is not done configuring.");
 
-            var dbPort = project.Container?.Port
-                ?? throw new InvalidOperationException("Container is not done configuring.");
+            var dbType = container.DatabaseVersion.GetMetadata().Type;
+            int dbPort = (int)container.Port;
 
             return ConnectionStringBuilder.Build(
                 projectId: project.Id,
@@ -96,9 +141,16 @@ namespace Astraeus.Api.Services
             );
         }
 
-        public async Task<ProjectEntity> GetDebugInfoAsync(Guid projectId)
+        public async Task<ProjectEntity?> GetDebugInfoAsync(Guid projectId)
         {
             return await projectRepository.GetProjectById(projectId);
+        }
+
+        private async Task ValidateUserAccess(ProjectEntity project)
+        {
+            var signedInUser = await accountService.GetSignedInUser();
+            if (project.OwnerId != signedInUser.OidcSubject)
+                throw new KeyNotFoundException($"Project with ID {project.Id} not found.");
         }
 
         private static string GeneratePassword(int length)

@@ -2,13 +2,15 @@
 using Astraeus.Shared.Dtos.Requests;
 using Astraeus.Shared.Dtos.Responses;
 using Docker.DotNet.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Astraeus.Api.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("[controller]")]
-    public class ProjectController(ProjectService projectService) : ControllerBase
+    public class ProjectController(ProjectService projectService, AccountService accountService) : ControllerBase
     {
         [HttpPost("Create")]
         public async Task<ActionResult<CreateProjectResponse>> CreateProject(CreateProjectRequest request)
@@ -17,11 +19,32 @@ namespace Astraeus.Api.Controllers
             return Ok(response);
         }
 
-        [HttpDelete("Delete")]
-        public async Task<ActionResult> DeleteProject(DeleteProjectRequest request, CancellationToken ct)
+        [HttpGet("MyProjects")]
+        public async Task<ActionResult<List<ProjectResponse>>> GetMyProjects()
         {
-            await projectService.DeleteProject(request, ct);
-            return Ok();
+            var projects = await projectService.GetMyProjects();
+            return Ok(projects);
+        }
+
+        //[HttpGet("{projectId}/Container")]
+        //public async Task<ActionResult<ContainerResponse>> GetProjectContainer(Guid projectId)
+        //{
+        //    var container = await projectService.GetProjectContainer(projectId);
+        //    return Ok(container);
+        //}
+
+        [HttpGet("{projectId}/Databases")]
+        public async Task<ActionResult<List<DatabaseResponse>>> GetProjectDatabases(Guid projectId)
+        {
+            var databases = await projectService.GetProjectDatabases(projectId);
+            return Ok(databases);
+        }
+
+        [HttpGet("{projectId}/DbUsers")]
+        public async Task<ActionResult<List<DbUserResponse>>> GetProjectDbUsers(Guid projectId)
+        {
+            var dbUsers = await projectService.GetProjectDbUsers(projectId);
+            return Ok(dbUsers);
         }
 
         [HttpGet("{projectId}/ConnectionStrings/{databaseId}")]
@@ -31,10 +54,27 @@ namespace Astraeus.Api.Controllers
             return Ok(info);
         }
 
+        [HttpDelete("Delete")]
+        public async Task<ActionResult> DeleteProject(DeleteProjectRequest request, CancellationToken ct)
+        {
+            await projectService.DeleteProject(request, ct);
+            return Ok();
+        }
+
+        [HttpGet("MeTest")]
+        public async Task<ActionResult> MeTest()
+        {
+            var user = await accountService.GetSignedInUser();
+            return Ok(user);
+        }
+
         [HttpGet("GetDebugInfo")]
         public async Task<ActionResult> GetDebugInfoAsync(Guid projectId)
         {
             var info = await projectService.GetDebugInfoAsync(projectId);
+            if (info == null)
+                return BadRequest();
+
             return Ok(new
             {
                 ProjectId = projectId,

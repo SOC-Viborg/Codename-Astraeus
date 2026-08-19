@@ -2,6 +2,6 @@
 
 namespace Astraeus.Shared.Dtos.Requests
 {
-    public record CreateProjectRequest(string Name, DatabaseVersion DatabaseVersion, Guid OwnerId);
+    public record CreateProjectRequest(string Name, DatabaseVersion DatabaseVersion);
     public record DeleteProjectRequest(Guid ProjectId, string Name);
 }
