@@ -24,6 +24,13 @@ namespace Astraeus.Api.Controllers
             return Ok();
         }
 
+        [HttpGet("{projectId}/ConnectionStrings/{databaseId}")]
+        public async Task<ActionResult<ProjectConnectionStringsResponse>> GetProjectConnectionStrings(Guid projectId, Guid databaseId)
+        {
+            var info = await projectService.GetProjectConnectionStrings(projectId, databaseId);
+            return Ok(info);
+        }
+
         [HttpGet("GetDebugInfo")]
         public async Task<ActionResult> GetDebugInfoAsync(Guid projectId)
         {
@@ -36,6 +43,7 @@ namespace Astraeus.Api.Controllers
                 AdminPassword = info.Data.Password,
                 Databases = info.Databases.Select(db => new
                 {
+                    db.Id,
                     db.Name,
                     db.DbUser.Data.Username,
                     db.DbUser.Data.Password,

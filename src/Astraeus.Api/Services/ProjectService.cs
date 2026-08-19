@@ -1,4 +1,5 @@
-﻿using Astraeus.Api.Models.Database;
+﻿using Astraeus.Api.Helpers;
+using Astraeus.Api.Models.Database;
 using Astraeus.Api.Models.Encrypted;
 using Astraeus.Api.Repositories;
 using Astraeus.Api.Services.Docker;
@@ -46,19 +47,19 @@ namespace Astraeus.Api.Services
 
         public async Task DeleteProject(DeleteProjectRequest request, CancellationToken ct)
         {
-            // 1. Hent projekt
+            // 1. Fetch the project from the repository
             var project = await projectRepository.GetProjectById(request.ProjectId)
                 ?? throw new KeyNotFoundException($"Project with ID {request.ProjectId} not found.");
 
             if (project.Name != request.Name)
                 throw new ArgumentException($"Project name does not match. Expected: {project.Name}, Provided: {request.Name}");
 
-            // 2. Hent container-entity
+            // 2. Fetch the container entity associated with the project
             var container = await containerRepository.GetContainerByProjectIdAsync(request.ProjectId);
 
             if (container is not null && container.ContainerId is not null)
             {
-                // 3. Stop og fjern container + volume
+                // 3. Stop the container and remove it along with its associated volume
                 await docker.DeleteAsync(
                     projectId: request.ProjectId,
                     containerId: container.ContainerId,
@@ -66,8 +67,33 @@ namespace Astraeus.Api.Services
                 );
             }
 
-            // 4. Slet projektet i databasen
+            // 4. Delete the project in the database
             await projectRepository.DeleteProject(request.ProjectId);
+        }
+
+        public async Task<ProjectConnectionStringsResponse> GetProjectConnectionStrings(Guid projectId, Guid databaseId)
+        {
+            var project = await projectRepository.GetProjectById(projectId)
+                ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
+
+            var database = project.Databases.FirstOrDefault(db => db.Id == databaseId)
+                ?? throw new KeyNotFoundException($"Database with ID {databaseId} not found in project {projectId}.");
+
+            var dbType = project.Container?.DatabaseVersion.GetMetadata().Type
+                ?? throw new Exception("Invalid database type found.");
+
+            var dbPort = project.Container?.Port
+                ?? throw new InvalidOperationException("Container is not done configuring.");
+
+            return ConnectionStringBuilder.Build(
+                projectId: project.Id,
+                type: dbType,
+                host: "localhost",
+                port: dbPort,
+                username: database.DbUser.Data.Username,
+                password: database.DbUser.Data.Password,
+                databaseName: database.Name
+            );
         }
 
         public async Task<ProjectEntity> GetDebugInfoAsync(Guid projectId)
