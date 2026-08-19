@@ -1,5 +1,4 @@
-﻿using Astraeus.Api.Models.Database;
-using Astraeus.Shared.Enums;
+﻿using Astraeus.Shared.Enums;
 using System.Collections.Concurrent;
 
 namespace Astraeus.Api.Services.Docker
