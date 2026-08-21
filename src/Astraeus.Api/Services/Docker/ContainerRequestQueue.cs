@@ -27,12 +27,13 @@ namespace Astraeus.Api.Services.Docker
 
     public sealed class QueueParameters
     {
-        public Guid ProjectId { get; set; }
-        public DatabaseVersion Version { get; set; }
-        public string DefaultDbname { get; set; }
-        public string DefaultUsername { get; set; }
-        public string DefaultPassword { get; set; }
-        public string AdminUsername { get; set; }
-        public string AdminPassword { get; set; }
+        public required Guid ProjectId { get; set; }
+        public required DatabaseVersion Version { get; set; }
+        public required string Codename { get; set; }
+        public required string DefaultDbname { get; set; }
+        public required string DefaultUsername { get; set; }
+        public required string DefaultPassword { get; set; }
+        public required string AdminUsername { get; set; }
+        public required string AdminPassword { get; set; }
     }
 }

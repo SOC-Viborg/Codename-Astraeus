@@ -43,6 +43,7 @@ namespace Astraeus.Api.Services
             {
                 ProjectId = project.Id,
                 Version = request.DatabaseVersion,
+                Codename = project.CodeName,
                 DefaultDbname = "default", // This can be changed to a more meaningful name if needed
                 DefaultUsername = "admin", // This can be changed to a more meaningful username if needed
                 DefaultPassword = GeneratePassword(12),

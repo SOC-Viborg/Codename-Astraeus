@@ -1,4 +1,5 @@
 ﻿using Astraeus.Api.Docker;
+using Astraeus.Api.Helpers;
 using Astraeus.Shared.Enums;
 using Docker.DotNet;
 using Docker.DotNet.Models;
@@ -56,11 +57,18 @@ namespace Astraeus.Api.Services.Docker
                 env.Add($"{metadata.UsernameEnvVar}={parameters.AdminUsername}");
             env.Add($"{metadata.PasswordEnvVar}={parameters.AdminPassword}");
 
+            //var labels = TraefikLabelBuilder.Build(parameters.Codename, metadata.Type, metadata.DefaultPort, "db.localhost");
+
+            const string networkName = "dbnet";
+            await EnsureNetworkExistsAsync(networkName, ct);
+
             // 4. Create container
             var response = await _client.Containers.CreateContainerAsync(new CreateContainerParameters
             {
                 Name = name,
                 Image = metadata.DockerImage,
+                //Labels = labels,
+                Env = env,
                 HostConfig = new HostConfig
                 {
                     AutoRemove = false,
@@ -74,11 +82,17 @@ namespace Astraeus.Api.Services.Docker
                 {
                     [$"{metadata.DefaultPort}/tcp"] = default
                 },
-                Env = env,
                 Volumes = new Dictionary<string, EmptyStruct>
                 {
                     [metadata.DataPath] = default
                 },
+                //NetworkingConfig = new NetworkingConfig
+                //{
+                //    EndpointsConfig = new Dictionary<string, EndpointSettings>
+                //    {
+                //        [networkName] = new EndpointSettings()
+                //    }
+                //}
             }, ct);
 
             // 5. Start container
@@ -251,6 +265,20 @@ namespace Astraeus.Api.Services.Docker
             catch { return Shared.Enums.ContainerState.Removed; }
 
             return Shared.Enums.ContainerState.Stopped;
+        }
+
+        private async Task EnsureNetworkExistsAsync(string networkName, CancellationToken ct)
+        {
+            var networks = await _client.Networks.ListNetworksAsync(new NetworksListParameters(), ct);
+
+            if (networks.Any(n => n.Name == networkName))
+                return;
+
+            await _client.Networks.CreateNetworkAsync(new NetworksCreateParameters
+            {
+                Name = networkName,
+                Driver = "bridge"
+            }, ct);
         }
     }
 
