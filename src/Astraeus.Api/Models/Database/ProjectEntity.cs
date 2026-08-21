@@ -5,9 +5,10 @@ namespace Astraeus.Api.Models.Database
 {
     public class ProjectEntity : EncryptedDataEntity<DatabaseValues>
     {
-        public Guid? OwnerId { get; set; }
+        public string? OwnerId { get; set; }
         public required string Name { get; set; }
-        
+        public required string CodeName { get; set; }
+
         // Navigation properties
         [NotMapped]
         public ICollection<DatabaseEntity> Databases { get; set; } = [];

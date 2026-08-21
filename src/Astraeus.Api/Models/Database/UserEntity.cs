@@ -2,7 +2,7 @@
 {
     public class UserEntity /* : BaseEntity*/
     {
-        public required Guid OidcSubject { get; set; }
+        public required string OidcSubject { get; set; }
         public required string Username { get; set; }
         public required string FullName { get; set; }
     }

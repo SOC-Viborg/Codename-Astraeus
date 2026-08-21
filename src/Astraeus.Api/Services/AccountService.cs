@@ -22,7 +22,7 @@ namespace Astraeus.Api.Services
 
             return new UserEntity
             {
-                OidcSubject = Guid.Parse(oidcSubject!),
+                OidcSubject = oidcSubject,
                 Username = username,
                 FullName = fullName
             };

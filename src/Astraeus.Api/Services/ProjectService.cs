@@ -19,12 +19,19 @@ namespace Astraeus.Api.Services
                 throw new ArgumentException($"Project name '{request.Name}' is already in use by the owner with ID {signedInUser.OidcSubject}.");
 
             var metadata = request.DatabaseVersion.GetMetadata();
+            var codeName = CodenameGenerator.Generate();
+
+            while (!await projectRepository.IsCodeNameUnique(codeName))
+            {
+                codeName = CodenameGenerator.Generate();
+            }
 
             // Create the project
             var project = await projectRepository.AddProject(new ProjectEntity
             {
                 OwnerId = signedInUser.OidcSubject,
                 Name = request.Name,
+                CodeName = codeName,
                 Data = new DatabaseValues
                 {
                     Username = metadata.UsernameEnvVar is null ? "root" : GeneratePassword(12),

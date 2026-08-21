@@ -17,6 +17,10 @@ namespace Astraeus.Api.Data
                 .HasIndex(p => new { p.OwnerId, p.Name })
                 .IsUnique();
 
+            modelBuilder.Entity<ProjectEntity>()
+                .HasIndex(p => p.CodeName)
+                .IsUnique();
+
             modelBuilder.Entity<DatabaseEntity>()
                 .HasOne(d => d.Project)
                 .WithMany(p => p.Databases)

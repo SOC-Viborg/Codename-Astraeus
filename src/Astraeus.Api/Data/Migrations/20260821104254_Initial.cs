@@ -16,8 +16,9 @@ namespace Astraeus.Api.Data.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    OwnerId = table.Column<Guid>(type: "uuid", nullable: true),
+                    OwnerId = table.Column<string>(type: "text", nullable: true),
                     Name = table.Column<string>(type: "text", nullable: false),
+                    CodeName = table.Column<string>(type: "text", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     EncryptedDataValue = table.Column<byte[]>(type: "bytea", nullable: false),
@@ -130,6 +131,12 @@ namespace Astraeus.Api.Data.Migrations
                 name: "IX_DbUsers_ProjectId_Name",
                 table: "DbUsers",
                 columns: new[] { "ProjectId", "Name" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Projects_CodeName",
+                table: "Projects",
+                column: "CodeName",
                 unique: true);
 
             migrationBuilder.CreateIndex(
