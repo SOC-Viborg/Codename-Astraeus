@@ -9,7 +9,7 @@ namespace Astraeus.Api.Extensions
             services.AddAuthentication("Bearer")
             .AddJwtBearer("Bearer", options =>
             {
-                var oauthAuthority = configuration.GetValue<string>("OAuth:Authority");
+                var oauthAuthority = configuration.GetValue<string>("OIDC:Authority");
 
                 options.Authority = oauthAuthority;
                 options.TokenValidationParameters = new TokenValidationParameters

@@ -9,7 +9,7 @@ namespace Astraeus.Api.Extensions
         {
             services.AddSwaggerGen(options =>
             {
-                var oauthAuthority = configuration.GetValue<string>("OAuth:Authority");
+                var oauthAuthority = configuration.GetValue<string>("OIDC:Authority");
 
                 options.SwaggerDoc("v1", new OpenApiInfo
                 {
