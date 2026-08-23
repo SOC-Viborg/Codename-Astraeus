@@ -33,6 +33,15 @@ namespace Astraeus.Api.Repositories
                 .FirstOrDefaultAsync(p => p.Id == projectId);
         }
 
+        public async Task<ProjectEntity?> GetProjectByCodename(string codename)
+        {
+            return await dbContext.Projects
+                .Include(p => p.Databases)
+                .ThenInclude(d => d.DbUser)
+                .Include(p => p.Container)
+                .FirstOrDefaultAsync(p => p.CodeName == codename);
+        }
+
         public async Task<IEnumerable<ProjectEntity>> GetAllProjects()
         {
             return await dbContext.Projects.ToListAsync();

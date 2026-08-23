@@ -86,7 +86,27 @@ namespace Astraeus.Api.Services
             var signedInUser = await accountService.GetSignedInUser();
             var projects = await projectRepository.GetProjectsByOwnerId(signedInUser.OidcSubject);
 
-            return projects.Select(p => new ProjectResponse(p.Id, p.Name, p.CreatedAt)).ToList();
+            return projects.Select(p => new ProjectResponse(p.Id, p.CodeName, p.Name, p.CreatedAt)).ToList();
+        }
+
+        public async Task<ProjectResponse> GetProjectByIdOrCodename(string projectId)
+        {
+            ProjectEntity? project;
+            if (Guid.TryParse(projectId, out Guid guid))
+            {
+                project = await projectRepository.GetProjectById(guid);
+            }
+            else
+            {
+                project = await projectRepository.GetProjectByCodename(projectId);
+            }
+
+            if (project == null)
+                throw new KeyNotFoundException($"Project with ID or codename '{projectId}' not found.");
+            
+            await ValidateUserAccess(project);
+
+            return new ProjectResponse(project.Id, project.CodeName, project.Name, project.CreatedAt);
         }
 
         public async Task<List<DatabaseResponse>> GetProjectDatabases(Guid projectId)

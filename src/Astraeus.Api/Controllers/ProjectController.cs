@@ -25,6 +25,13 @@ namespace Astraeus.Api.Controllers
             return Ok(projects);
         }
 
+        [HttpGet("{projectId}")]
+        public async Task<ActionResult<ProjectResponse>> GetProjectByIdOrCodename(string projectId)
+        {
+            var project = await projectService.GetProjectByIdOrCodename(projectId);
+            return Ok(project);
+        }
+
         [HttpGet("{projectId}/Databases")]
         public async Task<ActionResult<List<DatabaseResponse>>> GetProjectDatabases(Guid projectId)
         {

@@ -24,7 +24,6 @@ namespace Astraeus.Blazor.Extensions
                 options.ClientId = configuration["OIDC:ClientId"];
                 options.ClientSecret = configuration["OIDC:ClientSecret"];
                 options.ResponseType = "code";
-                //options.CallbackPath = "/signin-oidc";
                 options.SignedOutRedirectUri = "/";
                 options.Scope.Add("openid");
                 options.Scope.Add("profile");

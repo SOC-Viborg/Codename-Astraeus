@@ -18,6 +18,8 @@ namespace Astraeus.Blazor
 
             builder.Services.AddOpenIdConnectAuth(builder.Configuration);
 
+            builder.Services.AddApiService(builder.Configuration);
+
             var app = builder.Build();
 
             app.MapDefaultEndpoints();

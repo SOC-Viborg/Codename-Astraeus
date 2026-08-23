@@ -4,7 +4,7 @@ namespace Astraeus.Shared.Dtos.Responses
 {
     public record CreateProjectResponse(Guid ProjectId, string Name);
 
-    public record ProjectResponse(Guid Id, string Name, DateTime CreatedAt);
+    public record ProjectResponse(Guid Id, string Codename, string Name, DateTime CreatedAt);
 
     public record ContainerStatusResponse(ContainerState State);
 

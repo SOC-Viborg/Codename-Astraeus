@@ -76,6 +76,10 @@ namespace Astraeus.Api.Services.Docker
                     Binds = new List<string>
                     {
                         $"{volumeName}:{metadata.DataPath}"
+                    },
+                    RestartPolicy = new RestartPolicy
+                    {
+                        Name = RestartPolicyKind.Always
                     }
                 },
                 ExposedPorts = new Dictionary<string, EmptyStruct>
@@ -86,13 +90,13 @@ namespace Astraeus.Api.Services.Docker
                 {
                     [metadata.DataPath] = default
                 },
-                //NetworkingConfig = new NetworkingConfig
-                //{
-                //    EndpointsConfig = new Dictionary<string, EndpointSettings>
-                //    {
-                //        [networkName] = new EndpointSettings()
-                //    }
-                //}
+                NetworkingConfig = new NetworkingConfig
+                {
+                    EndpointsConfig = new Dictionary<string, EndpointSettings>
+                    {
+                        [networkName] = new EndpointSettings()
+                    }
+                }
             }, ct);
 
             // 5. Start container
