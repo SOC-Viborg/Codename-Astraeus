@@ -14,7 +14,7 @@ services:
       - OIDC__Authority=${OIDC_AUTHORITY}
       - Network__Hostname=host.docker.internal
     ports:
-      - "5000:8080"
+      - "5080:8080"
     volumes:
       # Mount the Docker socket to allow the API service to communicate with the Docker daemon on the host machine
       - /var/run/docker.sock:/var/run/docker.sock
@@ -38,7 +38,7 @@ services:
       - OIDC__ClientSecret=${OIDC_BLAZOR_CLIENTSECRET}
       - ConnectionStrings__ApiUrl=${API_URL:-http://astraeus-api:8080}
     ports:
-      - "5001:8080"
+      - "6080:8080"
     depends_on:
       - astraeus.api
     restart: unless-stopped
