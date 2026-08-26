@@ -1,0 +1,28 @@
+﻿using Astraeus.Api.Services.Docker;
+
+namespace Astraeus.Api.Services.Database
+{
+    /// <summary>
+    /// Defines the contract for database interpreter implementations that handle database setup and readiness checks.
+    /// </summary>
+    public interface IDatabaseInterpreter
+    {
+        /// <summary>
+        /// Checks if the database is ready to accept connections.
+        /// </summary>
+        /// <param name="p">Queue parameters containing configuration data.</param>
+        /// <param name="port">The port number the database service is running on.</param>
+        /// <param name="ct">Cancellation token to cancel the operation.</param>
+        /// <returns>True if the database is ready; otherwise, false.</returns>
+        Task<bool> IsReadyAsync(QueueParameters p, int port, CancellationToken ct);
+
+        /// <summary>
+        /// Creates the default database and user with initial configuration.
+        /// </summary>
+        /// <param name="p">Queue parameters containing configuration data.</param>
+        /// <param name="port">The port number the database service is running on.</param>
+        /// <param name="ct">Cancellation token to cancel the operation.</param>
+        /// <returns>A task representing the asynchronous operation.</returns>
+        Task CreateDefaultDatabaseAndUserAsync(QueueParameters p, int port, CancellationToken ct);
+    }
+}

@@ -1,4 +1,5 @@
 using Astraeus.Blazor.Components;
+using Astraeus.Blazor.Extensions;
 
 namespace Astraeus.Blazor
 {
@@ -12,6 +13,12 @@ namespace Astraeus.Blazor
             // Add services to the container.
             builder.Services.AddRazorComponents()
                 .AddInteractiveServerComponents();
+
+            builder.Services.AddHttpContextAccessor();
+
+            builder.Services.AddOpenIdConnectAuth(builder.Configuration);
+
+            builder.Services.AddApiService(builder.Configuration);
 
             var app = builder.Build();
 
@@ -29,10 +36,14 @@ namespace Astraeus.Blazor
             app.UseHttpsRedirection();
 
             app.UseAntiforgery();
+            app.UseAuthentication();
+            app.UseAuthorization();
 
             app.MapStaticAssets();
             app.MapRazorComponents<App>()
                 .AddInteractiveServerRenderMode();
+
+            app.MapAuthEndpoints();
 
             app.Run();
         }

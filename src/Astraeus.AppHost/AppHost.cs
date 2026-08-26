@@ -12,6 +12,7 @@ var api = builder.AddProject<Projects.Astraeus_Api>("astraeus-api")
 
 builder.AddProject<Projects.Astraeus_Blazor>("astraeus-blazor")
     .WithHttpHealthCheck("/health")
+    .WithEnvironment("ConnectionStrings__Api", api.GetEndpoint("https"))
     .WithReference(api)
     .WaitFor(api);
 

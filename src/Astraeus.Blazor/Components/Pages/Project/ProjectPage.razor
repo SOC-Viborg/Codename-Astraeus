@@ -1,0 +1,70 @@
+﻿@page "/project/{Codename}/{*SubPage}"
+@attribute [Authorize]
+@inject ApiService ApiService
+
+<PageTitle>@($"{Title}")</PageTitle>
+
+<div class="btn-group">
+    <a class="btn btn-primary" href="/project/@Codename">View Project</a>
+    <a class="btn btn-primary" href="/project/@Codename/databases">View Databases</a>
+    <a class="btn btn-primary" href="/project/@Codename/tables">View Tables</a>
+</div>
+
+@if (Response is null)
+{
+    <p>Loading project...</p>
+}
+else if (!Response.Success)
+{
+    <p>Error loading project: @Response.ErrorMessage</p>
+}
+else
+{
+    <h1>@Response.Data!.Name</h1>
+    <p>Id: @Response.Data!.Id</p>
+    <p>Codename: @Response.Data!.Codename</p>
+    
+    @if (PageComponent is not null)
+    {
+        <DynamicComponent Type="PageComponent" Parameters="ComponentParameters" />
+    }
+}
+
+@code {
+    [Parameter] public string Codename { get; set; } = string.Empty;
+    [Parameter] public string? SubPage { get; set; }
+
+    private Type? PageComponent { get; set; }
+    private Dictionary<string, object> ComponentParameters { get; set; } = new Dictionary<string, object>();
+    private string? Title { get; set; }
+
+    private ApiResponse<ProjectResponse>? Response { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Response = await ApiService.GetProjectByIdOrCodename(Codename);
+        if (Response is not null && Response.Success && Response.Data is not null)
+        {
+            ComponentParameters["Project"] = Response.Data;
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        PageComponent = SubPage?.ToLower() switch
+        {
+            "tables" => typeof(Tables),
+            "databases" => typeof(Databases),
+            null => typeof(Overview),
+            _ => typeof(NotFound)
+        };
+
+        Title = SubPage?.ToLower() switch
+        {
+            "tables" => "Tables",
+            "databases" => "Databases",
+            null => "Project",
+            _ => "Not Found"
+        };
+    }
+}

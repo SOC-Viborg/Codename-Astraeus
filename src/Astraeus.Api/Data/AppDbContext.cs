@@ -5,16 +5,61 @@ namespace Astraeus.Api.Data
 {
     public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
     {
-        public DbSet<UserEntity> Users { get; set; }
+        //public DbSet<UserEntity> Users { get; set; }
         public DbSet<ProjectEntity> Projects { get; set; }
         public DbSet<DatabaseEntity> Databases { get; set; }
+        public DbSet<DbUserEntity> DbUsers { get; set; }
+        public DbSet<ContainerEntity> Containers { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<ProjectEntity>()
-                .HasMany(p => p.Databases)
-                .WithOne(d => d.Project)
+                .HasIndex(p => new { p.OwnerId, p.Name })
+                .IsUnique();
+
+            modelBuilder.Entity<ProjectEntity>()
+                .HasIndex(p => p.CodeName)
+                .IsUnique();
+
+            modelBuilder.Entity<DatabaseEntity>()
+                .HasOne(d => d.Project)
+                .WithMany(p => p.Databases)
                 .HasForeignKey(d => d.ProjectId);
+
+            modelBuilder.Entity<DatabaseEntity>()
+                .HasIndex(d => new { d.ProjectId, d.Name })
+                .IsUnique();
+
+            modelBuilder.Entity<DatabaseEntity>()
+                .HasOne(d => d.DbUser)
+                .WithMany(u => u.Databases)
+                .HasForeignKey(d => d.DbUserId);
+
+            modelBuilder.Entity<DbUserEntity>()
+                .HasIndex(u => new { u.ProjectId, u.Name })
+                .IsUnique();
+
+            modelBuilder.Entity<DbUserEntity>()
+                .HasOne(u => u.Project)
+                .WithMany()
+                .HasForeignKey(u => u.ProjectId);
+
+            modelBuilder.Entity<ContainerEntity>()
+                .HasOne(c => c.Project)
+                .WithOne(p => p.Container)
+                .HasForeignKey<ContainerEntity>(c => c.ProjectId);
+
+            modelBuilder.Entity<ContainerEntity>()
+                .HasIndex(c => c.ProjectId)
+                .IsUnique();
+
+            modelBuilder.Entity<ContainerEntity>()
+               .Property(c => c.DatabaseVersion)
+               .HasConversion<string>();
+
+            modelBuilder.Entity<ContainerEntity>()
+               .Property(c => c.State)
+               .HasConversion<string>();
         }
     }
 }

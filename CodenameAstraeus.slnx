@@ -3,6 +3,11 @@
     <Project Path="src/Astraeus.AppHost/Astraeus.AppHost.csproj" />
     <Project Path="src/Astraeus.ServiceDefaults/Astraeus.ServiceDefaults.csproj" />
   </Folder>
+  <Folder Name="/Docker/">
+    <Project Path="docker/docker-compose.dcproj">
+      <Build />
+    </Project>
+  </Folder>
   <Project Path="src/Astraeus.Api/Astraeus.Api.csproj" />
   <Project Path="src/Astraeus.Blazor/Astraeus.Blazor.csproj" />
   <Project Path="src/Astraeus.Shared/Astraeus.Shared.csproj" />

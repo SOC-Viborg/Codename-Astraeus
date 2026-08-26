@@ -1,4 +1,5 @@
 using Astraeus.Api.Extensions;
+using Astraeus.Api.Middlewares;
 
 namespace Astraeus.Api
 {
@@ -13,8 +14,15 @@ namespace Astraeus.Api
 
             builder.Services.AddControllers();
 
-            builder.Services.AddSwaggerServices();
+            builder.Services.AddOidcAuthentication(builder.Configuration);
+            builder.Services.AddSwaggerServices(builder.Configuration);
             builder.Services.AddDatabaseServices(builder.Configuration);
+
+            builder.Services.AddApiConfiguration(builder.Configuration);
+            builder.Services.AddApiRepositories();
+            builder.Services.AddApiServices();
+
+            builder.Services.AddHttpContextAccessor();
 
             var app = builder.Build();
 
@@ -24,9 +32,13 @@ namespace Astraeus.Api
 
             app.UseHttpsRedirection();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.UseSwaggerServices();
+
+            // Global exception handling middleware
+            app.UseMiddleware<ApiExceptionMiddleware>();
 
             app.MapControllers();
 

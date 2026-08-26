@@ -1,0 +1,22 @@
+﻿@inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthProvider
+
+@Redirect()
+
+@code {
+    [Inject] private IHostEnvironment Env { get; set; } = default!;
+
+    private RenderFragment Redirect() => async builder =>
+    {
+        var currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        var encodedUrl = Uri.EscapeDataString("/" + currentUrl);
+
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+
+        var redirectUrl = (state == null || state.User.Identity == null || !state.User.Identity.IsAuthenticated) ? $"/login?returnUrl={encodedUrl}" : $"/AccessDenied?url={encodedUrl}";
+
+        _ = InvokeAsync(() =>
+            NavigationManager.NavigateTo(redirectUrl, forceLoad: true)
+        );
+    };
+}
