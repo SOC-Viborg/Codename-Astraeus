@@ -14,31 +14,13 @@ services:
       - OIDC__Authority=${OIDC_AUTHORITY}
       - Network__Hostname=host.docker.internal
     ports:
-      - "6080:8080"
+      - "5080:8080"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
       - postgres
-    restart: unless-stopped
-
-  astraeus.blazor:
-    image: ${DOCKER_REGISTRY-}astraeusblazor
-    build:
-      context: ..
-      dockerfile: src/Astraeus.Blazor/Dockerfile
-    environment:
-      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Production}
-      - ASPNETCORE_URLS=http://+:8080
-      - OIDC__Authority=${OIDC_AUTHORITY}
-      - OIDC__ClientId=${OIDC_BLAZOR_CLIENTID}
-      - OIDC__ClientSecret=${OIDC_BLAZOR_CLIENTSECRET}
-      - ConnectionStrings__ApiUrl=${API_URL:-http://astraeus-api:8080}
-    ports:
-      - "5080:8080"
-    depends_on:
-      - astraeus.api
     restart: unless-stopped
 
   postgres:
