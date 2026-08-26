@@ -7,16 +7,22 @@ namespace Astraeus.Blazor.Services
 {
     public class ApiService(HttpClient httpClient)
     {
-        public async Task<ApiResponse<List<ProjectResponse>>> GetProjects()
+        public async Task<ApiResponse<T>> GetAsync<T>(string endpoint, Dictionary<string, string>? queryParams = null, CancellationToken cancellationToken = default)
         {
-            var response = await httpClient.GetAsync("Project/MyProjects");
+            var url = endpoint;
+            if (queryParams != null && queryParams.Count > 0)
+            {
+                var queryString = string.Join("&", queryParams.Select(kvp => $"{WebUtility.UrlEncode(kvp.Key)}={WebUtility.UrlEncode(kvp.Value)}"));
+                url += "?" + queryString;
+            }
+            var response = await httpClient.GetAsync(url, cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
-                return await HandleErrorResponse<List<ProjectResponse>>(response);
+                return await HandleErrorResponse<T>(response);
             }
-            var projects = await response.Content.ReadFromJsonAsync<List<ProjectResponse>>();
+            var projects = await response.Content.ReadFromJsonAsync<T>();
 
-            return new ApiResponse<List<ProjectResponse>>
+            return new ApiResponse<T>
             {
                 Success = true,
                 Data = projects,
@@ -24,21 +30,14 @@ namespace Astraeus.Blazor.Services
             };
         }
 
+        public async Task<ApiResponse<List<ProjectResponse>>> GetProjects()
+        {
+            return await GetAsync<List<ProjectResponse>>("Project/MyProjects");
+        }
+
         public async Task<ApiResponse<ProjectResponse>> GetProjectByIdOrCodename(string projectId)
         {
-            var response = await httpClient.GetAsync($"Project/{projectId}");
-            if (!response.IsSuccessStatusCode)
-            {
-                return await HandleErrorResponse<ProjectResponse>(response);
-            }
-            var project = await response.Content.ReadFromJsonAsync<ProjectResponse>();
-            
-            return new ApiResponse<ProjectResponse>
-            {
-                Success = true,
-                Data = project,
-                StatusCode = response.StatusCode
-            };
+            return await GetAsync<ProjectResponse>($"Project/{projectId}");
         }
 
         private async Task<ApiResponse<T>> HandleErrorResponse<T>(HttpResponseMessage response)
