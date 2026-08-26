@@ -4,7 +4,7 @@ services:
     build:
       context: ..
       dockerfile: src/Astraeus.Api/Dockerfile
-    user: root
+    user: root # Run the container as root to allow it to access the Docker socket and perform Docker operations
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Production}
       - ASPNETCORE_URLS=http://+:8080
@@ -16,8 +16,10 @@ services:
     ports:
       - "6080:8080"
     volumes:
+      # Mount the Docker socket to allow the API service to communicate with the Docker daemon on the host machine
       - /var/run/docker.sock:/var/run/docker.sock
     extra_hosts:
+      # Add an entry to the container's /etc/hosts file to resolve "host.docker.internal" to the host machine's gateway IP address
       - "host.docker.internal:host-gateway"
     depends_on:
       - postgres
@@ -50,6 +52,8 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
     volumes:
       - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432" # Expose PostgreSQL port during alpha testing, but remove this in production for security reasons
     restart: unless-stopped
 
 volumes:
