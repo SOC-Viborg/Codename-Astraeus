@@ -11,20 +11,21 @@ namespace Astraeus.Blazor.Extensions
             {
                 options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
                 options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
+                //options.DefaultSignOutScheme = OpenIdConnectDefaults.AuthenticationScheme;
             })
             .AddCookie(options =>
             {
-                options.Cookie.SameSite = SameSiteMode.None;
-                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                //options.Cookie.SameSite = SameSiteMode.None;
+                //options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
             })
             .AddOpenIdConnect(options =>
             {
-                options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                //options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
                 options.Authority = configuration["OIDC:Authority"];
                 options.ClientId = configuration["OIDC:ClientId"];
                 options.ClientSecret = configuration["OIDC:ClientSecret"];
                 options.ResponseType = "code";
-                options.SignedOutRedirectUri = "/";
+                //options.SignedOutRedirectUri = "/";
                 options.Scope.Add("openid");
                 options.Scope.Add("profile");
                 options.Scope.Add("roles");
@@ -32,7 +33,7 @@ namespace Astraeus.Blazor.Extensions
                 options.Scope.Add("offline_access");
                 options.SaveTokens = true;
                 options.GetClaimsFromUserInfoEndpoint = true;
-                options.ResponseMode = "form_post";
+                //options.ResponseMode = "form_post";
 
                 if (configuration.GetValue<string>("ASPNETCORE_ENVIRONMENT") == "Development")
                 {

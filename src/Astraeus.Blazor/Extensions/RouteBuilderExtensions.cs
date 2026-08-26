@@ -20,7 +20,7 @@ namespace Astraeus.Blazor.Extensions
                 };
 
                 return Results.Challenge(props);
-            });
+            }).AllowAnonymous();
 
             builder.MapGet("/logout", async context =>
             {
