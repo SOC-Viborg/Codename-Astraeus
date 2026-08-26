@@ -6,16 +6,19 @@ services:
       dockerfile: src/Astraeus.Api/Dockerfile
     user: root
     environment:
-      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-production}
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Production}
       - ASPNETCORE_URLS=http://+:8080
       - ConnectionStrings__PostgresDb=Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       - Security__MasterKey=${SECURITY_MASTERKEY}
       - Security__HashPepper=${SECURITY_HASHPEPPER}
       - OIDC__Authority=${OIDC_AUTHORITY}
+      - Network__Hostname=host.docker.internal
     ports:
       - "6080:8080"
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock- 
+      - /var/run/docker.sock:/var/run/docker.sock
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       - postgres
     restart: unless-stopped
@@ -26,7 +29,7 @@ services:
       context: ..
       dockerfile: src/Astraeus.Blazor/Dockerfile
     environment:
-      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-production}
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Production}
       - ASPNETCORE_URLS=http://+:8080
       - OIDC__Authority=${OIDC_AUTHORITY}
       - OIDC__ClientId=${OIDC_BLAZOR_CLIENTID}
