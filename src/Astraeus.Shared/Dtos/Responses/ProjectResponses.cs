@@ -2,7 +2,9 @@
 
 namespace Astraeus.Shared.Dtos.Responses
 {
-    public record CreateProjectResponse(Guid ProjectId, string Name);
+    public record CreateProjectResponse(Guid ProjectId, string Name, string CodeName);
+
+    public record DeleteProjectResponse();
 
     public record ProjectResponse(Guid Id, string Codename, string Name, DateTime CreatedAt);
 

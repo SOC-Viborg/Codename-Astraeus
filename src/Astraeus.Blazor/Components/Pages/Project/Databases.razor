@@ -1,6 +1,33 @@
-﻿<h3>Databases</h3>
-<p>@Project.Name</p>
+﻿@inject ApiService ApiService
+
+<div class="container p-3">
+    <div class="card">
+        <h1 class="card-header">Databases</h1>
+        <div class="card-body">
+            @foreach (var database in _databases)
+            {
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">@database.Name</h5>
+                        <p class="card-text">Owner: @database.DbUser.Username</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
 
 @code {
     [Parameter] public required ProjectResponse Project { get; set; }
+
+    private List<DatabaseResponse> _databases = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var response = await ApiService.GetProjectDatabases(Project.Id);
+        if (response.Success)
+        {
+            _databases = response.Data ?? new List<DatabaseResponse>();
+        }
+    }
 }

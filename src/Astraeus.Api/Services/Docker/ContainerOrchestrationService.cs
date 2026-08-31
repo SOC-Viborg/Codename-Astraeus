@@ -48,7 +48,7 @@ namespace Astraeus.Api.Services.Docker
                     throw new InvalidOperationException("Container is not ready.");
 
                 // 2. Health check: vent på TCP-port
-                await WaitForPortAsync(network.Hostname, containerResult.HostPort, TimeSpan.FromSeconds(30), ct);
+                await WaitForPortAsync(network.DockerHost, containerResult.HostPort, TimeSpan.FromSeconds(30), ct);
 
                 // 3. Get database interpreter for the specified version
                 var interpreter = interpreterFactory.Get(parameters.Version);

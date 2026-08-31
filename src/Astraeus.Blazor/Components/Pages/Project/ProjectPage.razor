@@ -2,33 +2,63 @@
 @attribute [Authorize]
 @inject ApiService ApiService
 
-<PageTitle>@($"{Title}")</PageTitle>
+<PageTitle>@($"{Response?.Data?.Name} - {Title}")</PageTitle>
 
-<div class="btn-group">
-    <a class="btn btn-primary" href="/project/@Codename">View Project</a>
-    <a class="btn btn-primary" href="/project/@Codename/databases">View Databases</a>
-    <a class="btn btn-primary" href="/project/@Codename/tables">View Tables</a>
-</div>
+<aside class="d-flex flex-column flex-shrink-0 bg-body-tertiary border-end p-3" style="width: 250px;">
+    <h5 class="mb-3">Menu</h5>
 
-@if (Response is null)
-{
-    <p>Loading project...</p>
-}
-else if (!Response.Success)
-{
-    <p>Error loading project: @Response.ErrorMessage</p>
-}
-else
-{
-    <h1>@Response.Data!.Name</h1>
-    <p>Id: @Response.Data!.Id</p>
-    <p>Codename: @Response.Data!.Codename</p>
-    
-    @if (PageComponent is not null)
+    <ul class="nav nav-pills flex-column mb-auto">
+        <li class="nav-item">
+            <NavLink class="nav-link" href="@($"/project/{Codename}")" Match="NavLinkMatch.All">
+                Overview
+            </NavLink>
+        </li>
+        <li>
+            <NavLink class="nav-link" href="@($"/project/{Codename}/tables")" Match="NavLinkMatch.All">
+                Tables
+            </NavLink>
+        </li>
+        <li>
+            <NavLink class="nav-link" href="@($"/project/{Codename}/databases")" Match="NavLinkMatch.All">
+                Databases
+            </NavLink>
+        </li>
+        <li>
+            <NavLink class="nav-link" href="@($"/project/{Codename}/users")" Match="NavLinkMatch.All">
+                Users
+            </NavLink>
+        </li>
+        <li>
+            <NavLink class="nav-link" href="@($"/project/{Codename}/Delete")" Match="NavLinkMatch.All">
+                Delete
+            </NavLink>  
+        </li>
+    </ul>
+</aside>
+
+<!-- CONTENT -->
+<section class="d-flex flex-fill overflow-auto">
+
+    @if (Response is null)
     {
-        <DynamicComponent Type="PageComponent" Parameters="ComponentParameters" />
     }
-}
+    else if (!Response.Success)
+    {
+        <RedirectToLogin />
+    }
+    else
+    {
+        @* <h1>@Response.Data!.Name</h1>
+        <p>Id: @Response.Data!.Id</p>
+        <p>Codename: @Response.Data!.Codename</p> *@
+    
+        @if (PageComponent is not null)
+        {
+            <DynamicComponent Type="PageComponent" Parameters="ComponentParameters" />
+        }
+    }
+
+</section>
 
 @code {
     [Parameter] public string Codename { get; set; } = string.Empty;
@@ -55,6 +85,8 @@ else
         {
             "tables" => typeof(Tables),
             "databases" => typeof(Databases),
+            "users" => typeof(Users),
+            "delete" => typeof(Delete),
             null => typeof(Overview),
             _ => typeof(NotFound)
         };
@@ -63,6 +95,8 @@ else
         {
             "tables" => "Tables",
             "databases" => "Databases",
+            "users" => "Users",
+            "delete" => "Delete",
             null => "Project",
             _ => "Not Found"
         };

@@ -1,6 +1,153 @@
-﻿<h3>TablesPage</h3>
-<p>@Project.Id</p>
+﻿@inject ApiService ApiService
+
+@if (Loading == false)
+{
+    <!-- INNER SIDEBAR -->
+    <div class="d-flex flex-column flex-shrink-0 border-end" style="width: 200px;">
+        <div class="p-3">
+            <p class="fw-bold pb-1 m-0">Database:</p>
+            <InputSelect class="form-select" TValue="DatabaseResponse" @bind-Value="SelectedDatabase" @onchange="OnDatabaseChanged">
+                @foreach (var db in Databases)
+                {
+                    <option value="@db">@db.Name</option>
+                }
+            </InputSelect>
+        </div>
+        @* <p>Selected: @SelectedDatabase?.Name</p> *@
+        <p class="fw-bold px-3 pb-1 m-0">Tables:</p>
+        <ul class="list-group list-group-flush border-top border-bottom">
+            @if (DbTables.Count == 0)
+            {
+                <li class="list-group-item fst-italic text-secondary">No tables found.</li>
+            }
+            else
+            {
+                @foreach (var table in DbTables)
+                {
+                    var className = SelectedTable == table ? "active" : "";
+                    <li class="list-group-item list-group-item-action cursor-pointer @className" @onclick="() => OnTableSelected(table)">@table.Name</li>
+                }
+            }
+        </ul>
+    </div>
+
+    <!-- INNER CONTENT -->
+    <div class="flex-fill overflow-auto">
+        @if (TableContent != null)
+        {
+            @* <h3>Table content</h3> *@
+            <div class="table-responsive">
+                <table class="table table-bordered database-table">
+                    <thead>
+                        <tr>
+                            @foreach (var column in TableContent.Structure)
+                            {
+                                <th>
+                                    <div class="d-flex flex-nowrap">@column.ColumnName<span class="text-secondary fst-italic ms-1">#@column.DataType</span></div>
+                                </th>
+                            }
+                            <th class="w-75"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (TableContent.Rows.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="@(TableContent.Structure.Count + 1)" class="text-center fst-italic text-secondary">No rows found.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var row in TableContent.Rows)
+                            {
+                                <tr>
+                                    @foreach (var entry in row.Entries)
+                                    {
+                                        <td class="cursor-text">@entry.Value</td>
+                                    }
+                                    <td class="w-75"></td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
 
 @code {
     [Parameter] public required ProjectResponse Project { get; set; }
+
+    private List<DatabaseResponse> Databases = new();
+    private DatabaseResponse? SelectedDatabase;
+
+    private List<Table> DbTables = new();
+    private Table? SelectedTable;
+    private TableContentResult? TableContent;
+
+    private bool Loading = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        Loading = true;
+        var response = await ApiService.GetProjectDatabases(Project.Id);
+        if (response.Success)
+        {
+            Databases = response.Data ?? new List<DatabaseResponse>();
+            SelectedDatabase = Databases.FirstOrDefault();
+
+            if (SelectedDatabase != null)
+            {
+                var tablesResponse = await ApiService.GetDatabaseTables(Project.Id, SelectedDatabase.Id);
+                if (tablesResponse.Success)
+                {
+                    DbTables = (tablesResponse.Data ?? new List<string>())
+                        .Select(tableName => new Table { Name = tableName })
+                        .ToList();
+                }
+            }
+        }
+        Loading = false;
+    }
+
+    private async Task OnDatabaseChanged(ChangeEventArgs e)
+    {
+        var selectedDbId = e.Value?.ToString();
+        SelectedDatabase = Databases.FirstOrDefault(db => db.Id.ToString() == selectedDbId);
+        if (SelectedDatabase != null)
+        {
+            var tablesResponse = await ApiService.GetDatabaseTables(Project.Id, SelectedDatabase.Id);
+            if (tablesResponse.Success)
+            {
+                DbTables = (tablesResponse.Data ?? new List<string>())
+                    .Select(tableName => new Table { Name = tableName })
+                    .ToList();
+
+                SelectedTable = null;
+            }
+        }
+    }
+
+    private async Task OnTableSelected(Table table)
+    {
+        if (SelectedDatabase != null)
+        {
+            if (SelectedTable == table)
+                return;
+
+            var tableContentResponse = await ApiService.GetTableContentWithStructure(Project.Id, SelectedDatabase.Id, table.Name);
+            if (tableContentResponse.Success)
+            {
+                TableContent = tableContentResponse.Data;
+            }
+
+            SelectedTable = table;
+        }
+    }
+
+    private class Table
+    {
+        public string Name { get; set; } = string.Empty;
+    }
 }
