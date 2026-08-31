@@ -1,0 +1,27 @@
+﻿@inject ApiService ApiService
+@inject NavigationManager NavigationManager
+
+<div class="container pt-3">
+    <div class="row justify-content-center">
+        <div class="col-6">
+            <div class="card">
+                <h1 class="card-header">Delete Project</h1>
+                <div class="card-body">
+                    <button class="btn btn-danger" type="button" @onclick="HandleDelete">
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public required ProjectResponse Project { get; set; }
+
+    private async Task HandleDelete()
+    {
+        var respnse = await ApiService.DeleteProject(new DeleteProjectRequest(Project.Id, Project.Name));
+        NavigationManager.NavigateTo("/projects");
+    }
+}

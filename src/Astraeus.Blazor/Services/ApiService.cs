@@ -1,4 +1,5 @@
-﻿using Astraeus.Shared.Dtos.Responses;
+﻿using Astraeus.Shared.Dtos.Requests;
+using Astraeus.Shared.Dtos.Responses;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 using System.Text.Json;
@@ -30,6 +31,59 @@ namespace Astraeus.Blazor.Services
             };
         }
 
+        public async Task<ApiResponse<T>> PostAsync<T>(string endpoint, object? content = null, CancellationToken cancellationToken = default)
+        {
+            HttpContent? httpContent = null;
+
+            if (content != null)
+            {
+                httpContent = new StringContent(JsonSerializer.Serialize(content), System.Text.Encoding.UTF8, "application/json");
+            }
+
+            var response = await httpClient.PostAsync(endpoint, httpContent, cancellationToken);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return await HandleErrorResponse<T>(response);
+            }
+
+            var result = await response.Content.ReadFromJsonAsync<T>();
+
+            return new ApiResponse<T>
+            {
+                Success = true,
+                Data = result,
+                StatusCode = response.StatusCode
+            };
+        }
+
+        public async Task<ApiResponse<T>> DeleteAsync<T>(string endpoint, object? content = null, CancellationToken cancellationToken = default)
+        {
+            HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Delete, endpoint);
+            if (content != null)
+            {
+                request.Content = new StringContent(JsonSerializer.Serialize(content), System.Text.Encoding.UTF8, "application/json");
+            }
+            var response = await httpClient.SendAsync(request, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                return await HandleErrorResponse<T>(response);
+            }
+
+            var result = await response.Content.ReadFromJsonAsync<T>();
+            return new ApiResponse<T>
+            {
+                Success = true,
+                Data = result,
+                StatusCode = response.StatusCode
+            };
+        }
+
+        public async Task<ApiResponse<CreateProjectResponse>> CreateProject(CreateProjectRequest request)
+        {
+            return await PostAsync<CreateProjectResponse>("Project/Create", request);
+        }
+
         public async Task<ApiResponse<List<ProjectResponse>>> GetProjects()
         {
             return await GetAsync<List<ProjectResponse>>("Project/MyProjects");
@@ -38,6 +92,31 @@ namespace Astraeus.Blazor.Services
         public async Task<ApiResponse<ProjectResponse>> GetProjectByIdOrCodename(string projectId)
         {
             return await GetAsync<ProjectResponse>($"Project/{projectId}");
+        }
+
+        public async Task<ApiResponse<List<DatabaseResponse>>> GetProjectDatabases(Guid projectId)
+        {
+            return await GetAsync<List<DatabaseResponse>>($"Project/{projectId}/Databases");
+        }
+
+        public async Task<ApiResponse<List<string>>> GetDatabaseTables(Guid projectId, Guid databaseId)
+        {
+            return await GetAsync<List<string>>($"Database/{projectId}/{databaseId}");
+        }
+
+        public async Task<ApiResponse<TableContentResult>> GetTableContentWithStructure(Guid projectId, Guid databaseId, string tableName)
+        {
+            return await GetAsync<TableContentResult>($"Database/{projectId}/{databaseId}/Table/{tableName}");
+        }
+
+        public async Task<ApiResponse<ConnectionStringsResponse>> GetProjectConnectionStrings(Guid projectId, Guid databaseId)
+        {
+            return await GetAsync<ConnectionStringsResponse>($"Project/{projectId}/ConnectionStrings/{databaseId}");
+        }
+
+        public async Task<ApiResponse<DeleteProjectResponse>> DeleteProject(DeleteProjectRequest request)
+        {
+            return await DeleteAsync<DeleteProjectResponse>("Project/Delete", request);
         }
 
         private async Task<ApiResponse<T>> HandleErrorResponse<T>(HttpResponseMessage response)

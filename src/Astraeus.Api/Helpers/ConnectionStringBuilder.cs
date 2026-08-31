@@ -1,38 +1,22 @@
-﻿using Astraeus.Shared.Enums;
-using Astraeus.Shared.Dtos.Responses;
+﻿using Astraeus.Shared.Dtos.Responses;
+using Astraeus.Shared.Enums;
 
 namespace Astraeus.Api.Helpers
 {
-    /// <summary>
-    /// Provides helper methods for building database connection strings in multiple formats.
-    /// Supports PostgreSQL, MySQL, and MariaDB with driver-specific and language-specific examples.
-    /// </summary>
     public static class ConnectionStringBuilder
     {
-        /// <summary>
-        /// Builds a comprehensive connection strings response containing multiple connection string formats
-        /// and language-specific code examples for the specified database.
-        /// </summary>
-        /// <param name="projectId">The project ID associated with these connection strings.</param>
-        /// <param name="type">The type of database (PostgreSQL, MySQL, or MariaDB).</param>
-        /// <param name="host">The database host address or hostname.</param>
-        /// <param name="port">The port number the database service is listening on.</param>
-        /// <param name="username">The database user account name.</param>
-        /// <param name="password">The database user account password.</param>
-        /// <param name="databaseName">The name of the database.</param>
-        /// <returns>A <see cref="ProjectConnectionStringsResponse"/> containing all connection string formats and examples.</returns>
-        public static ProjectConnectionStringsResponse Build(
-        Guid projectId,
-        DatabaseType type,
-        string host,
-        int port,
-        string username,
-        string password,
-        string databaseName)
+        public static ConnectionStringsResponse Build(
+            Guid projectId,
+            DatabaseType type,
+            string host,
+            int port,
+            string username,
+            string password,
+            string databaseName)
         {
             var cs = BuildConnectionStrings(type, host, port, username, password, databaseName);
 
-            return new ProjectConnectionStringsResponse
+            return new ConnectionStringsResponse
             {
                 ProjectId = projectId,
                 DatabaseType = type.ToString(),
@@ -41,23 +25,11 @@ namespace Astraeus.Api.Helpers
                 Username = username,
                 Password = password,
                 DatabaseName = databaseName,
-                ConnectionStrings = cs
+                Languages = cs
             };
         }
 
-        /// <summary>
-        /// Builds connection strings for the specified database type.
-        /// Delegates to type-specific builders based on the <see cref="DatabaseType"/> parameter.
-        /// </summary>
-        /// <param name="type">The type of database.</param>
-        /// <param name="host">The database host address.</param>
-        /// <param name="port">The port number.</param>
-        /// <param name="username">The database username.</param>
-        /// <param name="password">The database password.</param>
-        /// <param name="database">The database name.</param>
-        /// <returns>A <see cref="ConnectionStringResponse"/> with connection strings and code examples.</returns>
-        /// <exception cref="NotSupportedException">Thrown when the database type is not supported.</exception>
-        private static ConnectionStringResponse BuildConnectionStrings(
+        private static List<ConnectionStringLanguage> BuildConnectionStrings(
             DatabaseType type,
             string host,
             int port,
@@ -74,124 +46,310 @@ namespace Astraeus.Api.Helpers
             };
         }
 
-        /// <summary>
-        /// Builds PostgreSQL-specific connection strings and code examples.
-        /// Generates connection strings for classic psql, URI, .NET/EF Core, SQLAlchemy, and JDBC formats.
-        /// </summary>
-        /// <param name="host">The PostgreSQL host address.</param>
-        /// <param name="port">The PostgreSQL port number.</param>
-        /// <param name="user">The PostgreSQL username.</param>
-        /// <param name="password">The PostgreSQL password.</param>
-        /// <param name="db">The PostgreSQL database name.</param>
-        /// <returns>A <see cref="ConnectionStringResponse"/> containing PostgreSQL connection formats and language examples.</returns>
-        private static ConnectionStringResponse BuildPostgres(
-            string host, int port, string user, string password, string db)
+        private static List<ConnectionStringLanguage> BuildPostgres(
+            string host,
+            int port,
+            string username,
+            string password,
+            string database)
         {
-            var classic = $"host={host} port={port} user={user} password={password} dbname={db}";
-            var uri = $"postgres://{user}:{password}@{host}:{port}/{db}";
-            var dotnet = $"Host={host};Port={port};Username={user};Password={password};Database={db};";
-            var sqlalchemy = $"postgresql+psycopg2://{user}:{password}@{host}:{port}/{db}";
-            var jdbc = $"jdbc:postgresql://{host}:{port}/{db}?user={user}&password={password}";
+            var classic = $"host={host} port={port} user={username} password={password} dbname={database}";
+            var uri = $"postgres://{username}:{password}@{host}:{port}/{database}";
+            var dotnet = $"Host={host};Port={port};Username={username};Password={password};Database={database};";
+            var sqlalchemy = $"postgresql+psycopg2://{username}:{password}@{host}:{port}/{database}";
+            var jdbc = $"jdbc:postgresql://{host}:{port}/{database}?user={username}&password={password}";
 
-            return new ConnectionStringResponse
+            var connectionStrings = new List<ConnectionStringLanguage>
             {
-                Classic = classic,
-                Uri = uri,
-                DotNet = dotnet,
-                SqlAlchemy = sqlalchemy,
-                Jdbc = jdbc,
-                Examples = new ConnectionStringExamplesResponse
-                {
-                    Php = $"<?php $db = new PDO('pgsql:host={host};port={port};dbname={db}', '{user}', '{password}'); ?>",
-                    PythonRaw = $"import psycopg2\nconn = psycopg2.connect(\"{classic}\")",
-                    PythonSqlAlchemy = $"from sqlalchemy import create_engine\nengine = create_engine(\"{sqlalchemy}\")",
-                    DotNetEfCore = $"options.UseNpgsql(\"{dotnet}\");",
-                    JavaJdbc = $"Connection conn = DriverManager.getConnection(\"{jdbc}\");",
-                    NodeJs = $"const {{ Client }} = require('pg');\nconst client = new Client({{ connectionString: '{uri}' }});",
-                    Go = $"db, _ := sql.Open(\"postgres\", \"{uri}\")",
-                    Ruby = $"PG.connect(\"{classic}\")"
+                new() {
+                    Name = "C#",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "Entity Framework Core",
+                            ConnectionString = dotnet,
+                            Example = $"Builder.Services.AddDbContext<AppDbContext>(options =>\r\n{{\r\n    options.UseNpgsql(\"{dotnet}\");\r\n}});"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "Python",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "SQLAlchemy",
+                            ConnectionString = sqlalchemy,
+                            Example = $"from sqlalchemy import create_engine\nengine = create_engine(\"{sqlalchemy}\")"
+                        },
+                        new() {
+                            Name = "Psycopg2",
+                            ConnectionString = classic,
+                            Example = $"import psycopg2\nconn = psycopg2.connect(\"{classic}\")"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "Java",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "JDBC",
+                            ConnectionString = jdbc,
+                            Example = $"Connection conn = DriverManager.getConnection(\"{jdbc}\");"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "Node.js",
+                    ConnectionStrings =
+                    [
+                        new()
+                        {
+                            Name = "node-postgres",
+                            ConnectionString = classic,
+                            Example = $"const {{ Client }} = require('pg');\nconst client = new Client({{ connectionString: '{uri}' }});"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "Go",
+                    ConnectionStrings =
+                    [
+                        new()
+                        {
+                            Name = "database/sql",
+                            ConnectionString = classic,
+                            Example = $"db, _ := sql.Open(\"postgres\", \"{uri}\")"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "Ruby",
+                    ConnectionStrings =
+                    [
+                        new()
+                        {
+                            Name = "PG",
+                            ConnectionString = classic,
+                            Example = $"PG.connect(\"{classic}\")"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "PHP",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "PDO",
+                            ConnectionString = classic,
+                            Example = $"<?php $db = new PDO('pgsql:host={host};port={port};dbname={database}', '{username}', '{password}'); ?>"
+                        }
+                    ]
                 }
             };
+
+            return connectionStrings;
         }
 
-        /// <summary>
-        /// Builds MySQL-specific connection strings and code examples.
-        /// Generates connection strings for classic MySQL, URI, .NET/EF Core, SQLAlchemy, and JDBC formats.
-        /// </summary>
-        /// <param name="host">The MySQL host address.</param>
-        /// <param name="port">The MySQL port number.</param>
-        /// <param name="user">The MySQL username.</param>
-        /// <param name="password">The MySQL password.</param>
-        /// <param name="db">The MySQL database name.</param>
-        /// <returns>A <see cref="ConnectionStringResponse"/> containing MySQL connection formats and language examples.</returns>
-        private static ConnectionStringResponse BuildMySql(
-            string host, int port, string user, string password, string db)
+        private static List<ConnectionStringLanguage> BuildMySql(
+            string host,
+            int port,
+            string username,
+            string password,
+            string database)
         {
-            var classic = $"{host}:{port};User={user};Password={password};Database={db}";
-            var uri = $"mysql://{user}:{password}@{host}:{port}/{db}";
-            var dotnet = $"Server={host};Port={port};User={user};Password={password};Database={db};";
-            var sqlalchemy = $"mysql+pymysql://{user}:{password}@{host}:{port}/{db}";
-            var jdbc = $"jdbc:mysql://{host}:{port}/{db}?user={user}&password={password}";
+            var classic = $"{host}:{port};User={username};Password={password};Database={database}";
+            var uri = $"mysql://{username}:{password}@{host}:{port}/{database}";
+            var dotnet = $"Server={host};Port={port};User={username};Password={password};Database={database};";
+            var sqlalchemy = $"mysql+pymysql://{username}:{password}@{host}:{port}/{database}";
+            var jdbc = $"jdbc:mysql://{host}:{port}/{database}?user={username}&password={password}";
 
-            return new ConnectionStringResponse
+            var connectionStrings = new List<ConnectionStringLanguage>
             {
-                Classic = classic,
-                Uri = uri,
-                DotNet = dotnet,
-                SqlAlchemy = sqlalchemy,
-                Jdbc = jdbc,
-                Examples = new ConnectionStringExamplesResponse
-                {
-                    Php = $"<?php $db = new mysqli('{host}', '{user}', '{password}', '{db}', {port}); ?>",
-                    PythonRaw = $"import mysql.connector\nconn = mysql.connector.connect(host='{host}', user='{user}', password='{password}', database='{db}', port={port})",
-                    PythonSqlAlchemy = $"from sqlalchemy import create_engine\nengine = create_engine(\"{sqlalchemy}\")",
-                    DotNetEfCore = $"options.UseMySql(\"{dotnet}\", ServerVersion.AutoDetect(\"{dotnet}\"));",
-                    JavaJdbc = $"Connection conn = DriverManager.getConnection(\"{jdbc}\");",
-                    NodeJs = $"const mysql = require('mysql2');\nconst conn = mysql.createConnection('{uri}');",
-                    Go = $"db, _ := sql.Open(\"mysql\", \"{uri}\")",
-                    Ruby = $"Mysql2::Client.new(host: '{host}', username: '{user}', password: '{password}', database: '{db}', port: {port})"
+                new() {
+                    Name = "C#",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "Entity Framework Core",
+                            ConnectionString = dotnet,
+                            Example = $"Builder.Services.AddDbContext<AppDbContext>(options =>\r\n{{\r\n    options.UseMySql(\"{dotnet}\", ServerVersion.AutoDetect(\"{dotnet}\"));\r\n}});"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "Python",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "SQLAlchemy",
+                            ConnectionString = sqlalchemy,
+                            Example = $"from sqlalchemy import create_engine\nengine = create_engine(\"{sqlalchemy}\")"
+                        },
+                        new() {
+                            Name = "PyMySQL",
+                            ConnectionString = classic,
+                            Example = $"import pymysql\nconn = pymysql.connect(host='{host}', port={port}, user='{username}', password='{password}', database='{database}')"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "Java",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "JDBC",
+                            ConnectionString = jdbc,
+                            Example = $"DriverManager.getConnection(\"{jdbc}\");"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "Node.js",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "mysql2",
+                            ConnectionString = classic,
+                            Example = $"const mysql = require('mysql2');\nconst connection = mysql.createConnection({{ host: '{host}', port: {port}, user: '{username}', password: '{password}', database: '{database}' }});"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "Go",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "database/sql",
+                            ConnectionString = classic,
+                            Example = $"db, _ := sql.Open(\"mysql\", \"{username}:{password}@tcp({host}:{port})/{database}\")"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "Ruby",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "MySQL2",
+                            ConnectionString = classic,
+                            Example = $"client = Mysql2::Client.new(host: '{host}', port: {port}, username: '{username}', password: '{password}', database: '{database}')"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "PHP",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "PDO",
+                            ConnectionString = classic,
+                            Example = $"<?php $db = new PDO('mysql:host={host};port={port};dbname={database}', '{username}', '{password}'); ?>"
+                        }
+                    ]
                 }
             };
+            return connectionStrings;
         }
 
-        /// <summary>
-        /// Builds MariaDB-specific connection strings and code examples.
-        /// Generates connection strings for classic MariaDB, URI, .NET/EF Core, SQLAlchemy, and JDBC formats.
-        /// </summary>
-        /// <param name="host">The MariaDB host address.</param>
-        /// <param name="port">The MariaDB port number.</param>
-        /// <param name="user">The MariaDB username.</param>
-        /// <param name="password">The MariaDB password.</param>
-        /// <param name="db">The MariaDB database name.</param>
-        /// <returns>A <see cref="ConnectionStringResponse"/> containing MariaDB connection formats and language examples.</returns>
-        private static ConnectionStringResponse BuildMariaDb(
-            string host, int port, string user, string password, string db)
+        private static List<ConnectionStringLanguage> BuildMariaDb(
+            string host,
+            int port,
+            string username,
+            string password,
+            string database)
         {
-            var classic = $"{host}:{port};User={user};Password={password};Database={db}";
-            var uri = $"mariadb://{user}:{password}@{host}:{port}/{db}";
-            var dotnet = $"Server={host};Port={port};User={user};Password={password};Database={db};";
-            var sqlalchemy = $"mariadb+mariadbconnector://{user}:{password}@{host}:{port}/{db}";
-            var jdbc = $"jdbc:mariadb://{host}:{port}/{db}?user={user}&password={password}";
-
-            return new ConnectionStringResponse
+            var classic = $"Server={host};Port={port};Database={database};Uid={username};Pwd={password};";
+            var uri = $"mariadb://{username}:{password}@{host}:{port}/{database}";
+            var dotnet = $"Server={host};Port={port};Database={database};Uid={username};Pwd={password};";
+            var sqlalchemy = $"mariadb+pymysql://{username}:{password}@{host}:{port}/{database}";
+            var jdbc = $"jdbc:mariadb://{host}:{port}/{database}?user={username}&password={password}";
+            var connectionStrings = new List<ConnectionStringLanguage>
             {
-                Classic = classic,
-                Uri = uri,
-                DotNet = dotnet,
-                SqlAlchemy = sqlalchemy,
-                Jdbc = jdbc,
-                Examples = new ConnectionStringExamplesResponse
-                {
-                    Php = $"<?php $db = new mysqli('{host}', '{user}', '{password}', '{db}', {port}); ?>",
-                    PythonRaw = $"import mariadb\nconn = mariadb.connect(host='{host}', user='{user}', password='{password}', database='{db}', port={port})",
-                    PythonSqlAlchemy = $"from sqlalchemy import create_engine\nengine = create_engine(\"{sqlalchemy}\")",
-                    DotNetEfCore = $"options.UseMySql(\"{dotnet}\", ServerVersion.AutoDetect(\"{dotnet}\"));",
-                    JavaJdbc = $"Connection conn = DriverManager.getConnection(\"{jdbc}\");",
-                    NodeJs = $"const mariadb = require('mariadb');\nconst pool = mariadb.createPool('{uri}');",
-                    Go = $"db, _ := sql.Open(\"mysql\", \"{uri}\")",
-                    Ruby = $"Mysql2::Client.new(host: '{host}', username: '{user}', password: '{password}', database: '{db}', port: {port})"
+                new() {
+                    Name = "C#",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "Entity Framework Core",
+                            ConnectionString = dotnet,
+                            Example = $"Builder.Services.AddDbContext<AppDbContext>(options =>\r\n{{\r\n    options.UseMySql(\"{dotnet}\", ServerVersion.AutoDetect(\"{dotnet}\"));\r\n}});"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "Python",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "SQLAlchemy",
+                            ConnectionString = sqlalchemy,
+                            Example = $"from sqlalchemy import create_engine\nengine = create_engine(\"{sqlalchemy}\")"
+                        },
+                        new() {
+                            Name = "PyMySQL",
+                            ConnectionString = classic,
+                            Example = $"import pymysql\nconn = pymysql.connect(host='{host}', port={port}, user='{username}', password='{password}', database='{database}')"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "Java",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "JDBC",
+                            ConnectionString = jdbc,
+                            Example = $"DriverManager.getConnection(\"{jdbc}\");"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "Node.js",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "mariadb",
+                            ConnectionString = classic,
+                            Example = $"const mariadb = require('mariadb');\nconst pool = mariadb.createPool({{ host: '{host}', port: {port}, user: '{username}', password: '{password}', database: '{database}' }});"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "Go",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "database/sql",
+                            ConnectionString = classic,
+                            Example = $"db, _ := sql.Open(\"mariadb\", \"{username}:{password}@tcp({host}:{port})/{database}\")"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "Ruby",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "MariaDB",
+                            ConnectionString = classic,
+                            Example = $"client = MariaDB::Client.new(host: '{host}', port: {port}, username: '{username}', password: '{password}', database: '{database}')"
+                        }
+                    ]
+                },
+                new() {
+                    Name = "PHP",
+                    ConnectionStrings =
+                    [
+                        new() {
+                            Name = "PDO",
+                            ConnectionString = classic,
+                            Example = $"<?php $db = new PDO('mysql:host={host};port={port};dbname={database}', '{username}', '{password}'); ?>"
+                        }
+                    ]
                 }
             };
+            return connectionStrings;
         }
     }
 }

@@ -2,33 +2,39 @@
 @attribute [Authorize]
 @inject ApiService ApiService
 
-<h3>ProjectListPage</h3>
+<PageTitle>Projects</PageTitle>
 
-@if (Response is null)
-{
-    <p>Loading projects...</p>
-}
-else if (!Response.Success)
-{
-    <p>Error loading projects: @Response.ErrorMessage</p>
-}
-else
-{
-    <div class="card">
-        <h1 class="card-header">My Projects</h1>
-        <div class="card-body">
-            <div class="list-group">
-                @foreach (var project in Response.Data!)
-                {
-                    <div class="list-group-item list-group-item-action">
-                        <a class="stretched-link" href="/project/@project.Codename">@project.Name</a>
-                    </div>
-                }
+@* <h3>ProjectListPage</h3> *@
+
+<div class="container p-3">
+    @if (Response is null)
+    {
+    }
+    else if (!Response.Success)
+    {
+        <RedirectToLogin />
+    }
+    else
+    {
+        <div class="card">
+            <h1 class="card-header">My Projects</h1>
+            <div class="card-body">
+                <div class="d-flex justify-content-end mb-3">
+                    <a href="/projects/create" class="btn btn-primary">Create Project</a>
+                </div>
+                <div class="list-group">
+                    @foreach (var project in Response.Data!)
+                    {
+                        <div class="list-group-item list-group-item-action">
+                            <a class="stretched-link" href="/project/@project.Codename">@project.Name</a>
+                        </div>
+                    }
+                </div>
             </div>
         </div>
-    </div>
-    
-}
+
+    }
+</div>
 
 @code {
     private ApiResponse<List<ProjectResponse>>? Response { get; set; }

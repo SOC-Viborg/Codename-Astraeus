@@ -26,11 +26,11 @@ namespace Astraeus.Blazor.Extensions
             {
                 await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
 
-                await context.SignOutAsync(OpenIdConnectDefaults.AuthenticationScheme,
-                    new AuthenticationProperties
-                    {
-                        RedirectUri = "/"
-                    });
+                //await context.SignOutAsync(OpenIdConnectDefaults.AuthenticationScheme,
+                //    new AuthenticationProperties
+                //    {
+                //        RedirectUri = "/"
+                //    });
             });
         }
     }

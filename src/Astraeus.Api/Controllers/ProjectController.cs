@@ -47,7 +47,7 @@ namespace Astraeus.Api.Controllers
         }
 
         [HttpGet("{projectId}/ConnectionStrings/{databaseId}")]
-        public async Task<ActionResult<ProjectConnectionStringsResponse>> GetProjectConnectionStrings(Guid projectId, Guid databaseId)
+        public async Task<ActionResult<ConnectionStringsResponse>> GetProjectConnectionStrings(Guid projectId, Guid databaseId)
         {
             var info = await projectService.GetProjectConnectionStrings(projectId, databaseId);
             return Ok(info);
@@ -61,10 +61,10 @@ namespace Astraeus.Api.Controllers
         }
 
         [HttpDelete("Delete")]
-        public async Task<ActionResult> DeleteProject(DeleteProjectRequest request, CancellationToken ct)
+        public async Task<ActionResult<DeleteProjectResponse>> DeleteProject(DeleteProjectRequest request, CancellationToken ct)
         {
             await projectService.DeleteProject(request, ct);
-            return Ok();
+            return Ok(new DeleteProjectResponse());
         }
 
         //[HttpGet("MeTest")]

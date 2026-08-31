@@ -36,14 +36,15 @@ namespace Astraeus.Blazor
             app.UseHttpsRedirection();
 
             app.UseAntiforgery();
-            app.UseAuthentication();
-            app.UseAuthorization();
+            //app.UseAuthentication();
+            //app.UseAuthorization();
 
             app.MapStaticAssets();
             app.MapRazorComponents<App>()
                 .AddInteractiveServerRenderMode();
 
-            app.MapAuthEndpoints();
+            //app.MapAuthEndpoints();
+            app.MapGroup("/authentication").MapLoginAndLogout();
 
             app.Run();
         }

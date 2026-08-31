@@ -1,4 +1,4 @@
-html, body {
+/*html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
@@ -22,6 +22,18 @@ a, .btn-link {
 
 h1:focus {
     outline: none;
+}*/
+
+.form-select:hover {
+    cursor: pointer;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.cursor-text {
+    cursor: text;
 }
 
 .valid.modified:not([type=checkbox]) {
@@ -46,7 +58,7 @@ h1:focus {
         content: "An error has occurred."
     }
 
-.darker-border-checkbox.form-check-input {
+/*.darker-border-checkbox.form-check-input {
     border-color: #929292;
 }
 
@@ -57,4 +69,4 @@ h1:focus {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
-}
+}*/

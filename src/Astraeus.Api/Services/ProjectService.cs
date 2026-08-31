@@ -1,4 +1,5 @@
 ﻿using Astraeus.Api.Helpers;
+using Astraeus.Api.Models.Configuration;
 using Astraeus.Api.Models.Database;
 using Astraeus.Api.Models.Encrypted;
 using Astraeus.Api.Repositories;
@@ -6,11 +7,14 @@ using Astraeus.Api.Services.Docker;
 using Astraeus.Shared.Dtos.Requests;
 using Astraeus.Shared.Dtos.Responses;
 using Astraeus.Shared.Enums;
+using Microsoft.Extensions.Options;
 
 namespace Astraeus.Api.Services
 {
-    public class ProjectService(ProjectRepository projectRepository, DbUserRepository dbUserRepository, DatabaseRepository databaseRepository, ContainerRepository containerRepository, DockerService docker, ContainerRequestQueue requestQueue, AccountService accountService)
+    public class ProjectService(ProjectRepository projectRepository, DbUserRepository dbUserRepository, DatabaseRepository databaseRepository, ContainerRepository containerRepository, DockerService docker, ContainerRequestQueue requestQueue, AccountService accountService, IOptions<NetworkSettings> network)
     {
+        private readonly NetworkSettings network = network.Value;
+
         public async Task<CreateProjectResponse> CreateProject(CreateProjectRequest request)
         {
             var signedInUser = await accountService.GetSignedInUser();
@@ -78,7 +82,7 @@ namespace Astraeus.Api.Services
             // Enqueue a request to create a Docker container for the project
             requestQueue.Enqueue(parameters);
 
-            return new CreateProjectResponse(project.Id, project.Name);
+            return new CreateProjectResponse(project.Id, project.Name, project.CodeName);
         }
 
         public async Task<List<ProjectResponse>> GetMyProjects()
@@ -98,7 +102,7 @@ namespace Astraeus.Api.Services
             }
             else
             {
-                project = await projectRepository.GetProjectByCodename(projectId);
+                project = await projectRepository.GetProjectByCodename(projectId.ToLower());
             }
 
             if (project == null)
@@ -167,7 +171,7 @@ namespace Astraeus.Api.Services
             await projectRepository.DeleteProject(request.ProjectId);
         }
 
-        public async Task<ProjectConnectionStringsResponse> GetProjectConnectionStrings(Guid projectId, Guid databaseId)
+        public async Task<ConnectionStringsResponse> GetProjectConnectionStrings(Guid projectId, Guid databaseId)
         {
             var project = await projectRepository.GetProjectById(projectId)
                 ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
@@ -187,7 +191,7 @@ namespace Astraeus.Api.Services
             return ConnectionStringBuilder.Build(
                 projectId: project.Id,
                 type: dbType,
-                host: "localhost",
+                host: network.Hostname,
                 port: dbPort,
                 username: database.DbUser.Data.Username,
                 password: database.DbUser.Data.Password,

@@ -1,11 +1,90 @@
-﻿<h3>Overview</h3>
-<p>@Project.Codename</p>
+﻿@inject ApiService ApiService
+
+<div class="container p-3">
+    <div class="card">
+        <h1 class="card-header">Overveiw</h1>
+        <div class="card-body">
+            @if (ConnectionStrings != null)
+            {
+                <p class="fw-bold mb-2">Connect:</p>
+
+                <div class="row g-3">
+                    <div class="col-6">
+                        <InputSelect class="form-select" TValue="string" ValueExpression="() => SelectedConnectionStringLanguage" ValueChanged="OnLanguageChanged">
+                            @foreach (var connectionStringLanguage in ConnectionStrings.Languages)
+                            {
+                                <option value="@connectionStringLanguage.Name">@connectionStringLanguage.Name</option>
+                            }
+                        </InputSelect>
+                    </div>
+                    <div class="col-6">
+                        <InputSelect class="form-select" @bind-value="SelectedConnectionStringData" disabled="@IsConnectionStringSelectDisabled">
+                            @foreach (var connectionStringData in SelectedConnectionStringLanguageObject?.ConnectionStrings ?? new())
+                            {
+                                <option value="@connectionStringData.Name">@connectionStringData.Name</option>
+                            }
+                        </InputSelect>
+                    </div>
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                @SelectedConnectionStringDataObject?.ConnectionString
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <pre class="card">
+                            <code class="card-body">
+                                @SelectedConnectionStringDataObject?.Example
+                            </code>
+                        </pre>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
 
 @code {
     [Parameter] public required ProjectResponse Project { get; set; }
 
-    override protected void OnInitialized()
+    private List<DatabaseResponse> Databases = new();
+    private DatabaseResponse? SelectedDatabase;
+
+    private ConnectionStringsResponse? ConnectionStrings;
+    private string SelectedConnectionStringLanguage = string.Empty;
+    private ConnectionStringLanguage? SelectedConnectionStringLanguageObject => ConnectionStrings?.Languages.FirstOrDefault(lang => lang.Name == SelectedConnectionStringLanguage);
+
+    // private List<ConnectionStringData> connectionStringDatas => SelectedConnectionStringLanguage?.ConnectionStrings ?? new ();
+    private string SelectedConnectionStringData = string.Empty;
+    private ConnectionStringData? SelectedConnectionStringDataObject => SelectedConnectionStringLanguageObject?.ConnectionStrings.FirstOrDefault(data => data.Name == SelectedConnectionStringData);
+    // variable to disable the connection string select if there is only one connection string for the selected language
+    private bool IsConnectionStringSelectDisabled => SelectedConnectionStringLanguageObject?.ConnectionStrings.Count <= 1;
+
+    protected override async Task OnParametersSetAsync()
     {
-        base.OnInitialized();
+        var response = await ApiService.GetProjectDatabases(Project.Id);
+        if (response.Success)
+        {
+            Databases = response.Data ?? new List<DatabaseResponse>();
+            SelectedDatabase = Databases.FirstOrDefault();
+
+            if (SelectedDatabase != null)
+            {
+                var connectionStringsResponse = await ApiService.GetProjectConnectionStrings(Project.Id, SelectedDatabase.Id);
+                if (connectionStringsResponse.Success)
+                {
+                    ConnectionStrings = connectionStringsResponse.Data;
+                    SelectedConnectionStringLanguage = ConnectionStrings!.Languages.First().Name;
+                    SelectedConnectionStringData = SelectedConnectionStringLanguageObject?.ConnectionStrings.First().Name ?? string.Empty;
+                }
+            }
+        }
+    }
+
+    private void OnLanguageChanged(string lang)
+    {
+        SelectedConnectionStringLanguage = lang;
+        SelectedConnectionStringData = SelectedConnectionStringLanguageObject?.ConnectionStrings.First().Name ?? string.Empty;
     }
 }

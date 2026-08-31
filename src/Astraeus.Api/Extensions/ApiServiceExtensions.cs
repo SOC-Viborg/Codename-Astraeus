@@ -31,6 +31,7 @@ namespace Astraeus.Api.Extensions
         {
             services.AddScoped<AccountService>();
             services.AddScoped<ProjectService>();
+            services.AddScoped<SqlService>();
 
             services.AddSingleton<ContainerRequestQueue>();
             services.AddSingleton<DockerService>();

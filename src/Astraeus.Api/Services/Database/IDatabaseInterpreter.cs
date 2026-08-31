@@ -1,4 +1,5 @@
 ﻿using Astraeus.Api.Services.Docker;
+using Astraeus.Shared.Dtos.Responses;
 
 namespace Astraeus.Api.Services.Database
 {
@@ -24,5 +25,14 @@ namespace Astraeus.Api.Services.Database
         /// <param name="ct">Cancellation token to cancel the operation.</param>
         /// <returns>A task representing the asynchronous operation.</returns>
         Task CreateDefaultDatabaseAndUserAsync(QueueParameters p, int port, CancellationToken ct);
+
+        Task<IReadOnlyList<string>> GetTablesAsync(int port, string databaseName, string adminUsername, string adminPassword);
+
+        Task<TableContentResult> GetTableContentWithStructureAsync(
+            int port,
+            string databaseName,
+            string adminUsername,
+            string adminPassword,
+            string tableName);
     }
 }
