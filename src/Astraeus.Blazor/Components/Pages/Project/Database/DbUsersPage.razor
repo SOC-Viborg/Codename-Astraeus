@@ -1,0 +1,21 @@
+﻿@namespace Astraeus.Blazor.Components.Pages.Project
+@inject ApiService ApiService
+
+<div class="container py-3">
+    <div class="card">
+        <h1 class="card-header">Database Users</h1>
+        <div class="card-body">
+            <h3 class="fst-italic text-body-tertiary">This page will contain all functions for Creation, Rename & Deletion of Database Users.</h3>
+            <h4 class="fst-italic text-body-tertiary">These users are the ones used to connect to database.</h4>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public required ProjectResponse Project { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        
+    }
+}

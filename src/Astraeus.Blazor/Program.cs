@@ -20,6 +20,8 @@ namespace Astraeus.Blazor
 
             builder.Services.AddApiService(builder.Configuration);
 
+            builder.Services.AddBlazorBootstrap();
+
             var app = builder.Build();
 
             app.MapDefaultEndpoints();
