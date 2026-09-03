@@ -1,5 +1,6 @@
 using Astraeus.Blazor.Components;
 using Astraeus.Blazor.Extensions;
+using Microsoft.AspNetCore.HttpOverrides;
 
 namespace Astraeus.Blazor
 {
@@ -8,6 +9,15 @@ namespace Astraeus.Blazor
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+
+            builder.Services.Configure<ForwardedHeadersOptions>(options =>
+            {
+                options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+                // Clear default networks/proxies restrictions so it trusts NGINX container/IP
+                options.KnownIPNetworks.Clear();
+                options.KnownProxies.Clear();
+            });
+
             builder.AddServiceDefaults();
 
             // Add services to the container.
