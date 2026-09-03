@@ -67,9 +67,18 @@ namespace Astraeus.Blazor.Extensions
                     if (configuration["ASPNETCORE_ENVIRONMENT"] == "Development")
                     {
                         oidcOptions.RequireHttpsMetadata = false;
+
+                        oidcOptions.NonceCookie.SameSite = SameSiteMode.None;
+                        oidcOptions.CorrelationCookie.SameSite = SameSiteMode.None;
+                        oidcOptions.CorrelationCookie.SecurePolicy = CookieSecurePolicy.None;
+                        oidcOptions.NonceCookie.SecurePolicy = CookieSecurePolicy.None;
                     }
                 })
-                .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme);
+                .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
+                {
+                    options.Cookie.SameSite = SameSiteMode.None;
+                    options.Cookie.SecurePolicy = CookieSecurePolicy.None;
+                });
 
             services.ConfigureCookieOidc(CookieAuthenticationDefaults.AuthenticationScheme, MS_OIDC_SCHEME);
 
