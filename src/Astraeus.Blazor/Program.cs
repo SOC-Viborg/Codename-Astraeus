@@ -10,13 +10,13 @@ namespace Astraeus.Blazor
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.Configure<ForwardedHeadersOptions>(options =>
-            {
-                options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-                // Clear default networks/proxies restrictions so it trusts NGINX container/IP
-                options.KnownIPNetworks.Clear();
-                options.KnownProxies.Clear();
-            });
+            //builder.Services.Configure<ForwardedHeadersOptions>(options =>
+            //{
+            //    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            //    // Clear default networks/proxies restrictions so it trusts NGINX container/IP
+            //    options.KnownIPNetworks.Clear();
+            //    options.KnownProxies.Clear();
+            //});
 
             builder.AddServiceDefaults();
 
@@ -34,6 +34,15 @@ namespace Astraeus.Blazor
 
             var app = builder.Build();
 
+            var forwardedOptions = new ForwardedHeadersOptions
+            {
+                ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+            };
+            forwardedOptions.KnownIPNetworks.Clear();
+            forwardedOptions.KnownProxies.Clear();
+
+            app.UseForwardedHeaders(forwardedOptions);
+
             app.MapDefaultEndpoints();
 
             // Configure the HTTP request pipeline.
@@ -45,7 +54,7 @@ namespace Astraeus.Blazor
             }
 
             app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-            app.UseHttpsRedirection();
+            //app.UseHttpsRedirection();
 
             app.UseAntiforgery();
             //app.UseAuthentication();
