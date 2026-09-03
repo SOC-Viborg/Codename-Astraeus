@@ -1,4 +1,5 @@
 ﻿using Astraeus.Blazor.Oidc;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.Extensions.Options;
@@ -59,7 +60,7 @@ namespace Astraeus.Blazor.Extensions
                     //oidcOptions.ClientSecret = configuration["OIDC:ClientSecret"];
                     
                     oidcOptions.ResponseType = OpenIdConnectResponseType.Code;
-                    
+
                     oidcOptions.MapInboundClaims = false;
                     oidcOptions.TokenValidationParameters.NameClaimType = JwtRegisteredClaimNames.Name;
                     oidcOptions.TokenValidationParameters.RoleClaimType = "roles";
@@ -67,18 +68,9 @@ namespace Astraeus.Blazor.Extensions
                     if (configuration["ASPNETCORE_ENVIRONMENT"] == "Development")
                     {
                         oidcOptions.RequireHttpsMetadata = false;
-
-                        oidcOptions.NonceCookie.SameSite = SameSiteMode.None;
-                        oidcOptions.CorrelationCookie.SameSite = SameSiteMode.None;
-                        oidcOptions.CorrelationCookie.SecurePolicy = CookieSecurePolicy.None;
-                        oidcOptions.NonceCookie.SecurePolicy = CookieSecurePolicy.None;
                     }
                 })
-                .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
-                {
-                    options.Cookie.SameSite = SameSiteMode.None;
-                    options.Cookie.SecurePolicy = CookieSecurePolicy.None;
-                });
+                .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme);
 
             services.ConfigureCookieOidc(CookieAuthenticationDefaults.AuthenticationScheme, MS_OIDC_SCHEME);
 
@@ -95,13 +87,13 @@ namespace Astraeus.Blazor.Extensions
 
             services.AddOptions<CookieAuthenticationOptions>(cookieScheme).Configure<CookieOidcRefresher>((cookieOptions, refresher) =>
             {
-                cookieOptions.Events.OnValidatePrincipal = context => refresher.ValidateOrRefreshCookieAsync(context, oidcScheme);
+                cookieOptions.Events.OnValidatePrincipal = async context => await refresher.ValidateOrRefreshCookieAsync(context, oidcScheme);
             });
 
             services.AddOptions<OpenIdConnectOptions>(oidcScheme).Configure(oidcOptions =>
             {
                 // Request a refresh_token.
-                oidcOptions.Scope.Add(OpenIdConnectScope.OfflineAccess);
+                //oidcOptions.Scope.Add(OpenIdConnectScope.OfflineAccess);
 
                 // Store the refresh_token.
                 oidcOptions.SaveTokens = true;
