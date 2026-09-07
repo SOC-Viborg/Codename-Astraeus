@@ -37,7 +37,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Production}
       - ASPNETCORE_URLS=http://+:5080
       - ASPNETCORE_HTTP_PORTS=5080
-      # - ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+      - ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
       # Configure the Microsoft OIDC authentication scheme with the necessary parameters
       - Authentication__Schemes__MicrosoftOidc__Authority=${OIDC_AUTHORITY}
       - Authentication__Schemes__MicrosoftOidc__ClientId=${OIDC_BLAZOR_CLIENTID}
