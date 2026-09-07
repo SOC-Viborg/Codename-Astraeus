@@ -68,8 +68,8 @@ namespace Astraeus.Blazor
             //app.UseHttpsRedirection();
 
             app.UseAntiforgery();
-            app.UseAuthentication();
-            app.UseAuthorization();
+            //app.UseAuthentication();
+            //app.UseAuthorization();
 
             app.MapStaticAssets();
             app.MapRazorComponents<App>()
