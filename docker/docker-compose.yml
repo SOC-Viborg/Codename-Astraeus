@@ -51,6 +51,12 @@ services:
       # Old configuration keys for backward compatibility
       # Api URL configuration for the Blazor frontend to communicate with the API service 
       - ApiUri=${API_URI:-http://astraeus-api:8080}
+      # Logging configuration to control the verbosity of log messages for different components of the application
+      - Logging__LogLevel__Default=Information
+      - Logging__LogLevel__Microsoft=Debug
+      - Logging__LogLevel__Microsoft.AspNetCore.Authentication=Trace
+      - Logging__LogLevel__Microsoft.AspNetCore.OpenIdConnect=Trace
+      - Logging__LogLevel__Microsoft.IdentityModel=Trace
     ports:
       - "5080:8080"
     extra_hosts:
