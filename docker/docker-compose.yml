@@ -48,13 +48,12 @@ services:
       - Authentication__Schemes__MicrosoftOidc__Scope__1=profile
       - Authentication__Schemes__MicrosoftOidc__Scope__2=offline_access
       # Old configuration keys for backward compatibility
-      - OIDC__Authority=${OIDC_AUTHORITY}
-      - OIDC__ClientId=${OIDC_BLAZOR_CLIENTID}
-      - OIDC__ClientSecret=${OIDC_BLAZOR_CLIENTSECRET}
       # Api URL configuration for the Blazor frontend to communicate with the API service 
-      - ApiUrl=${API_URL:-http://astraeus-api:8080}
+      - ApiUri=${API_URI:-http://astraeus-api:8080}
     ports:
       - "5080:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       - astraeus.api
     restart: unless-stopped

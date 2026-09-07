@@ -34,14 +34,14 @@ namespace Astraeus.Blazor
 
             var app = builder.Build();
 
-            var forwardedOptions = new ForwardedHeadersOptions
-            {
-                ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
-            };
-            forwardedOptions.KnownIPNetworks.Clear();
-            forwardedOptions.KnownProxies.Clear();
+            //var forwardedOptions = new ForwardedHeadersOptions
+            //{
+            //    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+            //};
+            //forwardedOptions.KnownIPNetworks.Clear();
+            //forwardedOptions.KnownProxies.Clear();
 
-            app.UseForwardedHeaders(forwardedOptions);
+            //app.UseForwardedHeaders(forwardedOptions);
 
             app.MapDefaultEndpoints();
 
