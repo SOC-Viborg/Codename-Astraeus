@@ -66,6 +66,8 @@ namespace Astraeus.Blazor.Extensions
 
                     oidcOptions.ResponseType = OpenIdConnectResponseType.Code;
 
+                    oidcOptions.SaveTokens = true;
+
                     oidcOptions.MapInboundClaims = false;
                     oidcOptions.TokenValidationParameters.NameClaimType = JwtRegisteredClaimNames.Name;
                     oidcOptions.TokenValidationParameters.RoleClaimType = "roles";
@@ -77,7 +79,7 @@ namespace Astraeus.Blazor.Extensions
                 })
                 .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme);
 
-            //services.ConfigureCookieOidc(CookieAuthenticationDefaults.AuthenticationScheme, MS_OIDC_SCHEME);
+            services.ConfigureCookieOidc(CookieAuthenticationDefaults.AuthenticationScheme, MS_OIDC_SCHEME);
 
             services.AddAuthorization();
 
@@ -98,7 +100,7 @@ namespace Astraeus.Blazor.Extensions
             services.AddOptions<OpenIdConnectOptions>(oidcScheme).Configure(oidcOptions =>
             {
                 // Request a refresh_token.
-                //oidcOptions.Scope.Add(OpenIdConnectScope.OfflineAccess);
+                oidcOptions.Scope.Add(OpenIdConnectScope.OfflineAccess);
 
                 // Store the refresh_token.
                 oidcOptions.SaveTokens = true;
