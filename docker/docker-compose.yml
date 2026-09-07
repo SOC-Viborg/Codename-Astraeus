@@ -35,7 +35,7 @@ services:
     environment:
       # Set the ASP.NET Core environment variable to control the application's runtime behavior (e.g., Development, Staging, Production)
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Production}
-      - ASPNETCORE_URLS=http://+:8080
+      - ASPNETCORE_URLS=http://+:5080
       - ASPNETCORE_HTTP_PORTS=5080
       # Configure the Microsoft OIDC authentication scheme with the necessary parameters
       - Authentication__Schemes__MicrosoftOidc__Authority=${OIDC_AUTHORITY}
