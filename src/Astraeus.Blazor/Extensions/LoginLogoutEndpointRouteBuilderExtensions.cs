@@ -10,8 +10,12 @@ namespace Astraeus.Blazor.Extensions
         {
             var group = endpoints.MapGroup("");
 
-            group.MapGet("/login", (string? returnUrl) => TypedResults.Challenge(GetAuthProperties(returnUrl)))
+            const string MS_OIDC_SCHEME = "MicrosoftOidc";
+
+            group.MapGet("/login", (string? returnUrl) =>
+                TypedResults.Challenge(GetAuthProperties(returnUrl), authenticationSchemes: new[] { MS_OIDC_SCHEME }))
                 .AllowAnonymous();
+
 
             // Sign out of the Cookie and OIDC handlers. If you do not sign out with the OIDC handler,
             // the user will automatically be signed back in the next time they visit a page that requires authentication
