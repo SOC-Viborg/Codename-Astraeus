@@ -72,7 +72,7 @@ namespace Astraeus.Blazor.Extensions
                 })
                 .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme);
 
-            services.ConfigureCookieOidc(CookieAuthenticationDefaults.AuthenticationScheme, MS_OIDC_SCHEME);
+            //services.ConfigureCookieOidc(CookieAuthenticationDefaults.AuthenticationScheme, MS_OIDC_SCHEME);
 
             services.AddAuthorization();
 
