@@ -61,7 +61,7 @@ services:
       - Logging__LogLevel__Microsoft.AspNetCore.OpenIdConnect=Trace
       - Logging__LogLevel__Microsoft.IdentityModel=Trace
     ports:
-      - "5080:8080"
+      - "5080:5080"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
