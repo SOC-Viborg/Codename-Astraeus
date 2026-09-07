@@ -41,6 +41,7 @@ namespace Astraeus.Blazor
 
             app.UseCookiePolicy(new CookiePolicyOptions
             {
+                Secure = CookieSecurePolicy.None,
                 MinimumSameSitePolicy = SameSiteMode.None
             });
 
