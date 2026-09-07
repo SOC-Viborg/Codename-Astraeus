@@ -24,6 +24,8 @@ services:
     extra_hosts:
       # Add an entry to the container's /etc/hosts file to resolve "host.docker.internal" to the host machine's gateway IP address
       - "host.docker.internal:host-gateway"
+      - "auth.astraeus.local:host-gateway"
+      - "app.astraeus.local:host-gateway"
     depends_on:
       - postgres
     restart: unless-stopped
