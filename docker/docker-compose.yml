@@ -54,7 +54,7 @@ services:
       - OIDC__ClientId=${OIDC_BLAZOR_CLIENTID}
       - OIDC__ClientSecret=${OIDC_BLAZOR_CLIENTSECRET}
       # Api URL configuration for the Blazor frontend to communicate with the API service 
-      - ApiUri=${API_URI:-http://astraeus-api:8080}
+      - ApiUri=${API_URI:-http://astraeus.api:8080}
       # Logging configuration to control the verbosity of log messages for different components of the application
       - Logging__LogLevel__Default=Information
       - Logging__LogLevel__Microsoft=Debug
