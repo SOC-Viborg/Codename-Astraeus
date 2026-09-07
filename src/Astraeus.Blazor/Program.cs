@@ -39,11 +39,11 @@ namespace Astraeus.Blazor
                 ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedFor
             });
 
-            //app.UseCookiePolicy(new CookiePolicyOptions
-            //{
-            //    Secure = CookieSecurePolicy.None,
-            //    MinimumSameSitePolicy = SameSiteMode.None
-            //});
+            app.UseCookiePolicy(new CookiePolicyOptions
+            {
+                Secure = CookieSecurePolicy.None,
+                MinimumSameSitePolicy = SameSiteMode.None
+            });
 
             //var forwardedOptions = new ForwardedHeadersOptions
             //{
@@ -67,8 +67,8 @@ namespace Astraeus.Blazor
             app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
             //app.UseHttpsRedirection();
 
-            //app.UseAuthentication();
-            //app.UseAuthorization();
+            app.UseAuthentication();
+            app.UseAuthorization();
             app.UseAntiforgery();
 
             app.MapStaticAssets();
