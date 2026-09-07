@@ -16,7 +16,7 @@ services:
       - Network__DockerHost=host.docker.internal
       - Network__Hostname=${HOSTNAME}
     ports:
-      - "6080:8080"
+      - "${API_PORT-6080}:8080"
     volumes:
       # Mount the Docker socket to allow the API service to communicate with the Docker daemon on the host machine
       - /var/run/docker.sock:/var/run/docker.sock
@@ -40,7 +40,6 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Production}
       - ASPNETCORE_URLS=http://+:5080
       - ASPNETCORE_HTTP_PORTS=5080
-      #- ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
       # Configure the Microsoft OIDC authentication scheme with the necessary parameters
       - Authentication__Schemes__MicrosoftOidc__Authority=${OIDC_AUTHORITY}
       - Authentication__Schemes__MicrosoftOidc__ClientId=${OIDC_BLAZOR_CLIENTID}
@@ -52,20 +51,16 @@ services:
       - Authentication__Schemes__MicrosoftOidc__Scope__0=openid
       - Authentication__Schemes__MicrosoftOidc__Scope__1=profile
       - Authentication__Schemes__MicrosoftOidc__Scope__2=offline_access
-      # Old configuration keys for backward compatibility
-      - OIDC__Authority=${OIDC_AUTHORITY}
-      - OIDC__ClientId=${OIDC_BLAZOR_CLIENTID}
-      - OIDC__ClientSecret=${OIDC_BLAZOR_CLIENTSECRET}
       # Api URL configuration for the Blazor frontend to communicate with the API service 
       - ApiUri=${API_URI:-http://api:8080}
       # Logging configuration to control the verbosity of log messages for different components of the application
-      - Logging__LogLevel__Default=Information
-      - Logging__LogLevel__Microsoft=Debug
-      - Logging__LogLevel__Microsoft.AspNetCore.Authentication=Trace
-      - Logging__LogLevel__Microsoft.AspNetCore.OpenIdConnect=Trace
-      - Logging__LogLevel__Microsoft.IdentityModel=Trace
+      # - Logging__LogLevel__Default=Information
+      # - Logging__LogLevel__Microsoft=Debug
+      # - Logging__LogLevel__Microsoft.AspNetCore.Authentication=Trace
+      # - Logging__LogLevel__Microsoft.AspNetCore.OpenIdConnect=Trace
+      # - Logging__LogLevel__Microsoft.IdentityModel=Trace
     ports:
-      - "5080:5080"
+      - "${BLAZOR_PORT-5080}:${BLAZOR_PORT-5080}"
     hostname: blazor
     extra_hosts:
       - "host.docker.internal:host-gateway"
