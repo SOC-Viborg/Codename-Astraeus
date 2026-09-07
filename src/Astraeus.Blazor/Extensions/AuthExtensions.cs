@@ -48,7 +48,12 @@ namespace Astraeus.Blazor.Extensions
 
             const string MS_OIDC_SCHEME = "MicrosoftOidc";
 
-            services.AddAuthentication(MS_OIDC_SCHEME)
+            services.AddAuthentication(options =>
+                {
+                    options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                    options.DefaultChallengeScheme = MS_OIDC_SCHEME;
+                    options.DefaultAuthenticateScheme = MS_OIDC_SCHEME;
+                })
                 .AddOpenIdConnect(MS_OIDC_SCHEME, oidcOptions =>
                 {
                     oidcOptions.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
