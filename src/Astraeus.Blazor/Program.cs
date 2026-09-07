@@ -39,11 +39,11 @@ namespace Astraeus.Blazor
                 ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedFor
             });
 
-            app.UseCookiePolicy(new CookiePolicyOptions
-            {
-                Secure = CookieSecurePolicy.None,
-                MinimumSameSitePolicy = SameSiteMode.None
-            });
+            //app.UseCookiePolicy(new CookiePolicyOptions
+            //{
+            //    Secure = CookieSecurePolicy.None,
+            //    MinimumSameSitePolicy = SameSiteMode.None
+            //});
 
             //var forwardedOptions = new ForwardedHeadersOptions
             //{
