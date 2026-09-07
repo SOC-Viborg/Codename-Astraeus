@@ -67,9 +67,9 @@ namespace Astraeus.Blazor
             app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
             //app.UseHttpsRedirection();
 
+            app.UseAntiforgery();
             app.UseAuthentication();
             app.UseAuthorization();
-            app.UseAntiforgery();
 
             app.MapStaticAssets();
             app.MapRazorComponents<App>()
