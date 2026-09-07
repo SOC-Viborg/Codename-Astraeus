@@ -40,7 +40,7 @@ services:
       # Configure the Microsoft OIDC authentication scheme with the necessary parameters
       - Authentication__Schemes__MicrosoftOidc__Authority=${OIDC_AUTHORITY}
       - Authentication__Schemes__MicrosoftOidc__ClientId=${OIDC_BLAZOR_CLIENTID}
-      - Authentication__Schemes__MicrosoftOidc__ClientSecret="${OIDC_BLAZOR_CLIENTSECRET}"
+      - Authentication__Schemes__MicrosoftOidc__ClientSecret=${OIDC_BLAZOR_CLIENTSECRET}
       - Authentication__Schemes__MicrosoftOidc__CallbackPath=/signin-oidc
       - Authentication__Schemes__MicrosoftOidc__SignedOutCallbackPath=/signout-callback-oidc
       - Authentication__Schemes__MicrosoftOidc__RemoteSignOutPath=/signout-oidc
@@ -49,6 +49,9 @@ services:
       - Authentication__Schemes__MicrosoftOidc__Scope__1=profile
       - Authentication__Schemes__MicrosoftOidc__Scope__2=offline_access
       # Old configuration keys for backward compatibility
+      - OIDC__Authority=${OIDC_AUTHORITY}
+      - OIDC__ClientId=${OIDC_BLAZOR_CLIENTID}
+      - OIDC__ClientSecret=${OIDC_BLAZOR_CLIENTSECRET}
       # Api URL configuration for the Blazor frontend to communicate with the API service 
       - ApiUri=${API_URI:-http://astraeus-api:8080}
       # Logging configuration to control the verbosity of log messages for different components of the application
