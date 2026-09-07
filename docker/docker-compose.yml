@@ -65,6 +65,8 @@ services:
       - "5080:5080"
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "auth.astraeus.local:host-gateway"
+      - "app.astraeus.local:host-gateway"
     depends_on:
       - astraeus.api
     restart: unless-stopped
