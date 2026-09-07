@@ -34,25 +34,25 @@ namespace Astraeus.Blazor
 
             var app = builder.Build();
 
-            app.UseForwardedHeaders(new ForwardedHeadersOptions
-            {
-                ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedFor
-            });
-
-            app.UseCookiePolicy(new CookiePolicyOptions
-            {
-                Secure = CookieSecurePolicy.None,
-                MinimumSameSitePolicy = SameSiteMode.None
-            });
-
-            //var forwardedOptions = new ForwardedHeadersOptions
+            //app.UseForwardedHeaders(new ForwardedHeadersOptions
             //{
-            //    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
-            //};
-            //forwardedOptions.KnownIPNetworks.Clear();
-            //forwardedOptions.KnownProxies.Clear();
+            //    ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedFor
+            //});
 
-            //app.UseForwardedHeaders(forwardedOptions);
+            //app.UseCookiePolicy(new CookiePolicyOptions
+            //{
+            //    Secure = CookieSecurePolicy.None,
+            //    MinimumSameSitePolicy = SameSiteMode.None
+            //});
+
+            var forwardedOptions = new ForwardedHeadersOptions
+            {
+                ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+            };
+            forwardedOptions.KnownIPNetworks.Clear();
+            forwardedOptions.KnownProxies.Clear();
+
+            app.UseForwardedHeaders(forwardedOptions);
 
             app.MapDefaultEndpoints();
 
