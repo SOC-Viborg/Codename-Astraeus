@@ -74,15 +74,6 @@ namespace Astraeus.Blazor.Extensions
                     {
                         oidcOptions.RequireHttpsMetadata = false;
                     }
-
-                    oidcOptions.Events.OnAuthenticationFailed = context =>
-                    {
-                        Console.WriteLine("=== AuthenticationFailed ===");
-                        Console.WriteLine(context.Exception.GetType().FullName);
-                        Console.WriteLine(context.Exception.Message);
-                        return Task.CompletedTask;
-                    };
-
                 })
                 .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme);
 
