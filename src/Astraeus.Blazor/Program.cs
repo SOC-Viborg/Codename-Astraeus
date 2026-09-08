@@ -47,10 +47,7 @@ namespace Astraeus.Blazor
 
             var forwardedOptions = new ForwardedHeadersOptions
             {
-                ForwardedHeaders =
-                    ForwardedHeaders.XForwardedFor |
-                    ForwardedHeaders.XForwardedProto |
-                    ForwardedHeaders.XForwardedHost
+                ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
             };
             forwardedOptions.KnownIPNetworks.Clear();
             forwardedOptions.KnownProxies.Clear();

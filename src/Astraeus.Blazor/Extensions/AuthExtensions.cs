@@ -64,6 +64,19 @@ namespace Astraeus.Blazor.Extensions
                     //oidcOptions.Scope.Add("profile");
                     //oidcOptions.Scope.Add("offline_access");
 
+                    oidcOptions.Events.OnRedirectToIdentityProvider = context =>
+                    {
+                        var req = context.Request;
+
+                        Console.WriteLine($"[OIDC Redirect] Scheme: {req.Scheme}");
+                        Console.WriteLine($"[OIDC Redirect] Host:   {req.Host}");
+                        Console.WriteLine($"[OIDC Redirect] Path:   {req.Path}");
+                        Console.WriteLine($"[OIDC Redirect] Query:  {req.QueryString}");
+                        Console.WriteLine($"[OIDC Redirect] RedirectUri: {context.ProtocolMessage.RedirectUri}");
+
+                        return Task.CompletedTask;
+                    };
+
                     oidcOptions.ResponseType = OpenIdConnectResponseType.Code;
 
                     oidcOptions.SaveTokens = true;
