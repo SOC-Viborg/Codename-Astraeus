@@ -4,40 +4,53 @@
 
 <PageTitle>@($"{Response?.Data?.Name} - {Title}")</PageTitle>
 
-<aside class="d-flex flex-column flex-shrink-0 bg-body-tertiary border-end p-3" style="width: 250px;">
-    <h5 class="mb-3">Menu</h5>
-
-    <ul class="nav nav-pills flex-column mb-auto">
-        <li class="nav-item">
-            <NavLink class="nav-link" href="@($"/project/{Codename}")" Match="NavLinkMatch.All">
-                Overview
-            </NavLink>
-        </li>
-        <li>
-            <NavLink class="nav-link" href="@($"/project/{Codename}/tables")" Match="NavLinkMatch.All">
-                Tables
-            </NavLink>
-        </li>
-        <li>
-            <NavLink class="nav-link" href="@($"/project/{Codename}/databases")" Match="NavLinkMatch.All">
-                Databases
-            </NavLink>
-        </li>
-        <li>
-            <NavLink class="nav-link" href="@($"/project/{Codename}/users")" Match="NavLinkMatch.All">
-                Users
-            </NavLink>
-        </li>
-        <li>
-            <NavLink class="nav-link" href="@($"/project/{Codename}/Delete")" Match="NavLinkMatch.All">
-                Delete
-            </NavLink>  
-        </li>
-    </ul>
+<aside class="d-flex flex-column flex-shrink-0 project-sidebar">
+    <OffcanvasResponsive @ref="offcanvas" Title="Navigation" BreakPoint="BreakPoint.SM" Class="d-flex flex-column flex-shrink-0" Placement="Placement.Start">
+        <BodyTemplate> 
+            <ul class="nav nav-pills flex-column mb-auto w-100">
+                <li class="nav-item">
+                    <NavLink class="nav-link d-flex" href="@($"/project/{Codename}")" Match="NavLinkMatch.All">
+                        <i class="bi bi-info-square-fill"></i>
+                        <span class="d-block d-sm-none d-md-block ms-2">Overview</span>
+                    </NavLink>
+                </li>
+                <li>
+                    <NavLink class="nav-link d-flex" href="@($"/project/{Codename}/tables")" Match="NavLinkMatch.All">
+                        <i class="bi bi-table"></i>
+                        <span class="d-block d-sm-none d-md-block ms-2">Tables</span>
+                    </NavLink>
+                </li>
+                <li>
+                    <NavLink class="nav-link d-flex" href="@($"/project/{Codename}/databases")" Match="NavLinkMatch.All">
+                        <i class="bi bi-database-fill"></i>
+                        <span class="d-block d-sm-none d-md-block ms-2">Databases</span>
+                    </NavLink>
+                </li>
+                <li>
+                    <NavLink class="nav-link d-flex" href="@($"/project/{Codename}/users")" Match="NavLinkMatch.All">
+                        <i class="bi bi-people-fill"></i>
+                        <span class="d-block d-sm-none d-md-block ms-2">Users</span>
+                    </NavLink>
+                </li>
+                <li>
+                    <NavLink class="nav-link d-flex" href="@($"/project/{Codename}/settings")" Match="NavLinkMatch.All">
+                        <i class="bi bi-sliders"></i>
+                        <span class="d-block d-sm-none d-md-block ms-2">Settings</span>
+                    </NavLink>
+                </li>
+            </ul>
+        </BodyTemplate>
+    </OffcanvasResponsive>
 </aside>
 
 <!-- CONTENT -->
-<section class="d-flex flex-fill overflow-auto">
+<section class="d-flex flex-fill flex-column overflow-hidden">
+
+    <div class="d-block d-sm-none border-bottom">
+        <button class="navbar-toggler fs-2 p-2" @onclick="OnShowOffcanvasClick">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+    </div>
 
     @if (Response is null)
     {
@@ -48,13 +61,11 @@
     }
     else
     {
-        @* <h1>@Response.Data!.Name</h1>
-        <p>Id: @Response.Data!.Id</p>
-        <p>Codename: @Response.Data!.Codename</p> *@
-    
         @if (PageComponent is not null)
         {
-            <DynamicComponent Type="PageComponent" Parameters="ComponentParameters" />
+            <div class="d-flex flex-fill flex-row overflow-auto">
+                <DynamicComponent Type="PageComponent" Parameters="ComponentParameters" />
+            </div>
         }
     }
 
@@ -70,6 +81,10 @@
 
     private ApiResponse<ProjectResponse>? Response { get; set; }
 
+    private OffcanvasResponsive offcanvas = default!;
+
+    private async Task OnShowOffcanvasClick() => await offcanvas.ShowAsync();
+
     protected override async Task OnInitializedAsync()
     {
         Response = await ApiService.GetProjectByIdOrCodename(Codename);
@@ -79,15 +94,23 @@
         }
     }
 
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
+        try
+        {
+            // Close the offcanvas if it's open when navigating to a new page
+            // Try/catch to avoid Pre Rendering errors as jsinterop is not available during prerendering
+            await offcanvas.HideAsync();
+        }
+        catch {}
+
         PageComponent = SubPage?.ToLower() switch
         {
-            "tables" => typeof(Tables),
-            "databases" => typeof(Databases),
-            "users" => typeof(Users),
-            "delete" => typeof(Delete),
-            null => typeof(Overview),
+            "tables" => typeof(TablesPage),
+            "databases" => typeof(DatabasesPage),
+            "users" => typeof(DbUsersPage),
+            "settings" => typeof(SettingsPage),
+            null => typeof(OverviewPage),
             _ => typeof(NotFound)
         };
 
@@ -96,7 +119,7 @@
             "tables" => "Tables",
             "databases" => "Databases",
             "users" => "Users",
-            "delete" => "Delete",
+            "settings" => "Settings",
             null => "Project",
             _ => "Not Found"
         };

@@ -1,0 +1,32 @@
+﻿@namespace Astraeus.Blazor.Components.Pages.Project
+@inject ApiService ApiService
+@inject NavigationManager NavigationManager
+
+<div class="container py-3">
+    <div class="card mb-3">
+        <h1 class="card-header">Settings</h1>
+        <div class="card-body">
+            <h3 class="fst-italic text-body-tertiary">This page will contain usefull features, like Project rename & Deletion.</h3>
+            <h4 class="fst-italic text-body-tertiary">As well as cooperation with other users.</h4>
+        </div>
+    </div>
+    <div class="card border-danger" data-bs-theme1="dark">
+        <h1 class="card-header border-danger">Danger Zone</h1>
+        <div class="card-body">
+            <h5 class="mb-3">Delete Project</h5>
+            <button class="btn btn-outline-danger" type="button" @onclick="HandleDelete">
+                Delete
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public required ProjectResponse Project { get; set; }
+
+    private async Task HandleDelete()
+    {
+        var respnse = await ApiService.DeleteProject(new DeleteProjectRequest(Project.Id, Project.Name));
+        NavigationManager.NavigateTo("/projects");
+    }
+}

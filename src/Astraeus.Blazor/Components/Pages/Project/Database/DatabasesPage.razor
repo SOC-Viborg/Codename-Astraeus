@@ -1,9 +1,11 @@
-﻿@inject ApiService ApiService
+﻿@namespace Astraeus.Blazor.Components.Pages.Project
+@inject ApiService ApiService
 
-<div class="container p-3">
+<div class="container py-3">
     <div class="card">
         <h1 class="card-header">Databases</h1>
         <div class="card-body">
+            <h3 class="fst-italic text-body-tertiary">This page will contain all functions for Creation, Rename & Deletion of Databases.</h3>
             @foreach (var database in _databases)
             {
                 <div class="card mb-3">

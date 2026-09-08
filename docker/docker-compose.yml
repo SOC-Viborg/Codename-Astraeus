@@ -16,13 +16,11 @@ services:
       - Network__DockerHost=host.docker.internal
       - Network__Hostname=${HOSTNAME}
     ports:
-      - "6080:8080"
+      - "${API_PORT-6080}:8080"
     volumes:
       # Mount the Docker socket to allow the API service to communicate with the Docker daemon on the host machine
       - /var/run/docker.sock:/var/run/docker.sock
-    extra_hosts:
-      # Add an entry to the container's /etc/hosts file to resolve "host.docker.internal" to the host machine's gateway IP address
-      - "host.docker.internal:host-gateway"
+    hostname: api
     depends_on:
       - postgres
     restart: unless-stopped
@@ -35,11 +33,13 @@ services:
     environment:
       # Set the ASP.NET Core environment variable to control the application's runtime behavior (e.g., Development, Staging, Production)
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Production}
-      - ASPNETCORE_URLS=http://+:8080
+      - ASPNETCORE_URLS=http://+:5080
+      - ASPNETCORE_HTTP_PORTS=5080
+      - ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
       # Configure the Microsoft OIDC authentication scheme with the necessary parameters
       - Authentication__Schemes__MicrosoftOidc__Authority=${OIDC_AUTHORITY}
       - Authentication__Schemes__MicrosoftOidc__ClientId=${OIDC_BLAZOR_CLIENTID}
-      - Authentication__Schemes__MicrosoftOidc__ClientSecret="${OIDC_BLAZOR_CLIENTSECRET}"
+      - Authentication__Schemes__MicrosoftOidc__ClientSecret=${OIDC_BLAZOR_CLIENTSECRET}
       - Authentication__Schemes__MicrosoftOidc__CallbackPath=/signin-oidc
       - Authentication__Schemes__MicrosoftOidc__SignedOutCallbackPath=/signout-callback-oidc
       - Authentication__Schemes__MicrosoftOidc__RemoteSignOutPath=/signout-oidc
@@ -47,14 +47,11 @@ services:
       - Authentication__Schemes__MicrosoftOidc__Scope__0=openid
       - Authentication__Schemes__MicrosoftOidc__Scope__1=profile
       - Authentication__Schemes__MicrosoftOidc__Scope__2=offline_access
-      # Old configuration keys for backward compatibility
-      - OIDC__Authority=${OIDC_AUTHORITY}
-      - OIDC__ClientId=${OIDC_BLAZOR_CLIENTID}
-      - OIDC__ClientSecret=${OIDC_BLAZOR_CLIENTSECRET}
       # Api URL configuration for the Blazor frontend to communicate with the API service 
-      - ApiUrl=${API_URL:-http://astraeus-api:8080}
+      - ApiUri=${API_URI:-http://api:8080}
     ports:
-      - "5080:8080"
+      - "${BLAZOR_PORT-5080}:${BLAZOR_PORT-5080}"
+    hostname: blazor
     depends_on:
       - astraeus.api
     restart: unless-stopped

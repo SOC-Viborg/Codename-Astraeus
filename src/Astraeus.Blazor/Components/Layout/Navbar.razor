@@ -1,29 +1,18 @@
-﻿<nav class="flex-shrink-0 navbar bg-body-tertiary border-bottom">
+﻿<nav class="flex-shrink-0 navbar navbar-expand-lg bg-body-tertiary border-bottom">
     <div class="container-fluid">
         <a href="/" class="navbar-brand">Home</a>
-        <div class="d-flex">
-            <form class="d-flex" role="search">
-                <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search" />
-                <button class="btn btn-outline-success" type="submit">Search</button>
-            </form>
 
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            </ul>
             <AuthorizeView>
                 <Authorized>
-                    <p class="ms-2">@context.User.Identity?.Name</p>
+                    <span class="navbar-tex">@context.User.Identity?.Name</span>
                 </Authorized>
             </AuthorizeView>
 
             <LogInOrOut />
-
-            @* @<AuthorizeView>
-                <Authorized>
-                    <span class="fst-italic">@context.User.Claims.FirstOrDefault(c => c.Type == "name")?.Value</span>
-                    <a class="ms-3" href="/logout">Logout</a>
-                </Authorized>
-                <NotAuthorized>
-                    <a class="btn btn-primary" href="/login">Login</a>
-                </NotAuthorized>
-            </AuthorizeView> *@
         </div>
+
     </div>
 </nav>

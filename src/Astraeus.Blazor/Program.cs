@@ -1,5 +1,6 @@
 using Astraeus.Blazor.Components;
 using Astraeus.Blazor.Extensions;
+using Microsoft.AspNetCore.HttpOverrides;
 
 namespace Astraeus.Blazor
 {
@@ -8,6 +9,7 @@ namespace Astraeus.Blazor
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+
             builder.AddServiceDefaults();
 
             // Add services to the container.
@@ -20,7 +22,18 @@ namespace Astraeus.Blazor
 
             builder.Services.AddApiService(builder.Configuration);
 
+            builder.Services.AddBlazorBootstrap();
+
             var app = builder.Build();
+
+            var forwardedOptions = new ForwardedHeadersOptions
+            {
+                ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+            };
+            forwardedOptions.KnownIPNetworks.Clear();
+            forwardedOptions.KnownProxies.Clear();
+
+            app.UseForwardedHeaders(forwardedOptions);
 
             app.MapDefaultEndpoints();
 
@@ -33,17 +46,13 @@ namespace Astraeus.Blazor
             }
 
             app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-            app.UseHttpsRedirection();
 
             app.UseAntiforgery();
-            //app.UseAuthentication();
-            //app.UseAuthorization();
 
             app.MapStaticAssets();
             app.MapRazorComponents<App>()
                 .AddInteractiveServerRenderMode();
 
-            //app.MapAuthEndpoints();
             app.MapGroup("/authentication").MapLoginAndLogout();
 
             app.Run();

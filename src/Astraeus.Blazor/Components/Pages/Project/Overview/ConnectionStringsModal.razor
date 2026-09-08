@@ -1,0 +1,114 @@
+﻿@namespace Astraeus.Blazor.Components.Pages.Project
+@inject ApiService ApiService
+
+<Modal @ref="Modal" Title="Connection Strings" Size="ModalSize.Large" OnShowing="OnModalShowing" OnHidden="OnModalHidden">
+    <BodyTemplate>
+        @if (ConnectionStrings != null)
+        {
+            <p class="fw-bold mb-2">Connect:</p>
+
+            <div class="row g-3">
+                <div class="col-6">
+                    <InputSelect class="form-select" TValue="string" ValueExpression="() => SelectedConnectionStringLanguage" ValueChanged="OnLanguageChanged">
+                        @foreach (var connectionStringLanguage in ConnectionStrings.Languages)
+                        {
+                            <option value="@connectionStringLanguage.Name">@connectionStringLanguage.Name</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="col-6">
+                    <InputSelect class="form-select" @bind-value="SelectedConnectionStringData" disabled="@IsConnectionStringSelectDisabled">
+                        @foreach (var connectionStringData in SelectedConnectionStringLanguageObject?.ConnectionStrings ?? new())
+                        {
+                            <option value="@connectionStringData.Name">@connectionStringData.Name</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="col-12">
+                    <div class="card bg-dark-subtle">
+                        <div class="card-body">
+                            @SelectedConnectionStringDataObject?.ConnectionString
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <pre class="card bg-dark-subtle">
+                            <code class="card-body">
+                                @SelectedConnectionStringDataObject?.Example
+                            </code>
+                        </pre>
+                </div>
+            </div>
+        }
+        else if (!IsLoading)
+        {
+            <p>Failed to load connection strings.</p>
+        }
+    </BodyTemplate>
+    <FooterTemplate>
+        <Button Color="ButtonColor.Secondary" @onclick="HideAsync">Close</Button>
+    </FooterTemplate>
+</Modal>
+
+@code {
+    [Parameter]
+    public required ProjectResponse Project { get; set; }
+
+    private Modal Modal { get; set; } = default!;
+
+    public async Task ShowAsync() => await Modal.ShowAsync();
+    public async Task HideAsync() => await Modal.HideAsync();
+
+    private bool IsLoading = false;
+
+    private List<DatabaseResponse> Databases = new();
+    private DatabaseResponse? SelectedDatabase;
+
+    private ConnectionStringsResponse? ConnectionStrings;
+    private string SelectedConnectionStringLanguage = string.Empty;
+    private ConnectionStringLanguage? SelectedConnectionStringLanguageObject => ConnectionStrings?.Languages.FirstOrDefault(lang => lang.Name == SelectedConnectionStringLanguage);
+
+    private string SelectedConnectionStringData = string.Empty;
+    private ConnectionStringData? SelectedConnectionStringDataObject => SelectedConnectionStringLanguageObject?.ConnectionStrings.FirstOrDefault(data => data.Name == SelectedConnectionStringData);
+    // variable to disable the connection string select if there is only one connection string for the selected language
+    private bool IsConnectionStringSelectDisabled => SelectedConnectionStringLanguageObject?.ConnectionStrings.Count <= 1;
+
+    private async Task OnModalShowing()
+    {
+        IsLoading = true;
+        var response = await ApiService.GetProjectDatabases(Project.Id);
+        if (response.Success)
+        {
+            Databases = response.Data ?? new List<DatabaseResponse>();
+            SelectedDatabase = Databases.FirstOrDefault();
+
+            if (SelectedDatabase != null)
+            {
+                var connectionStringsResponse = await ApiService.GetProjectConnectionStrings(Project.Id, SelectedDatabase.Id);
+                if (connectionStringsResponse.Success)
+                {
+                    ConnectionStrings = connectionStringsResponse.Data;
+                    SelectedConnectionStringLanguage = ConnectionStrings!.Languages.First().Name;
+                    SelectedConnectionStringData = SelectedConnectionStringLanguageObject?.ConnectionStrings.First().Name ?? string.Empty;
+                }
+            }
+        }
+        IsLoading = false;
+    }
+
+    private void OnModalHidden()
+    {
+        // Reset the state when the modal is hidden
+        Databases.Clear();
+        SelectedDatabase = null;
+        ConnectionStrings = null;
+        SelectedConnectionStringLanguage = string.Empty;
+        SelectedConnectionStringData = string.Empty;
+    }
+
+    private void OnLanguageChanged(string lang)
+    {
+        SelectedConnectionStringLanguage = lang;
+        SelectedConnectionStringData = SelectedConnectionStringLanguageObject?.ConnectionStrings.First().Name ?? string.Empty;
+    }
+}
