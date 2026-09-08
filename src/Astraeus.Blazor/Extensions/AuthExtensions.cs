@@ -64,6 +64,8 @@ namespace Astraeus.Blazor.Extensions
                     //oidcOptions.Scope.Add("profile");
                     //oidcOptions.Scope.Add("offline_access");
 
+                    oidcOptions.AuthenticationMethod = OpenIdConnectRedirectBehavior.RedirectGet;
+
                     oidcOptions.ResponseType = OpenIdConnectResponseType.Code;
 
                     oidcOptions.SaveTokens = true;
