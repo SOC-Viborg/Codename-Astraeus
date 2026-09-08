@@ -21,11 +21,6 @@ services:
       # Mount the Docker socket to allow the API service to communicate with the Docker daemon on the host machine
       - /var/run/docker.sock:/var/run/docker.sock
     hostname: api
-    extra_hosts:
-      # Add an entry to the container's /etc/hosts file to resolve "host.docker.internal" to the host machine's gateway IP address
-      - "host.docker.internal:host-gateway"
-      - "auth.astraeus.local:host-gateway"
-      - "app.astraeus.local:host-gateway"
     depends_on:
       - postgres
     restart: unless-stopped
@@ -54,19 +49,9 @@ services:
       - Authentication__Schemes__MicrosoftOidc__Scope__2=offline_access
       # Api URL configuration for the Blazor frontend to communicate with the API service 
       - ApiUri=${API_URI:-http://api:8080}
-      # Logging configuration to control the verbosity of log messages for different components of the application
-      # - Logging__LogLevel__Default=Information
-      # - Logging__LogLevel__Microsoft=Debug
-      # - Logging__LogLevel__Microsoft.AspNetCore.Authentication=Trace
-      # - Logging__LogLevel__Microsoft.AspNetCore.OpenIdConnect=Trace
-      # - Logging__LogLevel__Microsoft.IdentityModel=Trace
     ports:
       - "${BLAZOR_PORT-5080}:${BLAZOR_PORT-5080}"
     hostname: blazor
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-      - "auth.astraeus.local:host-gateway"
-      - "app.astraeus.local:host-gateway"
     depends_on:
       - astraeus.api
     restart: unless-stopped

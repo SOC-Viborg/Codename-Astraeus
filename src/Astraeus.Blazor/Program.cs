@@ -10,14 +10,6 @@ namespace Astraeus.Blazor
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            //builder.Services.Configure<ForwardedHeadersOptions>(options =>
-            //{
-            //    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-            //    // Clear default networks/proxies restrictions so it trusts NGINX container/IP
-            //    options.KnownIPNetworks.Clear();
-            //    options.KnownProxies.Clear();
-            //});
-
             builder.AddServiceDefaults();
 
             // Add services to the container.
@@ -33,17 +25,6 @@ namespace Astraeus.Blazor
             builder.Services.AddBlazorBootstrap();
 
             var app = builder.Build();
-
-            //app.UseForwardedHeaders(new ForwardedHeadersOptions
-            //{
-            //    ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedFor
-            //});
-
-            //app.UseCookiePolicy(new CookiePolicyOptions
-            //{
-            //    Secure = CookieSecurePolicy.None,
-            //    MinimumSameSitePolicy = SameSiteMode.None
-            //});
 
             var forwardedOptions = new ForwardedHeadersOptions
             {
@@ -65,17 +46,13 @@ namespace Astraeus.Blazor
             }
 
             app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-            //app.UseHttpsRedirection();
 
             app.UseAntiforgery();
-            //app.UseAuthentication();
-            //app.UseAuthorization();
 
             app.MapStaticAssets();
             app.MapRazorComponents<App>()
                 .AddInteractiveServerRenderMode();
 
-            //app.MapAuthEndpoints();
             app.MapGroup("/authentication").MapLoginAndLogout();
 
             app.Run();
