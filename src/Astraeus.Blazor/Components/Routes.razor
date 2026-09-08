@@ -2,7 +2,8 @@
     <Found Context="routeData">
         <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
             <NotAuthorized>
-                <RedirectToLogin />
+                @* <RedirectToLogin /> *@
+                <h1>No Access</h1>
             </NotAuthorized>
         </AuthorizeRouteView>
     </Found>
