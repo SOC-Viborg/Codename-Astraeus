@@ -1,4 +1,6 @@
-﻿namespace Astraeus.Api.Models.Database
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Astraeus.Api.Models.Database
 {
     public class UserEntity : BaseEntity
     {
@@ -6,7 +8,10 @@
         public string? DisplayName { get; set; }
         public string? Email { get; set; }
 
+        [NotMapped]
         public List<ProjectEntity> OwnedProjects { get; set; } = new();
-        //public List<ProjectPermission> Permissions { get; set; } = new();
+
+        [NotMapped]
+        public List<ProjectPermissionEntity> Permissions { get; set; } = new();
     }
 }

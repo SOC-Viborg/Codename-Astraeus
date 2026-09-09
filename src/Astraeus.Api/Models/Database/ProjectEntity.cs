@@ -18,5 +18,11 @@ namespace Astraeus.Api.Models.Database
 
         [NotMapped]
         public UserEntity? Owner { get; set; }
+
+        [NotMapped]
+        public List<InvitationEntity> Invitations { get; set; } = new();
+
+        [NotMapped]
+        public List<ProjectPermissionEntity> Permissions { get; set; } = new();
     }
 }

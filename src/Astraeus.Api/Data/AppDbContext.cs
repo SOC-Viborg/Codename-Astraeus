@@ -11,6 +11,8 @@ namespace Astraeus.Api.Data
         public DbSet<DbUserEntity> DbUsers { get; set; }
         public DbSet<ContainerEntity> Containers { get; set; }
         public DbSet<UserEntity> Users { get; set; }
+        public DbSet<InvitationEntity> Invitations { get; set; }
+        public DbSet<ProjectPermissionEntity> ProjectPermissions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -63,6 +65,34 @@ namespace Astraeus.Api.Data
             modelBuilder.Entity<ContainerEntity>()
                .Property(c => c.State)
                .HasConversion<string>();
+
+            modelBuilder.Entity<InvitationEntity>()
+                .HasOne(i => i.Project)
+                .WithMany(p => p.Invitations)
+                .HasForeignKey(i => i.ProjectId);
+
+            modelBuilder.Entity<InvitationEntity>()
+                .HasOne(i => i.InvitedByUser)
+                .WithMany()
+                .HasForeignKey(i => i.InvitedByUserId);
+
+            modelBuilder.Entity<InvitationEntity>()
+                .HasIndex(i => i.Token)
+                .IsUnique();
+
+            modelBuilder.Entity<ProjectPermissionEntity>()
+                .HasOne(pp => pp.Project)
+                .WithMany(p => p.Permissions)
+                .HasForeignKey(pp => pp.ProjectId);
+
+            modelBuilder.Entity<ProjectPermissionEntity>()
+                .HasOne(pp => pp.User)
+                .WithMany(u => u.Permissions)
+                .HasForeignKey(pp => pp.UserId);
+
+            modelBuilder.Entity<ProjectPermissionEntity>()
+                .Property(pp => pp.Permission)
+                .HasConversion<string>();
         }
     }
 }
