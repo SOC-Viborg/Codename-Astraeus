@@ -11,16 +11,16 @@ using Microsoft.Extensions.Options;
 
 namespace Astraeus.Api.Services
 {
-    public class ProjectService(ProjectRepository projectRepository, DbUserRepository dbUserRepository, DatabaseRepository databaseRepository, ContainerRepository containerRepository, DockerService docker, ContainerRequestQueue requestQueue, AccountService accountService, IOptions<NetworkSettings> network)
+    public class ProjectService(ProjectRepository projectRepository, DbUserRepository dbUserRepository, DatabaseRepository databaseRepository, ContainerRepository containerRepository, DockerService docker, ContainerRequestQueue requestQueue, IUserContext userContext, IOptions<NetworkSettings> network)
     {
         private readonly NetworkSettings network = network.Value;
 
         public async Task<CreateProjectResponse> CreateProject(CreateProjectRequest request)
         {
-            var signedInUser = await accountService.GetSignedInUser();
+            //var signedInUser = await accountService.GetSignedInUser();
 
-            if (!await projectRepository.IsNameUnique(request.Name, signedInUser.ExternalId))
-                throw new ArgumentException($"Project name '{request.Name}' is already in use by the owner with ID {signedInUser.ExternalId}.");
+            if (!await projectRepository.IsNameUnique(request.Name, userContext.UserId))
+                throw new ArgumentException($"Project name '{request.Name}' is already in use by the owner with ID {userContext.UserId}.");
 
             var metadata = request.DatabaseVersion.GetMetadata();
             var codeName = CodenameGenerator.Generate();
@@ -33,7 +33,7 @@ namespace Astraeus.Api.Services
             // Create the project
             var project = await projectRepository.AddProject(new ProjectEntity
             {
-                OwnerIdOld = signedInUser.ExternalId,
+                OwnerId = userContext.UserId,
                 Name = request.Name,
                 CodeName = codeName,
                 Data = new DatabaseValues
@@ -87,8 +87,8 @@ namespace Astraeus.Api.Services
 
         public async Task<List<ProjectResponse>> GetMyProjects()
         {
-            var signedInUser = await accountService.GetSignedInUser();
-            var projects = await projectRepository.GetProjectsByOwnerId(signedInUser.ExternalId);
+            //var signedInUser = await accountService.GetSignedInUser();
+            var projects = await projectRepository.GetProjectsByOwnerId(userContext.UserId);
 
             return projects.Select(p => new ProjectResponse(p.Id, p.CodeName, p.Name, p.CreatedAt)).ToList();
         }
@@ -219,8 +219,8 @@ namespace Astraeus.Api.Services
 
         private async Task ValidateUserAccess(ProjectEntity project)
         {
-            var signedInUser = await accountService.GetSignedInUser();
-            if (project.OwnerIdOld != signedInUser.ExternalId)
+            //var signedInUser = await accountService.GetSignedInUser();
+            if (project.OwnerId != userContext.UserId)
                 throw new KeyNotFoundException($"Project with ID {project.Id} not found.");
         }
 

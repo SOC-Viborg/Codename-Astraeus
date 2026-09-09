@@ -176,9 +176,6 @@ namespace Astraeus.Api.Data.Migrations
                     b.Property<Guid?>("OwnerId")
                         .HasColumnType("uuid");
 
-                    b.Property<string>("OwnerIdOld")
-                        .HasColumnType("text");
-
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -188,9 +185,6 @@ namespace Astraeus.Api.Data.Migrations
                         .IsUnique();
 
                     b.HasIndex("OwnerId");
-
-                    b.HasIndex("OwnerIdOld", "Name")
-                        .IsUnique();
 
                     b.ToTable("Projects");
                 });

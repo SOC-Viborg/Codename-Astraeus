@@ -9,7 +9,7 @@ namespace Astraeus.Api.Controllers
     [ApiController]
     [Authorize]
     [Route("[controller]")]
-    public class ProjectController(ProjectService projectService, AccountService accountService) : ControllerBase
+    public class ProjectController(ProjectService projectService) : ControllerBase
     {
         [HttpPost("Create")]
         public async Task<ActionResult<CreateProjectResponse>> CreateProject(CreateProjectRequest request)

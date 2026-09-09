@@ -30,7 +30,10 @@ namespace Astraeus.Api.Extensions
         public static IServiceCollection AddApiServices(this IServiceCollection services)
         {
             services.AddScoped<UserService>();
-            services.AddScoped<AccountService>();
+
+            services.AddScoped<UserContextFactory>();
+            services.AddScoped<IUserContext, UserContext>();
+
             services.AddScoped<ProjectService>();
             services.AddScoped<SqlService>();
 

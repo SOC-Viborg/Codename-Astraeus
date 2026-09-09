@@ -6,7 +6,6 @@ namespace Astraeus.Api.Models.Database
     public class ProjectEntity : EncryptedDataEntity<DatabaseValues>
     {
         public Guid? OwnerId { get; set; }
-        public string? OwnerIdOld { get; set; }
         public required string Name { get; set; }
         public required string CodeName { get; set; }
 

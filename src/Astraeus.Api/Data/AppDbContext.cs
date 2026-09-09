@@ -15,10 +15,6 @@ namespace Astraeus.Api.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<ProjectEntity>()
-                .HasIndex(p => new { p.OwnerIdOld, p.Name })
-                .IsUnique();
-
-            modelBuilder.Entity<ProjectEntity>()
                 .HasIndex(p => p.CodeName)
                 .IsUnique();
 

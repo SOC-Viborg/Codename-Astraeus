@@ -14,9 +14,9 @@ namespace Astraeus.Api.Repositories
             return project;
         }
 
-        public async Task<bool> IsNameUnique(string name, string? ownerId)
+        public async Task<bool> IsNameUnique(string name, Guid? ownerId)
         {
-            return !await dbContext.Projects.AnyAsync(p => p.Name == name && p.OwnerIdOld == ownerId);
+            return !await dbContext.Projects.AnyAsync(p => p.Name == name && p.OwnerId == ownerId);
         }
 
         public async Task<bool> IsCodeNameUnique(string codeName)
@@ -47,10 +47,10 @@ namespace Astraeus.Api.Repositories
             return await dbContext.Projects.ToListAsync();
         }
 
-        public async Task<IEnumerable<ProjectEntity>> GetProjectsByOwnerId(string ownerId)
+        public async Task<IEnumerable<ProjectEntity>> GetProjectsByOwnerId(Guid ownerId)
         {
             return await dbContext.Projects
-                .Where(p => p.OwnerIdOld == ownerId)
+                .Where(p => p.OwnerId == ownerId)
                 .ToListAsync();
         }
 

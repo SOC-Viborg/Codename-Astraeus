@@ -7,7 +7,7 @@ using Astraeus.Shared.Dtos.Responses;
 
 namespace Astraeus.Api.Services
 {
-    public class SqlService(ProjectRepository projectRepository, AccountService accountService, DatabaseInterpreterFactory interpreterFactory)
+    public class SqlService(ProjectRepository projectRepository, IUserContext userContext, DatabaseInterpreterFactory interpreterFactory)
     {
         public async Task<IReadOnlyList<string>> GetTablesAsync(Guid projectId, Guid databaseId)
         {
@@ -46,8 +46,7 @@ namespace Astraeus.Api.Services
 
         private async Task ValidateUserAccess(ProjectEntity project)
         {
-            var signedInUser = await accountService.GetSignedInUser();
-            if (project.OwnerIdOld != signedInUser.ExternalId)
+            if (project.OwnerId != userContext.UserId)
                 throw new KeyNotFoundException($"Project with ID {project.Id} not found.");
         }
     }
