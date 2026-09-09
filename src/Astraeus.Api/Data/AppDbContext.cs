@@ -10,16 +10,23 @@ namespace Astraeus.Api.Data
         public DbSet<DatabaseEntity> Databases { get; set; }
         public DbSet<DbUserEntity> DbUsers { get; set; }
         public DbSet<ContainerEntity> Containers { get; set; }
+        public DbSet<UserEntity> Users { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<ProjectEntity>()
-                .HasIndex(p => new { p.OwnerId, p.Name })
+                .HasIndex(p => new { p.OwnerIdOld, p.Name })
                 .IsUnique();
 
             modelBuilder.Entity<ProjectEntity>()
                 .HasIndex(p => p.CodeName)
                 .IsUnique();
+
+            modelBuilder.Entity<ProjectEntity>()
+                .HasOne(p => p.Owner)
+                .WithMany(u => u.OwnedProjects)
+                .HasForeignKey(p => p.OwnerId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             modelBuilder.Entity<DatabaseEntity>()
                 .HasOne(d => d.Project)

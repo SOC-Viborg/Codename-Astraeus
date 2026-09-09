@@ -22,9 +22,9 @@ namespace Astraeus.Api.Services
 
             return new UserEntity
             {
-                OidcSubject = oidcSubject,
-                Username = username,
-                FullName = fullName
+                ExternalId = oidcSubject,
+                DisplayName = username,
+                Email = fullName
             };
         }
     }

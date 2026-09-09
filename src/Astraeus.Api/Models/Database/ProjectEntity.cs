@@ -5,7 +5,8 @@ namespace Astraeus.Api.Models.Database
 {
     public class ProjectEntity : EncryptedDataEntity<DatabaseValues>
     {
-        public string? OwnerId { get; set; }
+        public Guid? OwnerId { get; set; }
+        public string? OwnerIdOld { get; set; }
         public required string Name { get; set; }
         public required string CodeName { get; set; }
 
@@ -15,5 +16,8 @@ namespace Astraeus.Api.Models.Database
 
         [NotMapped]
         public ContainerEntity? Container { get; set; }
+
+        [NotMapped]
+        public UserEntity? Owner { get; set; }
     }
 }

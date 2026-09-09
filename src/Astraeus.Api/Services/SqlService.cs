@@ -47,7 +47,7 @@ namespace Astraeus.Api.Services
         private async Task ValidateUserAccess(ProjectEntity project)
         {
             var signedInUser = await accountService.GetSignedInUser();
-            if (project.OwnerId != signedInUser.OidcSubject)
+            if (project.OwnerIdOld != signedInUser.ExternalId)
                 throw new KeyNotFoundException($"Project with ID {project.Id} not found.");
         }
     }

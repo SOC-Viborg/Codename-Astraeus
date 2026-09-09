@@ -173,7 +173,10 @@ namespace Astraeus.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("OwnerId")
+                    b.Property<Guid?>("OwnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("OwnerIdOld")
                         .HasColumnType("text");
 
                     b.Property<DateTime>("UpdatedAt")
@@ -184,10 +187,39 @@ namespace Astraeus.Api.Data.Migrations
                     b.HasIndex("CodeName")
                         .IsUnique();
 
-                    b.HasIndex("OwnerId", "Name")
+                    b.HasIndex("OwnerId");
+
+                    b.HasIndex("OwnerIdOld", "Name")
                         .IsUnique();
 
                     b.ToTable("Projects");
+                });
+
+            modelBuilder.Entity("Astraeus.Api.Models.Database.UserEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DisplayName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ExternalId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("Astraeus.Api.Models.Database.ContainerEntity", b =>
@@ -231,6 +263,16 @@ namespace Astraeus.Api.Data.Migrations
                     b.Navigation("Project");
                 });
 
+            modelBuilder.Entity("Astraeus.Api.Models.Database.ProjectEntity", b =>
+                {
+                    b.HasOne("Astraeus.Api.Models.Database.UserEntity", "Owner")
+                        .WithMany("OwnedProjects")
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Owner");
+                });
+
             modelBuilder.Entity("Astraeus.Api.Models.Database.DbUserEntity", b =>
                 {
                     b.Navigation("Databases");
@@ -241,6 +283,11 @@ namespace Astraeus.Api.Data.Migrations
                     b.Navigation("Container");
 
                     b.Navigation("Databases");
+                });
+
+            modelBuilder.Entity("Astraeus.Api.Models.Database.UserEntity", b =>
+                {
+                    b.Navigation("OwnedProjects");
                 });
 #pragma warning restore 612, 618
         }

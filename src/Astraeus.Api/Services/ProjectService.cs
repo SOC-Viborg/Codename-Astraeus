@@ -19,8 +19,8 @@ namespace Astraeus.Api.Services
         {
             var signedInUser = await accountService.GetSignedInUser();
 
-            if (!await projectRepository.IsNameUnique(request.Name, signedInUser.OidcSubject))
-                throw new ArgumentException($"Project name '{request.Name}' is already in use by the owner with ID {signedInUser.OidcSubject}.");
+            if (!await projectRepository.IsNameUnique(request.Name, signedInUser.ExternalId))
+                throw new ArgumentException($"Project name '{request.Name}' is already in use by the owner with ID {signedInUser.ExternalId}.");
 
             var metadata = request.DatabaseVersion.GetMetadata();
             var codeName = CodenameGenerator.Generate();
@@ -33,7 +33,7 @@ namespace Astraeus.Api.Services
             // Create the project
             var project = await projectRepository.AddProject(new ProjectEntity
             {
-                OwnerId = signedInUser.OidcSubject,
+                OwnerIdOld = signedInUser.ExternalId,
                 Name = request.Name,
                 CodeName = codeName,
                 Data = new DatabaseValues
@@ -88,7 +88,7 @@ namespace Astraeus.Api.Services
         public async Task<List<ProjectResponse>> GetMyProjects()
         {
             var signedInUser = await accountService.GetSignedInUser();
-            var projects = await projectRepository.GetProjectsByOwnerId(signedInUser.OidcSubject);
+            var projects = await projectRepository.GetProjectsByOwnerId(signedInUser.ExternalId);
 
             return projects.Select(p => new ProjectResponse(p.Id, p.CodeName, p.Name, p.CreatedAt)).ToList();
         }
@@ -220,7 +220,7 @@ namespace Astraeus.Api.Services
         private async Task ValidateUserAccess(ProjectEntity project)
         {
             var signedInUser = await accountService.GetSignedInUser();
-            if (project.OwnerId != signedInUser.OidcSubject)
+            if (project.OwnerIdOld != signedInUser.ExternalId)
                 throw new KeyNotFoundException($"Project with ID {project.Id} not found.");
         }
 

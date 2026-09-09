@@ -40,6 +40,9 @@ namespace Astraeus.Api
             // Global exception handling middleware
             app.UseMiddleware<ApiExceptionMiddleware>();
 
+            // User synchronization middleware
+            app.UseMiddleware<UserSyncMiddleware>();
+
             app.MapControllers();
 
             app.Run();
