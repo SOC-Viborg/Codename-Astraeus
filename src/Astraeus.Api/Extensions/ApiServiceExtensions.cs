@@ -23,6 +23,8 @@ namespace Astraeus.Api.Extensions
             services.AddScoped<DatabaseRepository>();
             services.AddScoped<DbUserRepository>();
             services.AddScoped<ContainerRepository>();
+            services.AddScoped<InvitationRepository>();
+            services.AddScoped<PermissionRepository>();
 
             return services;
         }
@@ -36,6 +38,8 @@ namespace Astraeus.Api.Extensions
 
             services.AddScoped<ProjectService>();
             services.AddScoped<SqlService>();
+            services.AddScoped<InvitationService>();
+            services.AddScoped<PermissionService>();
 
             services.AddSingleton<ContainerRequestQueue>();
             services.AddSingleton<DockerService>();
