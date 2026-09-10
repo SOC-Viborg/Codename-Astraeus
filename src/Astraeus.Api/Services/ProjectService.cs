@@ -151,6 +151,8 @@ namespace Astraeus.Api.Services
 
         public async Task DeleteProject(DeleteProjectRequest request, CancellationToken ct)
         {
+            throw new ArgumentException("To prevent deletion during Blazor Modal test.");
+
             // 1. Fetch the project from the repository
             var project = await projectRepository.GetProjectById(request.ProjectId)
                 ?? throw new KeyNotFoundException($"Project with ID {request.ProjectId} not found.");

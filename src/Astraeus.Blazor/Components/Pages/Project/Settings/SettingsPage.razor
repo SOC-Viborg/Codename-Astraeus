@@ -1,4 +1,5 @@
 ﻿@namespace Astraeus.Blazor.Components.Pages.Project
+@using Astraeus.Blazor.Components.Pages.Project.Settings
 @inject ApiService ApiService
 @inject NavigationManager NavigationManager
 
@@ -14,19 +15,19 @@
         <h1 class="card-header border-danger">Danger Zone</h1>
         <div class="card-body">
             <h5 class="mb-3">Delete Project</h5>
-            <button class="btn btn-outline-danger" type="button" @onclick="HandleDelete">
-                Delete
+            <button class="btn btn-outline-danger" type="button" @onclick="OpenDeleteModal">
+                Delete Project
             </button>
         </div>
     </div>
 </div>
 
+<DeleteModal @ref="_deleteModal" Project="Project" />
+
 @code {
     [Parameter] public required ProjectResponse Project { get; set; }
-
-    private async Task HandleDelete()
-    {
-        var respnse = await ApiService.DeleteProject(new DeleteProjectRequest(Project.Id, Project.Name));
-        NavigationManager.NavigateTo("/projects");
-    }
+    
+    private DeleteModal _deleteModal = default!;
+    
+    public async Task OpenDeleteModal() => await _deleteModal.ShowAsync();
 }

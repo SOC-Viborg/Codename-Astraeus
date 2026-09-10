@@ -114,9 +114,9 @@ namespace Astraeus.Blazor.Services
             return await GetAsync<ConnectionStringsResponse>($"Project/{projectId}/ConnectionStrings/{databaseId}");
         }
 
-        public async Task<ApiResponse<DeleteProjectResponse>> DeleteProject(DeleteProjectRequest request)
+        public async Task<ApiResponse<DeleteProjectResponse>> DeleteProject(Guid projectId, string projectName)
         {
-            return await DeleteAsync<DeleteProjectResponse>("Project/Delete", request);
+            return await DeleteAsync<DeleteProjectResponse>("Project/Delete", new DeleteProjectRequest(projectId, projectName));
         }
 
         private async Task<ApiResponse<T>> HandleErrorResponse<T>(HttpResponseMessage response)
