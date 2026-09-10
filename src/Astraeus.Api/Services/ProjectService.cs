@@ -93,6 +93,21 @@ namespace Astraeus.Api.Services
             return projects.Select(p => new ProjectResponse(p.Id, p.CodeName, p.Name, p.CreatedAt, ProjectPermissionType.Admin)).ToList();
         }
 
+        public async Task<List<ProjectResponse>> GetProjectsWithAccess()
+        {
+            var projects = await projectRepository.GetProjectsByUserIdAndPermissions(userContext.UserId);
+            var projectResponses = new List<ProjectResponse>();
+            foreach (var project in projects)
+            {
+                var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId);
+                if (permissionType.HasValue)
+                {
+                    projectResponses.Add(new ProjectResponse(project.Id, project.CodeName, project.Name, project.CreatedAt, permissionType.Value));
+                }
+            }
+            return projectResponses;
+        }
+
         public async Task<ProjectResponse> GetProjectByIdOrCodename(string projectId)
         {
             ProjectEntity? project;
@@ -151,8 +166,6 @@ namespace Astraeus.Api.Services
 
         public async Task DeleteProject(DeleteProjectRequest request, CancellationToken ct)
         {
-            throw new ArgumentException("To prevent deletion during Blazor Modal test.");
-
             // 1. Fetch the project from the repository
             var project = await projectRepository.GetProjectById(request.ProjectId)
                 ?? throw new KeyNotFoundException($"Project with ID {request.ProjectId} not found.");

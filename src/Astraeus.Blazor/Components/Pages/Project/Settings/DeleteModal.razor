@@ -5,7 +5,7 @@
 <EditForm Model="_deleteProjectModel" OnValidSubmit="HandleValidSubmit">
     <DataAnnotationsValidator />
 
-    <Modal @ref="_modal" Title="Delete Project" UseStaticBackdrop="true" OnHidden="OnModalHidden">
+    <Modal @ref="_modal" Title="Delete Project" UseStaticBackdrop="true" OnHidden="OnModalHidden" CloseOnEscape="false" ShowCloseButton="false">
         <BodyTemplate>
             <div class="text-danger fst-italic fw-bold mb-3">
                 To delete this project, please type the project name below and click "Delete Project". This action is irreversible.
@@ -36,7 +36,7 @@
                     Delete Project
                 </ChildContent>
             </Button>
-            <Button Color="ButtonColor.Secondary" @onclick="HideAsync">Cancel</Button>
+            <Button Color="ButtonColor.Secondary" @onclick="HideAsync" Disabled="_working">Cancel</Button>
         </FooterTemplate>
     </Modal>
 </EditForm>

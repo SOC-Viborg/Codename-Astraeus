@@ -54,6 +54,13 @@ namespace Astraeus.Api.Repositories
                 .ToListAsync();
         }
 
+        public async Task<IEnumerable<ProjectEntity>> GetProjectsByUserIdAndPermissions(Guid userId)
+        {
+            return await dbContext.Projects
+                .Where(p => p.Permissions.Any(per => per.UserId == userId))
+                .ToListAsync();
+        }
+
         public async Task UpdateProject(ProjectEntity project)
         {
             dbContext.Projects.Update(project);

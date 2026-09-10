@@ -25,6 +25,13 @@ namespace Astraeus.Api.Controllers
             return Ok(projects);
         }
 
+        [HttpGet("SharedProjects")]
+        public async Task<ActionResult<List<ProjectResponse>>> GetProjectsWithAccess()
+        {
+            var projects = await projectService.GetProjectsWithAccess();
+            return Ok(projects);
+        }
+
         [HttpGet("{projectId}")]
         public async Task<ActionResult<ProjectResponse>> GetProjectByIdOrCodename(string projectId)
         {
