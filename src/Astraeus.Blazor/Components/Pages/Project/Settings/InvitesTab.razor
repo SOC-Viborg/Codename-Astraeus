@@ -1,0 +1,84 @@
+﻿@inject ApiService ApiService
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+
+<div class="d-flex justify-content-end mb-3">
+    <button class="btn btn-primary" @onclick="CreateInvitation">
+        Create invitation
+    </button>
+</div>
+<ul class="list-group">
+    @if (Invitations.Count == 0)
+    {
+        <li class="list-group-item text-center text-muted">
+            No invitations yet.
+        </li>
+    }
+    else
+    {
+        foreach (var invitation in Invitations)
+        {
+            <li class="list-group-item">
+                <div class="row g-1 align-items-center">
+                    <div class="col-auto">
+                        <span class="badge rounded-pill text-bg-success">Invitation Pending</span>
+                    </div>
+                    <div class="col-auto">
+                        <span class="badge rounded-pill text-bg-secondary">Expires: @invitation.ExpiresAt.ToString("g")</span>
+                    </div>
+                    <div class="col d-flex justify-content-end">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Options
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <button class="dropdown-item" @onclick="() => CopyInvitationLink(invitation)">
+                                        Copy Link
+                                    </button>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <button class="dropdown-item text-danger" @onclick="() => RevokeInvitation(invitation)">
+                                        Revoke
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </li>
+        }
+    }
+</ul>
+
+@code {
+    [Parameter] public required ProjectResponse Project { get; set; }
+    [Parameter] public required List<InvitationResponse> Invitations { get; set; }
+
+    private async Task CreateInvitation()
+    {
+        var response = await ApiService.Invite(Project.Id);
+        if (response.Success && response.Data is not null)
+        {
+            Invitations.Add(response.Data);
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task RevokeInvitation(InvitationResponse invitation)
+    {
+        var response = await ApiService.DeleteInvitation(invitation.InvitationId);
+        if (response.Success)
+        {
+            Invitations.Remove(invitation);
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task CopyInvitationLink(InvitationResponse invitation)
+    {
+        var invitationLink = $"{NavigationManager.BaseUri}invite/{invitation.Token}";
+        await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", invitationLink);
+    }
+}

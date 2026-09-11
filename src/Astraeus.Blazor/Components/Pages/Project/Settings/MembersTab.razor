@@ -1,0 +1,77 @@
+﻿@inject ApiService ApiService
+
+<ul class="list-group">
+    @if (Permissions.Count == 0)
+    {
+        <li class="list-group-item text-center text-muted">
+            No members yet.
+        </li>
+    }
+    else
+    {
+        foreach (var permission in Permissions)
+        {
+            <li class="list-group-item">
+                <div class="row g-3 justify-content-end align-items-center">
+                    <div class="col">
+                        <div class="fw-bold">@permission.User.Name</div>
+                    </div>
+                    <div class="col-auto">
+                        Permission:
+                    </div>
+                    <div class="col-auto">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                @permission.Permission
+                            </button>
+                            <ul class="dropdown-menu">
+                                @foreach (var perm in Enum.GetValues<ProjectPermissionType>().OrderDescending())
+                                {
+                                    <li>
+                                        <button class="dropdown-item @(perm == @permission.Permission ? "active" : "")"
+                                                @onclick="() => ChangePermission(permission, perm)">
+                                            @perm
+                                        </button>
+                                    </li>
+                                }
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <button class="dropdown-item text-danger" @onclick="() => RemovePermission(permission)">
+                                        Remove
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </li>
+        }
+    }
+</ul>
+
+@code {
+    [Parameter] public required ProjectResponse Project { get; set; }
+    [Parameter] public required List<PermissionResponse> Permissions { get; set; }
+
+    private async Task ChangePermission(PermissionResponse permission, ProjectPermissionType newPermission)
+    {
+        if (permission.Permission == newPermission) return;
+
+        var response = await ApiService.SetPermissionType(permission.PermissionId, newPermission);
+        if (response.Success && response.Data is not null)
+        {
+            permission.Permission = newPermission;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task RemovePermission(PermissionResponse permission)
+    {
+        var response = await ApiService.DeletePermission(permission.PermissionId);
+        if (response.Success)
+        {
+            Permissions.Remove(permission);
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+}

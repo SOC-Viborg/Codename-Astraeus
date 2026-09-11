@@ -1,0 +1,62 @@
+﻿@page "/invite/{token}"
+@inject ApiService ApiService
+@inject NavigationManager NavigationManager
+
+
+
+<div class="container py-3">
+    <div class="row g-3 justify-content-center">
+        <div class="col-4">
+            <div class="card">
+                <h3 class="card-header">Invitation</h3>
+                <div class="card-body">
+                    @if (_isProcessing)
+                    {
+                        <p class="fst-italic text-body-tertiary">Accepting invitation...</p>
+                    }
+                    else if (_error is not null)
+                    {
+                        <div class="card bg-dark-subtle mb-3">
+                            <div class="card-body text-danger fw-bold">
+                                @_error
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button class="btn btn-secondary" @onclick="GoToProjects">
+                                Return to projects
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Token { get; set; } = default!;
+
+    private bool _isProcessing = true;
+    private bool _isAccepted = false;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var response = await ApiService.AcceptInvitation(Token);
+        if (response.Success && response.Data is not null)
+        {
+            NavigationManager.NavigateTo($"/project/{response.Data.CodeName}");
+        }
+        else
+        {
+            _error = response.ErrorMessage;
+        }
+
+        _isProcessing = false;
+    }
+
+    private void GoToProjects()
+    {
+        NavigationManager.NavigateTo("/projects", replace: true);
+    }
+}

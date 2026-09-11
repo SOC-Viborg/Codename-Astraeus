@@ -1,7 +1,5 @@
 ﻿@namespace Astraeus.Blazor.Components.Pages.Project
 @using Astraeus.Blazor.Components.Pages.Project.Settings
-@inject ApiService ApiService
-@inject NavigationManager NavigationManager
 
 <div class="container py-3">
     <div class="card mb-3">
@@ -11,6 +9,7 @@
             <h4 class="fst-italic text-body-tertiary">As well as cooperation with other users.</h4>
         </div>
     </div>
+    <CoopCard Project="Project" />
     <div class="card border-danger" data-bs-theme1="dark">
         <h1 class="card-header border-danger">Danger Zone</h1>
         <div class="card-body">

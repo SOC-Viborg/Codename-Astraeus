@@ -1,5 +1,6 @@
 ﻿using Astraeus.Shared.Dtos.Requests;
 using Astraeus.Shared.Dtos.Responses;
+using Astraeus.Shared.Enums;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 using System.Text.Json;
@@ -21,12 +22,14 @@ namespace Astraeus.Blazor.Services
             {
                 return await HandleErrorResponse<T>(response);
             }
-            var projects = await response.Content.ReadFromJsonAsync<T>();
+
+            //await response.Content.ReadFromJsonAsync<T>();
+            var result = typeof(T) == typeof(EmptyResponse) ? default : await response.Content.ReadFromJsonAsync<T>(cancellationToken: cancellationToken);
 
             return new ApiResponse<T>
             {
                 Success = true,
-                Data = projects,
+                Data = result,
                 StatusCode = response.StatusCode
             };
         }
@@ -47,7 +50,8 @@ namespace Astraeus.Blazor.Services
                 return await HandleErrorResponse<T>(response);
             }
 
-            var result = await response.Content.ReadFromJsonAsync<T>();
+            //var result = await response.Content.ReadFromJsonAsync<T>();
+            var result = typeof(T) == typeof(EmptyResponse) ? default : await response.Content.ReadFromJsonAsync<T>(cancellationToken: cancellationToken);
 
             return new ApiResponse<T>
             {
@@ -70,7 +74,9 @@ namespace Astraeus.Blazor.Services
                 return await HandleErrorResponse<T>(response);
             }
 
-            var result = await response.Content.ReadFromJsonAsync<T>();
+            //var result = await response.Content.ReadFromJsonAsync<T>();
+            var result = typeof(T) == typeof(EmptyResponse) ? default : await response.Content.ReadFromJsonAsync<T>(cancellationToken: cancellationToken);
+
             return new ApiResponse<T>
             {
                 Success = true,
@@ -124,12 +130,47 @@ namespace Astraeus.Blazor.Services
             return await DeleteAsync<DeleteProjectResponse>("Project/Delete", new DeleteProjectRequest(projectId, projectName));
         }
 
+        public async Task<ApiResponse<List<PermissionResponse>>> GetPermissions(Guid projectId)
+        {
+            return await GetAsync<List<PermissionResponse>>($"Permission/{projectId}");
+        }
+
+        public async Task<ApiResponse<PermissionResponse>> SetPermissionType(Guid permissionId, ProjectPermissionType permissionType)
+        {
+            return await PostAsync<PermissionResponse>($"Permission/{permissionId}/SetPermission", new PermissionRequest(permissionType));
+        }
+
+        public async Task<ApiResponse<EmptyResponse>> DeletePermission(Guid permissionId)
+        {
+            return await DeleteAsync<EmptyResponse>($"Permission/{permissionId}/Delete");
+        }
+
+        public async Task<ApiResponse<List<InvitationResponse>>> GetInvitations(Guid projectId)
+        {
+            return await GetAsync<List<InvitationResponse>>($"Invitation/{projectId}");
+        }
+
+        public async Task<ApiResponse<InvitationResponse>> Invite(Guid projectId)
+        {
+            return await PostAsync<InvitationResponse>($"Invitation/{projectId}/Invite");
+        }
+
+        public async Task<ApiResponse<AcceptInvitationResponse>> AcceptInvitation(string token)
+        {
+            return await PostAsync<AcceptInvitationResponse>($"Invitation/Accept/{token}");
+        }
+
+        public async Task<ApiResponse<EmptyResponse>> DeleteInvitation(Guid invitationId)
+        {
+            return await DeleteAsync<EmptyResponse>($"Invitation/{invitationId}");
+        }
+
         private async Task<ApiResponse<T>> HandleErrorResponse<T>(HttpResponseMessage response)
         {
-            var responseContent = await response.Content.ReadAsStringAsync();
-            string? errorMessage = null;
+            string? errorMessage;
             try
             {
+                var responseContent = await response.Content.ReadAsStringAsync();
                 var problemDetails = JsonSerializer.Deserialize<ProblemDetails>(responseContent, new JsonSerializerOptions
                 {
                     PropertyNameCaseInsensitive = true
@@ -150,6 +191,8 @@ namespace Astraeus.Blazor.Services
             };
         }
     }
+
+    public record EmptyResponse();
 
     public class ApiResponse<T>
     {

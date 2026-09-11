@@ -32,12 +32,15 @@
                         <span class="d-block d-sm-none d-md-block ms-2">Users</span>
                     </NavLink>
                 </li>
-                <li>
-                    <NavLink class="nav-link d-flex" href="@($"/project/{Codename}/settings")" Match="NavLinkMatch.All">
-                        <i class="bi bi-sliders"></i>
-                        <span class="d-block d-sm-none d-md-block ms-2">Settings</span>
-                    </NavLink>
-                </li>
+                @if (Response is not null && Response.Data is not null && Response.Data.PermissionType == ProjectPermissionType.Admin)
+                {
+                    <li>
+                        <NavLink class="nav-link d-flex" href="@($"/project/{Codename}/settings")" Match="NavLinkMatch.All">
+                            <i class="bi bi-sliders"></i>
+                            <span class="d-block d-sm-none d-md-block ms-2">Settings</span>
+                        </NavLink>
+                    </li>
+                }
             </ul>
         </BodyTemplate>
     </OffcanvasResponsive>

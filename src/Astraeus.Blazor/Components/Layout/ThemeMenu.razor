@@ -1,0 +1,32 @@
+﻿<li class="btn-group dropdown nav-item">
+    <button class="nav-link dropdown-toggle" id="navbarDropdownMenuTheme" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i id="themeSelectIcon" class="bi"></i>
+        <div class="d-inline d-sm-none">Theme</div>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdownMenuTheme">
+        <li>
+            <button type="button" id="themeSelectAuto" class="dropdown-item d-flex" onclick="window.theme.changeTheme('auto')">
+                <i class="bi bi-circle-half me-2"></i>
+                System
+                <i class="bi bi-check ms-auto dropdown-check"></i>
+            </button>
+        </li>
+        <li>
+            <button type="button" id="themeSelectLight" class="dropdown-item d-flex" onclick="window.theme.changeTheme('light')">
+                <i class="bi bi-sun-fill me-2"></i>
+                Light
+                <i class="bi bi-check ms-auto dropdown-check"></i>
+            </button>
+        </li>
+        <li>
+            <button type="button" id="themeSelectDark" class="dropdown-item d-flex" onclick="window.theme.changeTheme('dark')">
+                <i class="bi bi-moon-stars-fill me-2"></i>
+                Dark
+                <i class="bi bi-check ms-auto dropdown-check"></i>
+            </button>
+        </li>
+    </ul>
+</li>
+<script>
+    window.theme.updateTheme();
+</script>

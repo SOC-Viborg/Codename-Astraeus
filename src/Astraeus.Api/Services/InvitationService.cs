@@ -14,7 +14,7 @@ namespace Astraeus.Api.Services
             
             await ValidateUserAccess(project);
 
-            var token = Convert.ToBase64String(Guid.NewGuid().ToByteArray());
+            var token = Guid.NewGuid().ToString("N").ToLowerInvariant();
 
             var invitation = new InvitationEntity
             {

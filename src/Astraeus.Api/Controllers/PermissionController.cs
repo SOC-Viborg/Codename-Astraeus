@@ -1,4 +1,5 @@
 ﻿using Astraeus.Api.Services;
+using Astraeus.Shared.Dtos.Requests;
 using Astraeus.Shared.Dtos.Responses;
 using Astraeus.Shared.Enums;
 using Microsoft.AspNetCore.Authorization;
@@ -19,9 +20,9 @@ namespace Astraeus.Api.Controllers
         }
 
         [HttpPost("{permissionId}/SetPermission")]
-        public async Task<ActionResult<PermissionResponse>> SetPermissionType(Guid permissionId, ProjectPermissionType permissionType)
+        public async Task<ActionResult<PermissionResponse>> SetPermissionType(Guid permissionId, PermissionRequest request)
         {
-            var permission = await permissionService.SetPermissionType(permissionId, permissionType);
+            var permission = await permissionService.SetPermissionType(permissionId, request.PermissionType);
             return Ok(permission);
         }
 
@@ -29,7 +30,7 @@ namespace Astraeus.Api.Controllers
         public async Task<ActionResult> DeletePermission(Guid permissionId)
         {
             await permissionService.DeletePermission(permissionId);
-            return Ok();
+            return NoContent();
         }
     }
 }
