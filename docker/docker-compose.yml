@@ -17,6 +17,8 @@ services:
       - Network__Hostname=${HOSTNAME}
     ports:
       - "${API_PORT-6080}:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       # Mount the Docker socket to allow the API service to communicate with the Docker daemon on the host machine
       - /var/run/docker.sock:/var/run/docker.sock
