@@ -37,6 +37,9 @@ namespace Astraeus.Api.Services
             if (invitation.Project.OwnerId == userContext.UserId)
                 throw new InvalidOperationException("You cannot accept an invitation to your own project.");
 
+            if (permissionRepository.GetPermissionByProjectIdAndUserId(invitation.ProjectId, userContext.UserId) != null)
+                throw new InvalidOperationException("You already have access to this project.");
+
             if (invitation.ExpiresAt < DateTime.UtcNow)
                 throw new InvalidOperationException("Invitation has expired.");
 
