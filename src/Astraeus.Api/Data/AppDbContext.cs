@@ -10,16 +10,21 @@ namespace Astraeus.Api.Data
         public DbSet<DatabaseEntity> Databases { get; set; }
         public DbSet<DbUserEntity> DbUsers { get; set; }
         public DbSet<ContainerEntity> Containers { get; set; }
+        public DbSet<UserEntity> Users { get; set; }
+        public DbSet<InvitationEntity> Invitations { get; set; }
+        public DbSet<ProjectPermissionEntity> ProjectPermissions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<ProjectEntity>()
-                .HasIndex(p => new { p.OwnerId, p.Name })
+                .HasIndex(p => p.CodeName)
                 .IsUnique();
 
             modelBuilder.Entity<ProjectEntity>()
-                .HasIndex(p => p.CodeName)
-                .IsUnique();
+                .HasOne(p => p.Owner)
+                .WithMany(u => u.OwnedProjects)
+                .HasForeignKey(p => p.OwnerId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             modelBuilder.Entity<DatabaseEntity>()
                 .HasOne(d => d.Project)
@@ -60,6 +65,34 @@ namespace Astraeus.Api.Data
             modelBuilder.Entity<ContainerEntity>()
                .Property(c => c.State)
                .HasConversion<string>();
+
+            modelBuilder.Entity<InvitationEntity>()
+                .HasOne(i => i.Project)
+                .WithMany(p => p.Invitations)
+                .HasForeignKey(i => i.ProjectId);
+
+            modelBuilder.Entity<InvitationEntity>()
+                .HasOne(i => i.InvitedByUser)
+                .WithMany()
+                .HasForeignKey(i => i.InvitedByUserId);
+
+            modelBuilder.Entity<InvitationEntity>()
+                .HasIndex(i => i.Token)
+                .IsUnique();
+
+            modelBuilder.Entity<ProjectPermissionEntity>()
+                .HasOne(pp => pp.Project)
+                .WithMany(p => p.Permissions)
+                .HasForeignKey(pp => pp.ProjectId);
+
+            modelBuilder.Entity<ProjectPermissionEntity>()
+                .HasOne(pp => pp.User)
+                .WithMany(u => u.Permissions)
+                .HasForeignKey(pp => pp.UserId);
+
+            modelBuilder.Entity<ProjectPermissionEntity>()
+                .Property(pp => pp.Permission)
+                .HasConversion<string>();
         }
     }
 }

@@ -24,6 +24,18 @@ h1:focus {
     outline: none;
 }*/
 
+.dropdown-check {
+    display: none;
+}
+
+.dropdown-item.active .dropdown-check {
+    display: block;
+}
+
+.navbar .dropdown-menu li + li {
+    margin-top: .25rem;
+}
+
 .form-select:hover {
     cursor: pointer;
 }

@@ -5,17 +5,23 @@
 
 <PageTitle>User Claims</PageTitle>
 
-<h1>User Claims</h1>
+<div class="container py-3">
+    <div class="card">
+        <h1 class="card-header">User Claims</h1>
+        <div class="card-body">
 
-@if (claims.Any())
-{
-    <ul>
-        @foreach (var claim in claims)
-        {
-            <li><b>@claim.Type:</b> @claim.Value</li>
-        }
-    </ul>
-}
+            @if (claims.Any())
+            {
+                <ul>
+                    @foreach (var claim in claims)
+                    {
+                        <li><b>@claim.Type:</b> @claim.Value</li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>
 
 @code {
     private IEnumerable<Claim> claims = Enumerable.Empty<Claim>();

@@ -11,16 +11,16 @@ using Microsoft.Extensions.Options;
 
 namespace Astraeus.Api.Services
 {
-    public class ProjectService(ProjectRepository projectRepository, DbUserRepository dbUserRepository, DatabaseRepository databaseRepository, ContainerRepository containerRepository, DockerService docker, ContainerRequestQueue requestQueue, AccountService accountService, IOptions<NetworkSettings> network)
+    public class ProjectService(PermissionService permissionService, ProjectRepository projectRepository, DbUserRepository dbUserRepository, DatabaseRepository databaseRepository, ContainerRepository containerRepository, DockerService docker, ContainerRequestQueue requestQueue, IUserContext userContext, IOptions<NetworkSettings> network)
     {
         private readonly NetworkSettings network = network.Value;
 
         public async Task<CreateProjectResponse> CreateProject(CreateProjectRequest request)
         {
-            var signedInUser = await accountService.GetSignedInUser();
+            //var signedInUser = await accountService.GetSignedInUser();
 
-            if (!await projectRepository.IsNameUnique(request.Name, signedInUser.OidcSubject))
-                throw new ArgumentException($"Project name '{request.Name}' is already in use by the owner with ID {signedInUser.OidcSubject}.");
+            if (!await projectRepository.IsNameUnique(request.Name, userContext.UserId))
+                throw new ArgumentException($"Project name '{request.Name}' is already in use by the owner with ID {userContext.UserId}.");
 
             var metadata = request.DatabaseVersion.GetMetadata();
             var codeName = CodenameGenerator.Generate();
@@ -33,7 +33,7 @@ namespace Astraeus.Api.Services
             // Create the project
             var project = await projectRepository.AddProject(new ProjectEntity
             {
-                OwnerId = signedInUser.OidcSubject,
+                OwnerId = userContext.UserId,
                 Name = request.Name,
                 CodeName = codeName,
                 Data = new DatabaseValues
@@ -87,10 +87,25 @@ namespace Astraeus.Api.Services
 
         public async Task<List<ProjectResponse>> GetMyProjects()
         {
-            var signedInUser = await accountService.GetSignedInUser();
-            var projects = await projectRepository.GetProjectsByOwnerId(signedInUser.OidcSubject);
+            //var signedInUser = await accountService.GetSignedInUser();
+            var projects = await projectRepository.GetProjectsByOwnerId(userContext.UserId);
 
-            return projects.Select(p => new ProjectResponse(p.Id, p.CodeName, p.Name, p.CreatedAt)).ToList();
+            return projects.Select(p => new ProjectResponse(p.Id, p.CodeName, p.Name, p.CreatedAt, ProjectPermissionType.Admin)).ToList();
+        }
+
+        public async Task<List<ProjectResponse>> GetProjectsWithAccess()
+        {
+            var projects = await projectRepository.GetProjectsByUserIdAndPermissions(userContext.UserId);
+            var projectResponses = new List<ProjectResponse>();
+            foreach (var project in projects)
+            {
+                var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId);
+                if (permissionType.HasValue)
+                {
+                    projectResponses.Add(new ProjectResponse(project.Id, project.CodeName, project.Name, project.CreatedAt, permissionType.Value));
+                }
+            }
+            return projectResponses;
         }
 
         public async Task<ProjectResponse> GetProjectByIdOrCodename(string projectId)
@@ -107,10 +122,12 @@ namespace Astraeus.Api.Services
 
             if (project == null)
                 throw new KeyNotFoundException($"Project with ID or codename '{projectId}' not found.");
-            
-            await ValidateUserAccess(project);
 
-            return new ProjectResponse(project.Id, project.CodeName, project.Name, project.CreatedAt);
+            //await ValidateUserAccess(project);
+            var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId)
+                ?? throw new KeyNotFoundException($"Project with ID or codename '{projectId}' not found.");
+
+            return new ProjectResponse(project.Id, project.CodeName, project.Name, project.CreatedAt, permissionType);
         }
 
         public async Task<List<DatabaseResponse>> GetProjectDatabases(Guid projectId)
@@ -118,7 +135,9 @@ namespace Astraeus.Api.Services
             var project = await projectRepository.GetProjectById(projectId)
                 ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
 
-            await ValidateUserAccess(project);
+            //await ValidateUserAccess(project);
+            var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId)
+                ?? throw new KeyNotFoundException($"Project with ID '{projectId}' not found.");
 
             return project.Databases.Select(db => new DatabaseResponse(
                 Id: db.Id,
@@ -135,7 +154,9 @@ namespace Astraeus.Api.Services
             var project = await projectRepository.GetProjectById(projectId)
                 ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
 
-            await ValidateUserAccess(project);
+            //await ValidateUserAccess(project);
+            var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId)
+                ?? throw new KeyNotFoundException($"Project with ID '{projectId}' not found.");
 
             return project.Databases.Select(db => new DbUserResponse(
                 Id: db.DbUser.Id,
@@ -149,7 +170,10 @@ namespace Astraeus.Api.Services
             var project = await projectRepository.GetProjectById(request.ProjectId)
                 ?? throw new KeyNotFoundException($"Project with ID {request.ProjectId} not found.");
 
-            await ValidateUserAccess(project);
+            //await ValidateUserAccess(project);
+            var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId);
+            if (permissionType != ProjectPermissionType.Admin)
+                throw new UnauthorizedAccessException("You do not have permission to delete this project.");
 
             if (project.Name != request.Name)
                 throw new ArgumentException($"Project name does not match. Expected: {project.Name}, Provided: {request.Name}");
@@ -176,7 +200,9 @@ namespace Astraeus.Api.Services
             var project = await projectRepository.GetProjectById(projectId)
                 ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
 
-            await ValidateUserAccess(project);
+            //await ValidateUserAccess(project);
+            var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId)
+                ?? throw new KeyNotFoundException($"Project with ID '{projectId}' not found.");
 
             var database = project.Databases.FirstOrDefault(db => db.Id == databaseId)
                 ?? throw new KeyNotFoundException($"Database with ID {databaseId} not found in project {projectId}.");
@@ -204,7 +230,9 @@ namespace Astraeus.Api.Services
             var project = await projectRepository.GetProjectById(projectId)
                 ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
 
-            await ValidateUserAccess(project);
+            //await ValidateUserAccess(project);
+            var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId)
+                ?? throw new KeyNotFoundException($"Project with ID '{projectId}' not found.");
 
             var container = project.Container
                 ?? throw new Exception("Failed to retrieve container status.");
@@ -217,12 +245,12 @@ namespace Astraeus.Api.Services
             return await projectRepository.GetProjectById(projectId);
         }
 
-        private async Task ValidateUserAccess(ProjectEntity project)
-        {
-            var signedInUser = await accountService.GetSignedInUser();
-            if (project.OwnerId != signedInUser.OidcSubject)
-                throw new KeyNotFoundException($"Project with ID {project.Id} not found.");
-        }
+        //private async Task ValidateUserAccess(ProjectEntity project)
+        //{
+        //    //var signedInUser = await accountService.GetSignedInUser();
+        //    if (project.OwnerId != userContext.UserId)
+        //        throw new KeyNotFoundException($"Project with ID {project.Id} not found.");
+        //}
 
         private static string GeneratePassword(int length)
         {

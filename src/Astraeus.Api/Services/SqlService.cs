@@ -4,14 +4,15 @@ using Astraeus.Api.Repositories;
 using Astraeus.Api.Services.Database;
 using Astraeus.Shared.Dtos.Requests;
 using Astraeus.Shared.Dtos.Responses;
+using Astraeus.Shared.Enums;
 
 namespace Astraeus.Api.Services
 {
-    public class SqlService(ProjectRepository projectRepository, AccountService accountService, DatabaseInterpreterFactory interpreterFactory)
+    public class SqlService(PermissionService permissionService, ProjectRepository projectRepository, IUserContext userContext, DatabaseInterpreterFactory interpreterFactory)
     {
         public async Task<IReadOnlyList<string>> GetTablesAsync(Guid projectId, Guid databaseId)
         {
-            var (project, database, container) = await FindProjectAsync(projectId, databaseId);
+            var (project, database, container, permissionType) = await FindProjectAsync(projectId, databaseId);
 
             var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
 
@@ -20,19 +21,21 @@ namespace Astraeus.Api.Services
 
         public async Task<TableContentResult> GetTableContentWithStructureAsync(Guid projectId, Guid databaseId, string tableName)
         {
-            var (project, database, container) = await FindProjectAsync(projectId, databaseId);
+            var (project, database, container, permissionType) = await FindProjectAsync(projectId, databaseId);
 
             var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
 
             return await interpreter.GetTableContentWithStructureAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password, tableName);
         }
 
-        private async Task<(ProjectEntity, DatabaseEntity, ContainerEntity)> FindProjectAsync(Guid projectId, Guid databaseId)
+        private async Task<(ProjectEntity, DatabaseEntity, ContainerEntity, ProjectPermissionType)> FindProjectAsync(Guid projectId, Guid databaseId)
         {
             var project = await projectRepository.GetProjectById(projectId)
                 ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
 
-            await ValidateUserAccess(project);
+            //await ValidateUserAccess(project);
+            var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId)
+                ?? throw new KeyNotFoundException($"Project with ID '{projectId}' not found.");
 
             var database = project.Databases.FirstOrDefault(d => d.Id == databaseId)
                 ?? throw new KeyNotFoundException($"Database with ID {databaseId} not found in project {projectId}.");
@@ -41,14 +44,13 @@ namespace Astraeus.Api.Services
             if (container is null || container.ContainerId is null || container.Port is null)
                 throw new InvalidOperationException("Container is not done configuring.");
 
-            return (project, database, container);
+            return (project, database, container, permissionType);
         }
 
-        private async Task ValidateUserAccess(ProjectEntity project)
-        {
-            var signedInUser = await accountService.GetSignedInUser();
-            if (project.OwnerId != signedInUser.OidcSubject)
-                throw new KeyNotFoundException($"Project with ID {project.Id} not found.");
-        }
+        //private async Task ValidateUserAccess(ProjectEntity project)
+        //{
+        //    if (project.OwnerId != userContext.UserId)
+        //        throw new KeyNotFoundException($"Project with ID {project.Id} not found.");
+        //}
     }
 }

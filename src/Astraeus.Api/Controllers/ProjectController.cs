@@ -9,7 +9,7 @@ namespace Astraeus.Api.Controllers
     [ApiController]
     [Authorize]
     [Route("[controller]")]
-    public class ProjectController(ProjectService projectService, AccountService accountService) : ControllerBase
+    public class ProjectController(ProjectService projectService) : ControllerBase
     {
         [HttpPost("Create")]
         public async Task<ActionResult<CreateProjectResponse>> CreateProject(CreateProjectRequest request)
@@ -22,6 +22,13 @@ namespace Astraeus.Api.Controllers
         public async Task<ActionResult<List<ProjectResponse>>> GetMyProjects()
         {
             var projects = await projectService.GetMyProjects();
+            return Ok(projects);
+        }
+
+        [HttpGet("SharedProjects")]
+        public async Task<ActionResult<List<ProjectResponse>>> GetProjectsWithAccess()
+        {
+            var projects = await projectService.GetProjectsWithAccess();
             return Ok(projects);
         }
 

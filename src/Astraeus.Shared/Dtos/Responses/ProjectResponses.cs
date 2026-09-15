@@ -6,7 +6,7 @@ namespace Astraeus.Shared.Dtos.Responses
 
     public record DeleteProjectResponse();
 
-    public record ProjectResponse(Guid Id, string Codename, string Name, DateTime CreatedAt);
+    public record ProjectResponse(Guid Id, string Codename, string Name, DateTime CreatedAt, ProjectPermissionType PermissionType);
 
     public record ContainerStatusResponse(ContainerState State);
 

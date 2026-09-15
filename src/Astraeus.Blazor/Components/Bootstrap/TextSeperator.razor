@@ -1,0 +1,22 @@
+﻿<div class="@_class">
+    <div class="row justify-content-center align-items-center g-0">
+        <div class="col">
+            <hr class="m-0" />
+        </div>
+        <div class="col-auto">
+            <span class="@_textClass">@Text</span>
+        </div>
+        <div class="col">
+            <hr class="m-0" />
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public required string Text { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public bool Focused { get; set; }
+
+    private string _textClass => $"text-muted px-2 {(Focused ? "fw-bold" : string.Empty)}".Trim();
+    private string _class => $"text-muted px-2 {Class}".Trim();
+}

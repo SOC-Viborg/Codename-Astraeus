@@ -23,15 +23,23 @@ namespace Astraeus.Api.Extensions
             services.AddScoped<DatabaseRepository>();
             services.AddScoped<DbUserRepository>();
             services.AddScoped<ContainerRepository>();
+            services.AddScoped<InvitationRepository>();
+            services.AddScoped<PermissionRepository>();
 
             return services;
         }
 
         public static IServiceCollection AddApiServices(this IServiceCollection services)
         {
-            services.AddScoped<AccountService>();
+            services.AddScoped<UserService>();
+
+            services.AddScoped<UserContextFactory>();
+            services.AddScoped<IUserContext, UserContext>();
+
             services.AddScoped<ProjectService>();
             services.AddScoped<SqlService>();
+            services.AddScoped<InvitationService>();
+            services.AddScoped<PermissionService>();
 
             services.AddSingleton<ContainerRequestQueue>();
             services.AddSingleton<DockerService>();

@@ -44,7 +44,8 @@
                             @foreach (var column in TableContent.Structure)
                             {
                                 <th>
-                                    <div class="d-flex flex-nowrap">@column.ColumnName<span class="text-secondary fst-italic ms-1">#@column.DataType</span></div>
+                                    @* <div class="d-flex flex-nowrap">@column.ColumnName<span class="text-secondary fst-italic ms-1">#@column.DataType</span></div> *@
+                                    @column.ColumnName
                                 </th>
                             }
                             <th class="w-75"></th>
