@@ -144,7 +144,8 @@ namespace Astraeus.Api.Services
                 Name: db.Name,
                 DbUser: new DbUserResponse(
                     Id: db.DbUser.Id,
-                    Username: db.DbUser.Data.Username
+                    Username: db.DbUser.Data.Username,
+                    []
                 )
             )).ToList();
         }
@@ -158,9 +159,27 @@ namespace Astraeus.Api.Services
             var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId)
                 ?? throw new KeyNotFoundException($"Project with ID '{projectId}' not found.");
 
-            return project.Databases.Select(db => new DbUserResponse(
-                Id: db.DbUser.Id,
-                Username: db.DbUser.Data.Username
+            //return project.Databases.Select(db => new DbUserResponse(
+            //    Id: db.DbUser.Id,
+            //    Username: db.DbUser.Data.Username
+            //)).ToList();
+
+            var dbusers = project.Databases.Select(db => db.DbUser).Distinct().ToList();
+
+            return dbusers.Select(dbUser => new DbUserResponse(
+                Id: dbUser.Id,
+                Username: dbUser.Data.Username,
+                Databases: project.Databases
+                    .Where(db => db.DbUserId == dbUser.Id)
+                    .Select(db => new DatabaseResponse(
+                        Id: db.Id,
+                        Name: db.Name,
+                        DbUser: new DbUserResponse(
+                            Id: db.DbUser.Id,
+                            Username: db.DbUser.Data.Username,
+                            []
+                        )
+                    )).ToList()
             )).ToList();
         }
 

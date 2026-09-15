@@ -5,16 +5,66 @@
     <div class="card">
         <h1 class="card-header">Databases</h1>
         <div class="card-body">
-            <h3 class="fst-italic text-body-tertiary">This page will contain all functions for Creation, Rename & Deletion of Databases.</h3>
-            @foreach (var database in _databases)
-            {
-                <div class="card mb-3">
-                    <div class="card-body">
-                        <h5 class="card-title">@database.Name</h5>
-                        <p class="card-text">Owner: @database.DbUser.Username</p>
-                    </div>
-                </div>
-            }
+            @* <h3 class="fst-italic text-body-tertiary">This page will contain all functions for Creation, Rename & Deletion of Databases.</h3> *@
+            <h5 class="card-title mb-3">Displays all databases in the project along with their respective owners. Enables users to create new databases and delete existing ones.</h5>
+
+            <div class="text-end">
+                <button class="btn btn-secondary">Add Database</button>
+            </div>
+        </div>
+        <hr class="m-0" />
+        <div class="card-body">
+
+            <ul class="list-group">
+                @if (_databases.Count() > 0)
+                {
+                    @foreach (var database in _databases)
+                    {
+                        var preventRemove = _databases.Count <= 1;
+
+                        <li class="list-group-item">
+                            <div class="row g-3 justify-content-end align-items-center">
+                                <div class="col">
+                                    <div class="fw-bold">@database.Name</div>
+                                </div>
+                                <div class="col-auto">
+                                    <span class="me-1">Owner:</span>
+                                    <span class="badge bg-secondary ms-1">@database.DbUser.Username</span>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="dropdown">
+                                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            Options
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li>
+                                                <button class="dropdown-item">
+                                                    Test
+                                                </button>
+                                            </li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <button class="dropdown-item @(preventRemove ? "text-danger-emphasis" : "text-danger")" disabled="@preventRemove">
+                                                    Remove
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                }
+                else
+                {
+                    <li class="list-group-item">
+                        <div class="d-flex align-items-center">
+                            <strong role="status">Loading...</strong>
+                            <div class="spinner-border ms-auto" aria-hidden="true"></div>
+                        </div>
+                    </li>
+                }
+            </ul>
         </div>
     </div>
 </div>
@@ -24,7 +74,7 @@
 
     private List<DatabaseResponse> _databases = new();
 
-    protected override async Task OnParametersSetAsync()
+    protected override async Task OnInitializedAsync()
     {
         var response = await ApiService.GetProjectDatabases(Project.Id);
         if (response.Success)

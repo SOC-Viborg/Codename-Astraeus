@@ -5,14 +5,16 @@ using Astraeus.Shared.Enums;
 
 namespace Astraeus.Api.Services
 {
-    public class InvitationService(InvitationRepository invitationRepository, ProjectRepository projectRepository, PermissionRepository permissionRepository, IUserContext userContext)
+    public class InvitationService(PermissionService permissionService, InvitationRepository invitationRepository, ProjectRepository projectRepository, PermissionRepository permissionRepository, IUserContext userContext)
     {
         public async Task<InvitationResponse> CreateInvitationAsync(Guid projectId)
         {
             var project = await projectRepository.GetProjectById(projectId)
                 ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
             
-            await ValidateUserAccess(project);
+            var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId);
+            if (permissionType != ProjectPermissionType.Admin)
+                throw new UnauthorizedAccessException("You do not have permission to create invitations for this project.");
 
             var token = Guid.NewGuid().ToString("N").ToLowerInvariant();
 
@@ -37,7 +39,7 @@ namespace Astraeus.Api.Services
             if (invitation.Project.OwnerId == userContext.UserId)
                 throw new InvalidOperationException("You cannot accept an invitation to your own project.");
 
-            if (permissionRepository.GetPermissionByProjectIdAndUserId(invitation.ProjectId, userContext.UserId) != null)
+            if (await permissionRepository.GetPermissionByProjectIdAndUserId(invitation.ProjectId, userContext.UserId) != null)
                 throw new InvalidOperationException("You already have access to this project.");
 
             if (invitation.ExpiresAt < DateTime.UtcNow)
@@ -62,7 +64,9 @@ namespace Astraeus.Api.Services
             var project = await projectRepository.GetProjectById(projectId)
                 ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
 
-            await ValidateUserAccess(project);
+            var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId);
+            if (permissionType != ProjectPermissionType.Admin)
+                throw new UnauthorizedAccessException("You do not have permission to view invitations for this project.");
 
             var invitations = await invitationRepository.GetInvitationsByProjectId(projectId);
             return invitations.Select(i => new InvitationResponse(i.Id, i.Token, i.ExpiresAt)).ToList();
@@ -73,15 +77,11 @@ namespace Astraeus.Api.Services
             var invitation = await invitationRepository.GetInvitationById(invitationId)
                 ?? throw new KeyNotFoundException($"Invitation with ID {invitationId} not found.");
 
-            await ValidateUserAccess(invitation.Project);
+            var permissionType = await permissionService.GetUserPermissionTypeForProject(invitation.Project, userContext.UserId);
+            if (permissionType != ProjectPermissionType.Admin)
+                throw new UnauthorizedAccessException("You do not have permission to delete this invitation.");
 
             await invitationRepository.DeleteInvitation(invitation.Id);
-        }
-
-        private async Task ValidateUserAccess(ProjectEntity project)
-        {
-            if (project.OwnerId != userContext.UserId)
-                throw new KeyNotFoundException($"Project with ID {project.Id} not found.");
         }
     }
 }
