@@ -7,10 +7,10 @@
     <div class="d-flex flex-column flex-shrink-0 border-end" style="width: 200px;">
         <div class="p-3">
             <p class="fw-bold pb-1 m-0">Database:</p>
-            <InputSelect class="form-select" TValue="DatabaseResponse" @bind-Value="SelectedDatabase" @onchange="OnDatabaseChanged">
+            <InputSelect class="form-select" TValue="string" ValueExpression="() => SelectedDatabaseId" ValueChanged="OnDatabaseChanged">
                 @foreach (var db in Databases)
                 {
-                    <option value="@db">@db.Name</option>
+                    <option value="@db.Id.ToString()">@db.Name</option>
                 }
             </InputSelect>
         </div>
@@ -83,6 +83,7 @@
 
     private List<DatabaseResponse> Databases = new();
     private DatabaseResponse? SelectedDatabase;
+    private string SelectedDatabaseId = string.Empty;
 
     private List<Table> DbTables = new();
     private Table? SelectedTable;
@@ -98,6 +99,7 @@
         {
             Databases = response.Data ?? new List<DatabaseResponse>();
             SelectedDatabase = Databases.FirstOrDefault();
+            SelectedDatabaseId = SelectedDatabase?.Id.ToString() ?? string.Empty;
 
             if (SelectedDatabase != null)
             {
@@ -113,9 +115,8 @@
         Loading = false;
     }
 
-    private async Task OnDatabaseChanged(ChangeEventArgs e)
+    private async Task OnDatabaseChanged(string selectedDbId)
     {
-        var selectedDbId = e.Value?.ToString();
         SelectedDatabase = Databases.FirstOrDefault(db => db.Id.ToString() == selectedDbId);
         if (SelectedDatabase != null)
         {

@@ -107,12 +107,12 @@ namespace Astraeus.Blazor.Services
 
         public async Task<ApiResponse<List<DatabaseResponse>>> GetProjectDatabases(Guid projectId)
         {
-            return await GetAsync<List<DatabaseResponse>>($"Project/{projectId}/Databases");
+            return await GetAsync<List<DatabaseResponse>>($"Database/{projectId}/Databases");
         }
 
         public async Task<ApiResponse<List<DbUserResponse>>> GetProjectDatabaseUsers(Guid projectId)
         {
-            return await GetAsync<List<DbUserResponse>>($"Project/{projectId}/DbUsers");
+            return await GetAsync<List<DbUserResponse>>($"Database/{projectId}/Users");
         }
 
         public async Task<ApiResponse<List<string>>> GetDatabaseTables(Guid projectId, Guid databaseId)

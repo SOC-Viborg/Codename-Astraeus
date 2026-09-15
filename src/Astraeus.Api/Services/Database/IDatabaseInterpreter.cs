@@ -26,6 +26,14 @@ namespace Astraeus.Api.Services.Database
         /// <returns>A task representing the asynchronous operation.</returns>
         Task CreateDefaultDatabaseAndUserAsync(QueueParameters p, int port, CancellationToken ct);
 
+        Task CreateUserAsync(string newUsername, string newPassword, string adminUsername, string adminPassword, int port, CancellationToken ct);
+
+        Task RemoveUserAsync(string usernameToRemove, string adminUsername, string adminPassword, int port, CancellationToken ct);
+
+        Task CreateDatabaseAsync(string ownerUsername, string newDatabaseName, string adminUsername, string adminPassword, int port, CancellationToken ct);
+
+        Task RemoveDatabaseAsync(string databaseName, string adminUsername, string adminPassword, int port, CancellationToken ct);
+
         Task<IReadOnlyList<string>> GetTablesAsync(int port, string databaseName, string adminUsername, string adminPassword);
 
         Task<TableContentResult> GetTableContentWithStructureAsync(

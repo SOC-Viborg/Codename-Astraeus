@@ -14,7 +14,14 @@ namespace Astraeus.Api.Repositories
         }
         public async Task<DbUserEntity?> GetDbUserByIdAsync(Guid dbUserId)
         {
-            return await dbContext.DbUsers.FirstOrDefaultAsync(d => d.Id == dbUserId);
+            return await dbContext.DbUsers
+                .Include(u => u.Databases)
+                .FirstOrDefaultAsync(d => d.Id == dbUserId);
+        }
+
+        public async Task<bool> UserExistsAsync(Guid projectId, string name)
+        {
+            return await dbContext.DbUsers.AnyAsync(d => d.ProjectId == projectId && d.Name == name);
         }
 
         public async Task<IEnumerable<DbUserEntity>> GetAllDbUsersAsync(Guid projectId)
