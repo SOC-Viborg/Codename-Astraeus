@@ -164,7 +164,7 @@ namespace Astraeus.Blazor.Oidc
             validateContext.Properties.StoreTokens([
                 new() { Name = "access_token", Value = message.AccessToken },
                 new() { Name = "id_token", Value = message.IdToken },
-                new() { Name = "refresh_token", Value = message.RefreshToken },
+                new() { Name = "refresh_token", Value = message.RefreshToken ?? refreshToken ?? string.Empty },
                 new() { Name = "token_type", Value = message.TokenType },
                 new() { Name = "expires_at", Value = newExpiresAt.ToString("o", CultureInfo.InvariantCulture) },
             ]);
