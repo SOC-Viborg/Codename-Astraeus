@@ -17,20 +17,20 @@ namespace Astraeus.Shared.Enums
             {
                 DatabaseType.Postgres => new[]
                 {
-                    DatabaseVersion.Postgres14,
+                    DatabaseVersion.Postgres16,
                     DatabaseVersion.Postgres15,
-                    DatabaseVersion.Postgres16
+                    DatabaseVersion.Postgres14
                 },
                 DatabaseType.MySql => new[]
                 {
-                    DatabaseVersion.MySql57,
-                    DatabaseVersion.MySql80
+                    DatabaseVersion.MySql80,
+                    DatabaseVersion.MySql57
                 },
                 DatabaseType.MariaDb => new[]
                 {
-                    DatabaseVersion.MariaDb106,
+                    DatabaseVersion.MariaDb114,
                     DatabaseVersion.MariaDb1011,
-                    DatabaseVersion.MariaDb114
+                    DatabaseVersion.MariaDb106
                 },
                 _ => Array.Empty<DatabaseVersion>()
             };
@@ -46,5 +46,16 @@ namespace Astraeus.Shared.Enums
                 _ => throw new ArgumentOutOfRangeException(nameof(type))
             };
         }
+
+        public static string GetDisplayName(this DatabaseType type)
+        {
+            return type switch
+            {
+                DatabaseType.Postgres => "PostgreSQL",
+                DatabaseType.MySql => "MySQL",
+                DatabaseType.MariaDb => "MariaDB",
+                _ => throw new ArgumentOutOfRangeException(nameof(type))
+            };
+        }
     }
-}
+}  

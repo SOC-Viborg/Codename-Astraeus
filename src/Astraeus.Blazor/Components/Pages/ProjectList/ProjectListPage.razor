@@ -13,7 +13,7 @@
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-end mb-3">
                 <h3 class="card-subtitle">My Projects</h3>
-                <a href="/projects/create" class="btn btn-secondary">Create Project</a>
+                <button class="btn btn-secondary" @onclick="CreateProject">Create Project</button>
             </div>
 
             <div class="mb-3">
@@ -87,13 +87,19 @@
     </div>
 </div>
 
+<CreateProjectModal @ref="_createProjectModal" />
+
 @code {
     // private ApiResponse<List<ProjectResponse>>? MyProjectsResponse { get; set; }
+
+    private CreateProjectModal _createProjectModal = default!;
 
     private bool IsLoading { get; set; } = true;
 
     private List<ProjectResponse> MyProjects { get; set; } = new List<ProjectResponse>();
     private List<ProjectResponse> SharedProjects { get; set; } = new List<ProjectResponse>();
+
+    private async Task CreateProject() =>await _createProjectModal.ShowAsync();
 
     protected override async Task OnInitializedAsync()
     {

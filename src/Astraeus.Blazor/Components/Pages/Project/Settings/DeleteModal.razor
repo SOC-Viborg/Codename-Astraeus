@@ -24,6 +24,7 @@
             }
         </BodyTemplate>
         <FooterTemplate>
+            <Button Color="ButtonColor.Secondary" @onclick="HideAsync" Disabled="_working">Cancel</Button>
             <Button Color="ButtonColor.Danger"
                     Type="ButtonType.Submit"
                     Loading="_working"
@@ -36,7 +37,6 @@
                     Delete Project
                 </ChildContent>
             </Button>
-            <Button Color="ButtonColor.Secondary" @onclick="HideAsync" Disabled="_working">Cancel</Button>
         </FooterTemplate>
     </Modal>
 </EditForm>

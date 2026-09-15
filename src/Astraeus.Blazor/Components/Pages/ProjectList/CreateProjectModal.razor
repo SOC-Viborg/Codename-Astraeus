@@ -1,0 +1,95 @@
+﻿@inject ApiService ApiService
+@inject NavigationManager NavigationManager
+
+<EditForm Model="createProjectRequest" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <Modal @ref="Modal" Title="Create Project" OnHidden="OnModalHidden">
+        <BodyTemplate>
+            <div class="row g-3">
+                <div class="form-group col-12">
+                    <label for="projectCreateName">Project Name</label>
+                    <InputText class="form-control" id="projectCreateName" @bind-value="createProjectRequest.Name" />
+                    <ValidationMessage For="@(() => createProjectRequest.Name)" />
+                </div>
+                <div class="form-group col-6">
+                    <label for="projectCreateType">Database Type</label>
+                    <InputSelect class="form-select" id="projectCreateType" @bind-Value:get="SelectedDatabaseType" @bind-Value:set="OnDatabaseTypeChanged">
+                        @foreach (var type in Enum.GetValues<DatabaseType>())
+                        {
+                            <option value="@type">@type.GetDisplayName()</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="form-group col-6">
+                    <label for="projectCreateVersion">Database Version</label>
+                    <InputSelect class="form-select" id="projectCreateVersion" @bind-value="createProjectRequest.DatabaseVersion">
+                        @foreach (var version in SelectedDatabaseType.GetSupportedVersions())
+                        {
+                            <option value="@version">@version.GetMetadata().DisplayName</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="@(() => createProjectRequest.DatabaseVersion)" />
+                </div>
+                @if (!string.IsNullOrWhiteSpace(_errorMessage))
+                {
+                    <div class="col-12">
+                        <div class="validation-message">@_errorMessage</div>
+                    </div>
+                }
+            </div>
+        </BodyTemplate>
+        <FooterTemplate>
+            <Button Color="ButtonColor.Secondary" @onclick="HideAsync" Disabled="_working">Cancel</Button>
+            <Button Color="ButtonColor.Primary"
+                    Type="ButtonType.Submit"
+                    Loading="_working"
+                    Disabled="_working">
+                <LoadingTemplate>
+                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                    Creating...
+                </LoadingTemplate>
+                <ChildContent>
+                    Create Project
+                </ChildContent>
+            </Button>
+        </FooterTemplate>
+    </Modal>
+</EditForm>
+
+@code {
+    private Modal Modal { get; set; } = default!;
+    private DatabaseType SelectedDatabaseType = DatabaseType.Postgres;
+    private CreateProjectRequest createProjectRequest = new();
+    private bool _working = false;
+    private string _errorMessage = string.Empty;
+
+    public async Task ShowAsync() => await Modal.ShowAsync();
+    public async Task HideAsync() => await Modal.HideAsync();
+
+    private async Task OnDatabaseTypeChanged(DatabaseType type)
+    {
+        SelectedDatabaseType = type;
+        createProjectRequest.DatabaseVersion = type.GetDefaultVersion();
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        _working = true;
+        var response = await ApiService.CreateProject(createProjectRequest);
+        if (response.Success)
+        {
+            NavigationManager.NavigateTo($"/project/{response.Data!.CodeName}");
+        }
+        else
+        {
+            _errorMessage = response.ErrorMessage ?? "An error occurred while creating the project.";
+        }
+        _working = false;
+    }
+
+    private async Task OnModalHidden()
+    {
+        SelectedDatabaseType = DatabaseType.Postgres;
+        createProjectRequest = new();
+    }
+}
