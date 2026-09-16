@@ -39,20 +39,6 @@ namespace Astraeus.Api.Controllers
             return Ok(project);
         }
 
-        [HttpGet("{projectId}/Databases")]
-        public async Task<ActionResult<List<DatabaseResponse>>> GetProjectDatabases(Guid projectId)
-        {
-            var databases = await projectService.GetProjectDatabases(projectId);
-            return Ok(databases);
-        }
-
-        [HttpGet("{projectId}/DbUsers")]
-        public async Task<ActionResult<List<DbUserResponse>>> GetProjectDbUsers(Guid projectId)
-        {
-            var dbUsers = await projectService.GetProjectDbUsers(projectId);
-            return Ok(dbUsers);
-        }
-
         [HttpGet("{projectId}/ConnectionStrings/{databaseId}")]
         public async Task<ActionResult<ConnectionStringsResponse>> GetProjectConnectionStrings(Guid projectId, Guid databaseId)
         {

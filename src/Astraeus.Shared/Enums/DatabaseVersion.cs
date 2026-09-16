@@ -26,7 +26,8 @@
         int DefaultPort,
         string DataPath,
         string? UsernameEnvVar,
-        string PasswordEnvVar
+        string PasswordEnvVar,
+        string DisplayName
     );
 
     public static class DatabaseVersionExtensions
@@ -60,7 +61,8 @@
                     5432,
                     "/var/lib/postgresql/data",
                     "POSTGRES_USER",
-                    "POSTGRES_PASSWORD"
+                    "POSTGRES_PASSWORD",
+                    "14"
                 ),
                 [DatabaseVersion.Postgres15] = new(
                     DatabaseType.Postgres,
@@ -69,7 +71,8 @@
                     5432,
                     "/var/lib/postgresql/data",
                     "POSTGRES_USER",
-                    "POSTGRES_PASSWORD"
+                    "POSTGRES_PASSWORD",
+                    "15"
                 ),
                 [DatabaseVersion.Postgres16] = new(
                     DatabaseType.Postgres,
@@ -78,7 +81,8 @@
                     5432,
                     "/var/lib/postgresql/data",
                     "POSTGRES_USER",
-                    "POSTGRES_PASSWORD"
+                    "POSTGRES_PASSWORD",
+                    "16"
                 ),
 
                 // MySQL
@@ -89,7 +93,8 @@
                     3306,
                     "/var/lib/mysql",
                     null,
-                    "MYSQL_ROOT_PASSWORD"
+                    "MYSQL_ROOT_PASSWORD",
+                    "5.7"
                 ),
                 [DatabaseVersion.MySql80] = new(
                     DatabaseType.MySql,
@@ -98,7 +103,8 @@
                     3306,
                     "/var/lib/mysql",
                     null,
-                    "MYSQL_ROOT_PASSWORD"
+                    "MYSQL_ROOT_PASSWORD",
+                    "8.0"
                 ),
 
                 // MariaDB
@@ -109,7 +115,8 @@
                     3306,
                     "/var/lib/mysql",
                     null,
-                    "MARIADB_ROOT_PASSWORD"
+                    "MARIADB_ROOT_PASSWORD",
+                    "10.6"
                 ),
                 [DatabaseVersion.MariaDb1011] = new(
                     DatabaseType.MariaDb,
@@ -118,7 +125,8 @@
                     3306,
                     "/var/lib/mysql",
                     null,
-                    "MARIADB_ROOT_PASSWORD"
+                    "MARIADB_ROOT_PASSWORD",
+                    "10.11"
                 ),
                 [DatabaseVersion.MariaDb114] = new(
                     DatabaseType.MariaDb,
@@ -127,7 +135,8 @@
                     3306,
                     "/var/lib/mysql",
                     null,
-                    "MARIADB_ROOT_PASSWORD"
+                    "MARIADB_ROOT_PASSWORD",
+                    "11.4"
                 ),
             };
 

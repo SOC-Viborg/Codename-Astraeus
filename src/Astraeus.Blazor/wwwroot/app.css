@@ -48,6 +48,30 @@ h1:focus {
     cursor: text;
 }
 
+.hover-container .hover-opacity {
+    opacity: 0;
+    transition: opacity ease-in-out .25s;
+}
+
+.hover-container:hover .hover-opacity {
+    opacity: 100;
+}
+
+.btn-clipboard {
+    padding: 0;
+    border: 0;
+    position: relative;
+    z-index: 50;
+}
+
+    .btn-clipboard:hover {
+        color: var(--bs-primary-text-emphasis) !important;
+    }
+
+    .btn-clipboard:active {
+        color: var(--bs-primary-text-emphasis) !important;
+    }
+
 .valid.modified:not([type=checkbox]) {
     outline: 1px solid #26b050;
 }

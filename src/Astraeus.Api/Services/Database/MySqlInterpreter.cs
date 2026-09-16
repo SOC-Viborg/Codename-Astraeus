@@ -50,6 +50,53 @@ namespace Astraeus.Api.Services.Database
                 await cmd.ExecuteNonQueryAsync(ct);
         }
 
+        public async Task CreateUserAsync(string newUsername, string newPassword, string adminUsername, string adminPassword, int port, CancellationToken ct)
+        {
+            var adminCs = $"Server={network.DockerHost};Port={port};User=root;Password={adminPassword};";
+            
+            await using var conn = new MySqlConnection(adminCs);
+            await conn.OpenAsync(ct);
+
+            await using (var cmd = new MySqlCommand($"CREATE USER '{newUsername}'@'%' IDENTIFIED BY '{newPassword}';", conn))
+                await cmd.ExecuteNonQueryAsync(ct);
+        }
+
+        public async Task RemoveUserAsync(string usernameToRemove, string adminUsername, string adminPassword, int port, CancellationToken ct)
+        {
+            var adminCs = $"Server={network.DockerHost};Port={port};User=root;Password={adminPassword};";
+
+            await using var conn = new MySqlConnection(adminCs);
+            await conn.OpenAsync(ct);
+
+            await using (var cmd = new MySqlCommand($"DROP USER '{usernameToRemove}'@'%';", conn))
+                await cmd.ExecuteNonQueryAsync(ct);
+        }
+
+        public async Task CreateDatabaseAsync(string ownerUsername, string newDatabaseName, string adminUsername, string adminPassword, int port, CancellationToken ct)
+        {
+            var adminCs = $"Server={network.DockerHost};Port={port};User=root;Password={adminPassword};";
+            
+            await using var conn = new MySqlConnection(adminCs);
+            await conn.OpenAsync(ct);
+
+            await using (var cmd = new MySqlCommand($"CREATE DATABASE `{newDatabaseName}`;", conn))
+                await cmd.ExecuteNonQueryAsync(ct);
+
+            await using (var cmd = new MySqlCommand($"GRANT ALL PRIVILEGES ON `{newDatabaseName}`.* TO '{ownerUsername}'@'%';", conn))
+                await cmd.ExecuteNonQueryAsync(ct);
+        }
+
+        public async Task RemoveDatabaseAsync(string databaseName, string adminUsername, string adminPassword, int port, CancellationToken ct)
+        {
+            var adminCs = $"Server={network.DockerHost};Port={port};User=root;Password={adminPassword};";
+            
+            await using var conn = new MySqlConnection(adminCs);
+            await conn.OpenAsync(ct);
+
+            await using (var cmd = new MySqlCommand($"DROP DATABASE `{databaseName}`;", conn))
+                await cmd.ExecuteNonQueryAsync(ct);
+        }
+
         public async Task<IReadOnlyList<string>> GetTablesAsync(int port, string databaseName, string adminUsername, string adminPassword)
         {
             var adminCs = $"Server={network.DockerHost};Port={port};User=root;Password={adminPassword};Database={databaseName}";

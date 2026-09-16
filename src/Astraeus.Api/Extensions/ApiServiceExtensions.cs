@@ -40,6 +40,7 @@ namespace Astraeus.Api.Extensions
             services.AddScoped<SqlService>();
             services.AddScoped<InvitationService>();
             services.AddScoped<PermissionService>();
+            services.AddScoped<DatabaseService>();
 
             services.AddSingleton<ContainerRequestQueue>();
             services.AddSingleton<DockerService>();

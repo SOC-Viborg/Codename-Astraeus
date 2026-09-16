@@ -63,6 +63,67 @@ namespace Astraeus.Api.Services.Database
                 await cmd.ExecuteNonQueryAsync(ct);
         }
 
+        public async Task CreateUserAsync(string newUsername, string newPassword, string adminUsername, string adminPassword, int port, CancellationToken ct)
+        {
+            var adminCs = $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database=postgres";
+
+            await using var conn = new NpgsqlConnection(adminCs);
+            await conn.OpenAsync(ct);
+
+            await using var cmd = new NpgsqlCommand($"CREATE USER \"{newUsername}\" WITH PASSWORD '{newPassword}';", conn);
+            await cmd.ExecuteNonQueryAsync(ct);
+        }
+
+        public async Task RemoveUserAsync(string usernameToRemove, string adminUsername, string adminPassword, int port, CancellationToken ct)
+        {
+            var adminCs = $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database=postgres";
+            
+            await using var conn = new NpgsqlConnection(adminCs);
+            await conn.OpenAsync(ct);
+
+            await using var cmd = new NpgsqlCommand($"DROP USER IF EXISTS \"{usernameToRemove}\";", conn);
+            await cmd.ExecuteNonQueryAsync(ct);
+        }
+
+        public async Task CreateDatabaseAsync(string ownerUsername, string newDatabaseName, string adminUsername, string adminPassword, int port, CancellationToken ct)
+        {
+            var adminCs = $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database=postgres";
+            
+            await using var conn = new NpgsqlConnection(adminCs);
+            await conn.OpenAsync(ct);
+
+            await using (var cmd = new NpgsqlCommand($"CREATE DATABASE \"{newDatabaseName}\";", conn))
+                await cmd.ExecuteNonQueryAsync(ct);
+
+            await using (var cmd = new NpgsqlCommand($"GRANT ALL PRIVILEGES ON DATABASE \"{newDatabaseName}\" TO \"{ownerUsername}\";", conn))
+                await cmd.ExecuteNonQueryAsync(ct);
+
+            // Connect to the new database to grant schema privileges
+            var dbCs = $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database={newDatabaseName}";
+
+            await using var dbConn = new NpgsqlConnection(dbCs);
+            await dbConn.OpenAsync(ct);
+
+            // Grant schema privileges
+            await using (var cmd = new NpgsqlCommand($"GRANT ALL PRIVILEGES ON SCHEMA public TO \"{ownerUsername}\";", dbConn))
+                await cmd.ExecuteNonQueryAsync(ct);
+
+            // Ensure new tables also get privileges
+            await using (var cmd = new NpgsqlCommand($"ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL PRIVILEGES ON TABLES TO \"{ownerUsername}\";", dbConn))
+                await cmd.ExecuteNonQueryAsync(ct);
+        }
+
+        public async Task RemoveDatabaseAsync(string databaseName, string adminUsername, string adminPassword, int port, CancellationToken ct)
+        {
+            var adminCs = $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database=postgres";
+            
+            await using var conn = new NpgsqlConnection(adminCs);
+            await conn.OpenAsync(ct);
+
+            await using var cmd = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{databaseName}\";", conn);
+            await cmd.ExecuteNonQueryAsync(ct);
+        }
+
         public async Task<IReadOnlyList<string>> GetTablesAsync(int port, string databaseName, string adminUsername, string adminPassword)
         {
             var adminCs = $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database={databaseName}";

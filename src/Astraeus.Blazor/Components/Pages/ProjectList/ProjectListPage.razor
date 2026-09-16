@@ -7,64 +7,99 @@
 <div class="container py-3">
     <div class="card">
         <h1 class="card-header">Projects</h1>
+        @* <div class="card-body">
+        </div> *@
+        @* <hr class="m-0" /> *@
         <div class="card-body">
-            <div class="d-flex justify-content-between align-items-end mb-0">
-                <h3>My Projects</h3>
-                <a href="/projects/create" class="btn btn-primary mb-3">Create Project</a>
+            <div class="d-flex justify-content-between align-items-end mb-3">
+                <h3 class="card-subtitle">My Projects</h3>
+                <button class="btn btn-secondary" @onclick="CreateProject">Create Project</button>
             </div>
-            @if (!IsLoading)
-            {
-                <div class="mb-3">
-                    <div class="list-group">
+
+            <div class="mb-3">
+                <ul class="list-group">
+                    @if (!IsLoading)
+                    {
                         @if (MyProjects.Count > 0)
                         {
                             @foreach (var project in MyProjects)
                             {
-                                <div class="list-group-item list-group-item-action">
+                                <li class="list-group-item list-group-item-action">
                                     <a class="stretched-link text-decoration-none fw-bold text-body" href="/project/@project.Codename">@project.Name</a>
-                                </div>
+                                </li>
                             }
                         }
                         else
                         {
-                            <div class="list-group-item">
+                            <li class="list-group-item">
                                 <span class="fst-italic fw-bold text-body-tertiary">No Projects</span>
-                            </div>
+                            </li>
                         }
-                    </div>
-                </div>
-                <div>
-                    <h3 class="">Shared Projects</h3>
-                    <div class="list-group">
+                    }
+                    else
+                    {
+                        <li class="list-group-item">
+                            <div class="d-flex align-items-center">
+                                <strong role="status">Loading...</strong>
+                                <div class="spinner-border ms-auto" aria-hidden="true"></div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        @* </div>
+        <hr class="m-0" />
+        <div class="card-body"> *@
+            <div>
+                <h3 class="card-subtitle mb-3">Shared Projects</h3>
+                <ul class="list-group">
+                    @if (!IsLoading)
+                    {
                         @if (SharedProjects.Count > 0)
                         {
                             @foreach (var project in SharedProjects)
                             {
-                                <div class="list-group-item list-group-item-action">
+                                <li class="list-group-item list-group-item-action">
                                     <a class="stretched-link text-decoration-none fw-bold text-body" href="/project/@project.Codename">@project.Name</a>
-                                </div>
+                                </li>
                             }
                         }
                         else
                         {
-                            <div class="list-group-item">
+                            <li class="list-group-item">
                                 <span class="fst-italic fw-bold text-body-tertiary">No Projects</span>
-                            </div>
+                            </li>
                         }
-                    </div>
-                </div>
-            }
+                    }
+                    else
+                    {
+                        <li class="list-group-item">
+                            <div class="d-flex align-items-center">
+                                <strong role="status">Loading...</strong>
+                                <div class="spinner-border ms-auto" aria-hidden="true"></div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+
         </div>
     </div>
 </div>
 
+<CreateProjectModal @ref="_createProjectModal" />
+
 @code {
     // private ApiResponse<List<ProjectResponse>>? MyProjectsResponse { get; set; }
+
+    private CreateProjectModal _createProjectModal = default!;
 
     private bool IsLoading { get; set; } = true;
 
     private List<ProjectResponse> MyProjects { get; set; } = new List<ProjectResponse>();
     private List<ProjectResponse> SharedProjects { get; set; } = new List<ProjectResponse>();
+
+    private async Task CreateProject() =>await _createProjectModal.ShowAsync();
 
     protected override async Task OnInitializedAsync()
     {
