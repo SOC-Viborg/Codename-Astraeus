@@ -1,0 +1,86 @@
+﻿@inject ApiService ApiService
+
+<EditForm Model="createRequest" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <Modal @ref="Modal" Title="New User" OnHidden="OnModalHidden">
+        <BodyTemplate>
+            <div class="row g-3">
+                <div class="col-12">
+                    <div class="form-control fst-italic bg-body-tertiary col-12">
+                        To create a new user, please enter a username below.<br />
+                        The username must be unique and cannot be changed later.<br />
+                        The username can only contain lowercase letters, numbers, and underscores ( _ ).
+                    </div>
+                </div>
+                <div class="form-group col-12">
+                    <label for="dbUserCreateUsername" class="form-label">Username</label>
+                    <InputText class="form-control" id="dbUserCreateUsername" @bind-value="createRequest.Username" />
+                    <ValidationMessage class="form-text text-danger" For="@(() => createRequest.Username)" />
+                </div>
+                @if (!string.IsNullOrEmpty(_errorMessage))
+                {
+                    <div class="col-12">
+                        <div class="alert alert-danger m-0" role="alert">
+                            @_errorMessage
+                        </div>
+                    </div>
+                }
+            </div>
+        </BodyTemplate>
+        <FooterTemplate>
+            <Button Color="ButtonColor.Secondary" @onclick="HideAsync" Disabled="_working">Cancel</Button>
+            <Button Color="ButtonColor.Primary"
+                    Type="ButtonType.Submit"
+                    Loading="_working"
+                    Disabled="_working">
+                <LoadingTemplate>
+                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                    Creating...
+                </LoadingTemplate>
+                <ChildContent>
+                    Create User
+                </ChildContent>
+            </Button>
+        </FooterTemplate>
+    </Modal>
+</EditForm>
+
+@code {
+    [Parameter] public EventCallback OnUserCreated { get; set; }
+
+    private Modal Modal { get; set; } = default!;
+
+    private DatabaseUserCreateRequest createRequest = new();
+    private bool _working = false;
+    private string _errorMessage = string.Empty;
+
+    public async Task ShowAsync(Guid projectId) 
+    {
+        createRequest.ProjectId = projectId;
+        await Modal.ShowAsync();
+    }
+
+    public async Task HideAsync() => await Modal.HideAsync();
+
+    private async Task HandleValidSubmit()
+    {
+        _working = true;
+        var response = await ApiService.CreateDbUser(createRequest);
+        if (response.Success)
+        {
+            await OnUserCreated.InvokeAsync();
+            await HideAsync();
+        }
+        else
+        {
+            _errorMessage = response.ErrorMessage ?? "An error occurred while creating the project.";
+        }
+        _working = false;
+    }
+
+    private async Task OnModalHidden()
+    {
+        createRequest = new();
+        _errorMessage = string.Empty;
+    }
+}

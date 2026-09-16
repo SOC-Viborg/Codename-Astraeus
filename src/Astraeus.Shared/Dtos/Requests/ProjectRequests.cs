@@ -6,8 +6,8 @@ namespace Astraeus.Shared.Dtos.Requests
     public class CreateProjectRequest
     {
         [Required(ErrorMessage = "Name is required")]
-        [MinLength(3, ErrorMessage = "Name must be at least 3 characters long")]
-        [MaxLength(30, ErrorMessage = "Name can not be longer than 30 characters")]
+        [RegularExpression(@"^[a-zA-Z0-9]+$", ErrorMessage = "Name can only contain letters and numbers.")]
+        [StringLength(30, MinimumLength = 3, ErrorMessage = "Name must be between 3 and 30 characters.")]
         public string Name { get; set; } = string.Empty;
 
         [DeniedValues(DatabaseVersion.Unknown, ErrorMessage = "Database version can not be unknown")]

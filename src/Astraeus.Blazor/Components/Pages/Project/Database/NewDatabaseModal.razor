@@ -1,0 +1,114 @@
+﻿@inject ApiService ApiService
+
+<EditForm Model="createRequest" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <Modal @ref="Modal" Title="New Database" OnHidden="OnModalHidden">
+        <BodyTemplate>
+            <div class="row g-3">
+                <div class="col-12">
+                    <div class="form-control fst-italic bg-body-tertiary col-12">
+                        To create a new database, please select a user below, then enter a database name.<br />
+                        The name must be unique and cannot be changed later.<br />
+                        The User cannot be changed later.<br />
+                        The name can only contain lowercase letters, numbers, and underscores ( _ ).
+                    </div>
+                </div>
+                <div class="form-group col-12">
+                    <label for="databaseCreateUser" class="form-label">Database</label>
+                    <InputSelect class="form-select" id="databaseCreateUser" TValue="string" ValueExpression="() => selectedUserId" ValueChanged="OnUserChanged">
+                        @foreach (var user in _dbUsers)
+                        {
+                            <option value="@user.Id.ToString()">@user.Username</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="form-group col-12">
+                    <label for="databaseCreateName" class="form-label">Name</label>
+                    <InputText class="form-control" id="databaseCreateName" @bind-value="createRequest.Name" />
+                    <ValidationMessage class="form-text text-danger" For="@(() => createRequest.Name)" />
+                </div>
+                @if (!string.IsNullOrEmpty(_errorMessage))
+                {
+                    <div class="col-12">
+                        <div class="alert alert-danger m-0" role="alert">
+                            @_errorMessage
+                        </div>
+                    </div>
+                }
+            </div>
+        </BodyTemplate>
+        <FooterTemplate>
+            <Button Color="ButtonColor.Secondary" @onclick="HideAsync" Disabled="_working">Cancel</Button>
+            <Button Color="ButtonColor.Primary"
+                    Type="ButtonType.Submit"
+                    Loading="_working"
+                    Disabled="_working">
+                <LoadingTemplate>
+                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                    Creating...
+                </LoadingTemplate>
+                <ChildContent>
+                    Create Database
+                </ChildContent>
+            </Button>
+        </FooterTemplate>
+    </Modal>
+</EditForm>
+
+@code {
+    [Parameter] public Guid ProjectId { get; set; }
+    [Parameter] public EventCallback OnDatabaseCreated { get; set; }
+
+    private Modal Modal { get; set; } = default!;
+
+    private List<DbUserResponse> _dbUsers = new();
+    private string selectedUserId = string.Empty;
+
+    private DatabaseCreateRequest createRequest = new();
+    private bool _working = false;
+    private string _errorMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        createRequest.ProjectId = ProjectId;
+        var response = await ApiService.GetProjectDatabaseUsers(ProjectId);
+        if (response.Success)
+        {
+            _dbUsers = response.Data ?? new List<DbUserResponse>();
+            selectedUserId = _dbUsers.FirstOrDefault()?.Id.ToString() ?? string.Empty;
+        }
+    }
+
+    public async Task ShowAsync() => await Modal.ShowAsync();
+    public async Task HideAsync() => await Modal.HideAsync();
+
+    private async Task HandleValidSubmit()
+    {
+        _working = true;
+        var response = await ApiService.CreateDatabase(createRequest);
+        if (response.Success)
+        {
+            await OnDatabaseCreated.InvokeAsync();
+            await HideAsync();
+        }
+        else
+        {
+            _errorMessage = response.ErrorMessage ?? "An error occurred while creating the project.";
+        }
+        await Task.Delay(1000);
+        _working = false;
+    }
+
+    private async Task OnModalHidden()
+    {
+        selectedUserId = _dbUsers.FirstOrDefault()?.Id.ToString() ?? string.Empty;
+        createRequest = new DatabaseCreateRequest{ ProjectId = ProjectId };
+        _errorMessage = string.Empty;
+    }
+
+    private void OnUserChanged(string userId)
+    {
+        selectedUserId = userId;
+        createRequest.OwnerId = Guid.Parse(userId);
+    }
+}

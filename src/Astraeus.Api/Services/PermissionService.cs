@@ -79,10 +79,11 @@ namespace Astraeus.Api.Services
         public async Task<bool> HasPermission(ProjectEntity project, Guid userId, ProjectPermissionType projectPermissionType)
         {
             var userPermission = await GetUserPermissionTypeForProject(project, userId);
-            if (userPermission == ProjectPermissionType.Admin) return true;
-            else if (projectPermissionType == ProjectPermissionType.Read)
-                return userPermission == ProjectPermissionType.Read || userPermission == ProjectPermissionType.Write;
-            else return userPermission == projectPermissionType;
+            //if (userPermission == ProjectPermissionType.Admin) return true;
+            //else if (projectPermissionType == ProjectPermissionType.Read)
+            //    return userPermission == ProjectPermissionType.Read || userPermission == ProjectPermissionType.Write;
+            //else return userPermission == projectPermissionType;
+            return userPermission?.HasPermission(projectPermissionType) ?? false;
         }
 
         //private async Task ValidateUserAccess(ProjectEntity project)

@@ -6,13 +6,18 @@
     <Modal @ref="Modal" Title="Create Project" OnHidden="OnModalHidden">
         <BodyTemplate>
             <div class="row g-3">
+                <div class="col-12">
+                    <div class="form-control fst-italic bg-body-tertiary col-12">
+                        Create a new project by entering a project name and selecting your database type and version.
+                    </div>
+                </div>
                 <div class="form-group col-12">
-                    <label for="projectCreateName">Project Name</label>
+                    <label for="projectCreateName" class="form-label">Project Name</label>
                     <InputText class="form-control" id="projectCreateName" @bind-value="createProjectRequest.Name" />
-                    <ValidationMessage For="@(() => createProjectRequest.Name)" />
+                    <ValidationMessage class="form-text text-danger" For="@(() => createProjectRequest.Name)" />
                 </div>
                 <div class="form-group col-6">
-                    <label for="projectCreateType">Database Type</label>
+                    <label for="projectCreateType" class="form-label">Database Type</label>
                     <InputSelect class="form-select" id="projectCreateType" @bind-Value:get="SelectedDatabaseType" @bind-Value:set="OnDatabaseTypeChanged">
                         @foreach (var type in Enum.GetValues<DatabaseType>())
                         {
@@ -21,14 +26,13 @@
                     </InputSelect>
                 </div>
                 <div class="form-group col-6">
-                    <label for="projectCreateVersion">Database Version</label>
+                    <label for="projectCreateVersion" class="form-label">Database Version</label>
                     <InputSelect class="form-select" id="projectCreateVersion" @bind-value="createProjectRequest.DatabaseVersion">
                         @foreach (var version in SelectedDatabaseType.GetSupportedVersions())
                         {
                             <option value="@version">@version.GetMetadata().DisplayName</option>
                         }
                     </InputSelect>
-                    <ValidationMessage For="@(() => createProjectRequest.DatabaseVersion)" />
                 </div>
                 @if (!string.IsNullOrWhiteSpace(_errorMessage))
                 {

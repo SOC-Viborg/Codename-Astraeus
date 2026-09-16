@@ -7,15 +7,18 @@
 
     <Modal @ref="_modal" Title="Delete Project" UseStaticBackdrop="true" OnHidden="OnModalHidden" CloseOnEscape="false" ShowCloseButton="false">
         <BodyTemplate>
-            <div class="text-danger fst-italic fw-bold mb-3">
-                To delete this project, please type the project name below and click "Delete Project". This action is irreversible.
-            </div>
-            <div>
-                <TextSeperator Text="@_deleteProjectModel?.PreviousName" Focused="true" />
-
-                <TextInput @bind-Value="_deleteProjectModel!.ProjectName" />
-
-                <ValidationMessage For="@(() => _deleteProjectModel.ProjectName)" />
+            <div class="row g-3">
+                <div class="col-12">
+                    <div class="form-control fst-italic fw-bold bg-body-tertiary text-danger col-12">
+                        To delete this project, please type the project name below and click "Delete Project".<br />
+                        This action is irreversible.
+                    </div>
+                </div>
+                <div class="form-group col-12">
+                    <TextSeperator Class="mb-1" Text="@_deleteProjectModel?.PreviousName" Focused="true" />
+                    <TextInput @bind-Value="_deleteProjectModel!.ProjectName" />
+                    <ValidationMessage class="form-text text-danger" For="@(() => _deleteProjectModel.ProjectName)" />
+                </div>
             </div>
             
             @if (!string.IsNullOrWhiteSpace(_errorMessage))
