@@ -23,6 +23,12 @@ namespace Astraeus.Api.Services
                 throw new InvalidOperationException($"User '{request.Username}' already exists in the database for project '{project.Name}'.");
 
             var password = GeneratePassword(12);
+
+            int port = project.Container?.Port ?? throw new InvalidOperationException("Project container is not initialized.");
+
+            var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
+            await interpreter.CreateUserAsync(request.Username, password, project.Data.Username, project.Data.Password, port, ct);
+            
             var dbUserEntity = await dbUserRepository.AddDbUserAsync(new DbUserEntity
             {
                 ProjectId = request.ProjectId,
@@ -33,11 +39,6 @@ namespace Astraeus.Api.Services
                     Password = password
                 }
             });
-
-            int port = project.Container?.Port ?? throw new InvalidOperationException("Project container is not initialized.");
-
-            var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
-            await interpreter.CreateUserAsync(request.Username, password, project.Data.Username, project.Data.Password, port, ct);
         }
 
         public async Task<List<DbUserResponse>> GetDatabaseUsersForProject(Guid projectId)
@@ -82,13 +83,13 @@ namespace Astraeus.Api.Services
             var hasPermission = await permissionService.HasPermission(project, userContext.UserId, ProjectPermissionType.Write);
             if (!hasPermission)
                 throw new UnauthorizedAccessException("You do not have permission to remove database users for this project.");
-            
-            await dbUserRepository.DeleteDbUserAsync(request.UserId);
 
             int port = project.Container?.Port ?? throw new InvalidOperationException("Project container is not initialized.");
 
             var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
             await interpreter.RemoveUserAsync(dbUser.Name, project.Data.Username, project.Data.Password, port, ct);
+
+            await dbUserRepository.DeleteDbUserAsync(request.UserId);
         }
 
         public async Task CreateDatabaseAsync(DatabaseCreateRequest request, CancellationToken ct)
@@ -103,17 +104,17 @@ namespace Astraeus.Api.Services
             if (!hasPermission)
                 throw new UnauthorizedAccessException("You do not have permission to create databases for this project.");
 
+            int port = project.Container?.Port ?? throw new InvalidOperationException("Project container is not initialized.");
+
+            var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
+            await interpreter.CreateDatabaseAsync(dbUser.Name, request.Name, project.Data.Username, project.Data.Password, port, ct);
+
             var databaseEntity = await databaseRepository.AddDatabase(new DatabaseEntity
             {
                 ProjectId = request.ProjectId,
                 Name = request.Name,
                 DbUserId = dbUser.Id
             });
-
-            int port = project.Container?.Port ?? throw new InvalidOperationException("Project container is not initialized.");
-
-            var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
-            await interpreter.CreateDatabaseAsync(dbUser.Name, request.Name, project.Data.Username, project.Data.Password, port, ct);
         }
 
         public async Task<List<DatabaseResponse>> GetDatabasesForProject(Guid projectId)
@@ -149,12 +150,12 @@ namespace Astraeus.Api.Services
             if (!hasPermission)
                 throw new UnauthorizedAccessException("You do not have permission to remove databases for this project.");
 
-            await databaseRepository.DeleteDatabase(request.DatabaseId);
-
             int port = project.Container?.Port ?? throw new InvalidOperationException("Project container is not initialized.");
 
             var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
             await interpreter.RemoveDatabaseAsync(database.Name, project.Data.Username, project.Data.Password, port, ct);
+
+            await databaseRepository.DeleteDatabase(request.DatabaseId);
         }
 
         private static string GeneratePassword(int length)
