@@ -169,6 +169,9 @@ namespace Astraeus.Api.Services
             var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId)
                 ?? throw new KeyNotFoundException($"Project with ID '{projectId}' not found.");
 
+            if (!permissionType.HasPermission(ProjectPermissionType.Write))
+                throw new UnauthorizedAccessException("You do not have permission to access this project's connection strings.");
+
             var database = project.Databases.FirstOrDefault(db => db.Id == databaseId)
                 ?? throw new KeyNotFoundException($"Database with ID {databaseId} not found in project {projectId}.");
 
