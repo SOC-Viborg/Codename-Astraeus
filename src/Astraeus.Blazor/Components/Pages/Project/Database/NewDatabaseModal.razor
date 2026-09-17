@@ -62,7 +62,7 @@
     private Modal Modal { get; set; } = default!;
 
     private List<DbUserResponse> _dbUsers = new();
-    private string selectedUserId = string.Empty;
+    private string selectedUserId = Guid.Empty.ToString();
 
     private DatabaseCreateRequest createRequest = new();
     private bool _working = false;
@@ -75,7 +75,8 @@
         if (response.Success)
         {
             _dbUsers = response.Data ?? new List<DbUserResponse>();
-            selectedUserId = _dbUsers.FirstOrDefault()?.Id.ToString() ?? string.Empty;
+            selectedUserId = _dbUsers.First().Id.ToString();
+            createRequest.OwnerId = Guid.Parse(selectedUserId);
         }
     }
 
@@ -101,14 +102,14 @@
 
     private async Task OnModalHidden()
     {
-        selectedUserId = _dbUsers.FirstOrDefault()?.Id.ToString() ?? string.Empty;
-        createRequest = new DatabaseCreateRequest{ ProjectId = ProjectId };
+        selectedUserId = _dbUsers.First().Id.ToString();
+        createRequest = new DatabaseCreateRequest{ ProjectId = ProjectId, OwnerId = Guid.Parse(selectedUserId) };
         _errorMessage = string.Empty;
     }
 
     private void OnUserChanged(string userId)
     {
         selectedUserId = userId;
-        createRequest.OwnerId = Guid.Parse(userId);
+        createRequest.OwnerId = Guid.Parse(selectedUserId);
     }
 }

@@ -77,11 +77,13 @@ namespace Astraeus.Api.Services.Database
         public async Task RemoveUserAsync(string usernameToRemove, string adminUsername, string adminPassword, int port, CancellationToken ct)
         {
             var adminCs = $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database=postgres";
-            
+
             await using var conn = new NpgsqlConnection(adminCs);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand($"DROP USER IF EXISTS \"{usernameToRemove}\";", conn);
+            NpgsqlConnection.ClearAllPools();
+
+            await using var cmd = new NpgsqlCommand($"DROP USER \"{usernameToRemove}\";", conn);
             await cmd.ExecuteNonQueryAsync(ct);
         }
 
@@ -113,15 +115,27 @@ namespace Astraeus.Api.Services.Database
                 await cmd.ExecuteNonQueryAsync(ct);
         }
 
-        public async Task RemoveDatabaseAsync(string databaseName, string adminUsername, string adminPassword, int port, CancellationToken ct)
+        public async Task RemoveDatabaseAsync(string databaseName, string ownerUsername, string adminUsername, string adminPassword, int port, CancellationToken ct)
         {
             var adminCs = $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database=postgres";
-            
+
             await using var conn = new NpgsqlConnection(adminCs);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{databaseName}\";", conn);
-            await cmd.ExecuteNonQueryAsync(ct);
+            // Revoke all privileges from the owner on the public schema
+            var dbCs = $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database={databaseName}";
+            await using var dbConn = new NpgsqlConnection(dbCs);
+            await dbConn.OpenAsync(ct);
+
+            await using (var revokeCmd = new NpgsqlCommand($"REVOKE ALL PRIVILEGES ON SCHEMA public FROM \"{ownerUsername}\";", dbConn))
+                await revokeCmd.ExecuteNonQueryAsync(ct);
+
+            // Clear the connection pool to prevent stale connections
+            NpgsqlConnection.ClearAllPools();
+
+            // Drop the database with FORCE to terminate all connections
+            await using var dropCmd = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{databaseName}\" WITH (FORCE);", conn);
+            await dropCmd.ExecuteNonQueryAsync(ct);
         }
 
         public async Task<IReadOnlyList<string>> GetTablesAsync(int port, string databaseName, string adminUsername, string adminPassword)
