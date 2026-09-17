@@ -153,7 +153,7 @@ namespace Astraeus.Api.Services
             int port = project.Container?.Port ?? throw new InvalidOperationException("Project container is not initialized.");
 
             var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
-            await interpreter.RemoveDatabaseAsync(database.Name, project.Data.Username, project.Data.Password, port, ct);
+            await interpreter.RemoveDatabaseAsync(database.Name, database.DbUser.Name, project.Data.Username, project.Data.Password, port, ct);
 
             await databaseRepository.DeleteDatabase(request.DatabaseId);
         }

@@ -86,10 +86,10 @@ namespace Astraeus.Api.Services.Database
                 await cmd.ExecuteNonQueryAsync(ct);
         }
 
-        public async Task RemoveDatabaseAsync(string databaseName, string adminUsername, string adminPassword, int port, CancellationToken ct)
+        public async Task RemoveDatabaseAsync(string databaseName, string ownerUsername, string adminUsername, string adminPassword, int port, CancellationToken ct)
         {
             var adminCs = $"Server={network.DockerHost};Port={port};User=root;Password={adminPassword};";
-            
+
             await using var conn = new MySqlConnection(adminCs);
             await conn.OpenAsync(ct);
 
