@@ -1,0 +1,24 @@
+﻿<Offcanvas @ref="Offcanvas" Title="Edit Row" OnHidden="OnOffcanvasHidden">
+    <BodyTemplate>
+        Body content for the offcanvas goes here. You can add any Blazor components or HTML elements you want to display in the offcanvas body.
+    </BodyTemplate>
+    <FooterTemplate>
+        Footer content for the offcanvas goes here. You can add buttons or other elements to the footer as needed.
+    </FooterTemplate>
+</Offcanvas>
+
+@code {
+    private Offcanvas Offcanvas = default!;
+
+    public async Task ShowAsync()
+    {
+        await Offcanvas.ShowAsync();
+    }
+
+    public async Task HideAsync() => await Offcanvas.HideAsync();
+
+    private async Task OnOffcanvasHidden()
+    {
+        // Handle the event when the offcanvas is hidden
+    }
+}

@@ -134,7 +134,7 @@ namespace Astraeus.Api.Services.Database
             NpgsqlConnection.ClearAllPools();
 
             // Drop the database with FORCE to terminate all connections
-            await using var dropCmd = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{databaseName}\" WITH (FORCE);", conn);
+            await using var dropCmd = new NpgsqlCommand($"DROP DATABASE \"{databaseName}\" WITH (FORCE);", conn);
             await dropCmd.ExecuteNonQueryAsync(ct);
         }
 

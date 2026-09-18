@@ -130,6 +130,14 @@ namespace Astraeus.Api.Services
             return new ProjectResponse(project.Id, project.CodeName, project.Name, project.CreatedAt, permissionType);
         }
 
+        public async Task<UserResponse?> GetProjectOwner(Guid projectId)
+        {
+            var project = await projectRepository.GetProjectWithOwner(projectId)
+                ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
+
+            return project.Owner != null ? new UserResponse(project.Owner.Id, project.Owner.DisplayName ?? string.Empty) : null;
+        }
+
         public async Task DeleteProject(DeleteProjectRequest request, CancellationToken ct)
         {
             // 1. Fetch the project from the repository

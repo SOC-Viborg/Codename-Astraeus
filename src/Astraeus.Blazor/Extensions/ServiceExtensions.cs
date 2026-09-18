@@ -29,6 +29,8 @@ namespace Astraeus.Blazor.Extensions
                       throw new Exception("Missing base address!")))
                   .AddHttpMessageHandler<TokenHandler>();
 
+            services.AddScoped<NavbarRegionService>();
+
             return services;
         }
     }

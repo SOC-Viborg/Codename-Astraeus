@@ -1,0 +1,19 @@
+﻿@inject NavbarRegionService RegionService
+@implements IDisposable
+
+@code {
+    [Parameter] public RenderFragment ChildContent { get; set; } = default!;
+
+    private RenderFragment _wrapper;
+
+    protected override void OnInitialized()
+    {
+        _wrapper = builder => ChildContent(builder);
+        RegionService.Add(ChildContent);
+    }
+
+    public void Dispose()
+    {
+        RegionService.Remove(ChildContent);
+    }
+}

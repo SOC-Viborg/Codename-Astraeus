@@ -1,4 +1,5 @@
 ﻿@namespace Astraeus.Blazor.Components.Pages.Project
+@using Astraeus.Blazor.Components.Pages.Project.Tables
 @inject ApiService ApiService
 
 @if (Loading == false)
@@ -19,14 +20,23 @@
         <ul class="list-group list-group-flush border-top border-bottom">
             @if (DbTables.Count == 0)
             {
-                <li class="list-group-item fst-italic text-secondary">No tables found.</li>
+                <li class="list-group-item fst-italic text-secondary no-select">No tables found.</li>
             }
             else
             {
                 @foreach (var table in DbTables)
                 {
-                    var className = SelectedTable == table ? "active" : "";
-                    <li class="list-group-item list-group-item-action cursor-pointer @className" @onclick="() => OnTableSelected(table)">@table.Name</li>
+                    var className = "list-group-item list-group-item-action text-truncate cursor-pointer no-select" + (SelectedTable == table ? " active" : "");
+                    <ContextTrigger Class="@className" ContextMenu="contextMenu" ElementType="li" @onclick="() => OnTableSelected(table)">
+                        <ChildContent>
+                            @table.Name
+                        </ChildContent>
+                        <MenuTemplate>
+                            <ContextItem OnClick="() => ShowStructureModal(table)">
+                                Table Structure
+                            </ContextItem>
+                        </MenuTemplate>
+                    </ContextTrigger>
                 }
             }
         </ul>
@@ -38,7 +48,7 @@
         {
             @* <h3>Table content</h3> *@
             <div class="table-responsive">
-                <table class="table table-bordered database-table">
+                <table class="table table-bordered database-table no-select m-0">
                     <thead>
                         <tr>
                             @foreach (var column in TableContent.Structure)
@@ -54,21 +64,39 @@
                     <tbody>
                         @if (TableContent.Rows.Count == 0)
                         {
-                            <tr>
-                                <td colspan="@(TableContent.Structure.Count + 1)" class="text-center fst-italic text-secondary">No rows found.</td>
-                            </tr>
+                            <ContextTrigger ContextMenu="contextMenu" ElementType="tr">
+                                <ChildContent>
+                                    <td colspan="@(TableContent.Structure.Count + 1)" class="text-center fst-italic text-secondary">No rows found.</td>
+                                </ChildContent>
+                                <MenuTemplate>
+                                    <ContextItem>
+                                        Add row
+                                    </ContextItem>
+                                </MenuTemplate>
+                            </ContextTrigger>
                         }
                         else
                         {
                             @foreach (var row in TableContent.Rows)
                             {
-                                <tr>
-                                    @foreach (var entry in row.Entries)
-                                    {
-                                        <td class="cursor-text">@entry.Value</td>
-                                    }
-                                    <td class="w-75"></td>
-                                </tr>
+                                <ContextTrigger ContextMenu="contextMenu" ElementType="tr">
+                                    <ChildContent>
+                                        @foreach (var entry in row.Entries)
+                                        {
+                                            <td class="td-hover cursor-text">@entry.Value</td>
+                                        }
+                                        <td class="w-75"></td>
+                                    </ChildContent>                                 
+                                    <MenuTemplate>
+                                        <ContextItem OnClick="ShowRowEdit">
+                                            Edit row
+                                        </ContextItem>
+                                        <ContextDivider />
+                                        <ContextItem>
+                                            Add row
+                                        </ContextItem>
+                                    </MenuTemplate>
+                                </ContextTrigger>
                             }
                         }
                     </tbody>
@@ -78,8 +106,16 @@
     </div>
 }
 
+<ContextMenu @ref="contextMenu" />
+<StructureModal @ref="StructureModal" />
+<RowEdit @ref="RowEdit" />
+
 @code {
     [Parameter] public required ProjectResponse Project { get; set; }
+
+    private ContextMenu contextMenu = default!;
+    private StructureModal StructureModal = default!;
+    private RowEdit RowEdit = default!;
 
     private List<DatabaseResponse> Databases = new();
     private DatabaseResponse? SelectedDatabase;
@@ -91,7 +127,7 @@
 
     private bool Loading = true;
 
-    protected override async Task OnParametersSetAsync()
+    protected override async Task OnInitializedAsync()
     {
         Loading = true;
         var response = await ApiService.GetProjectDatabases(Project.Id);
@@ -128,6 +164,7 @@
                     .ToList();
 
                 SelectedTable = null;
+                TableContent = null;
             }
         }
     }
@@ -147,6 +184,25 @@
 
             SelectedTable = table;
         }
+    }
+
+    private async Task ShowStructureModal(Table table)
+    {
+
+        if (SelectedDatabase != null)
+        {
+            // Must be changed to GetTableStructure later to prevent fetching table content.
+            var tableContentResponse = await ApiService.GetTableContentWithStructure(Project.Id, SelectedDatabase.Id, table.Name);
+            if (tableContentResponse.Success)
+            {
+                await StructureModal.ShowAsync(table.Name, tableContentResponse.Data);
+            }
+        }
+    }
+
+    private async Task ShowRowEdit()
+    {
+        await RowEdit.ShowAsync();
     }
 
     private class Table

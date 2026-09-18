@@ -1,0 +1,48 @@
+﻿<Modal @ref="Modal" Title="@tableName" IsScrollable="true" OnHidden="OnModalHidden">
+    <BodyTemplate>
+        @if (tableContent is not null)
+        {
+            <ul class="list-group">
+                @foreach (var columnDefinition in tableContent.Structure)
+                {
+                    <li class="list-group-item">
+                        <div class="row justify-content-between">
+                            <div class="col-auto">
+                                @columnDefinition.ColumnName
+                            </div>
+                            <div class="col-auto">
+                                @columnDefinition.DataType
+                            </div>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </BodyTemplate>
+    <FooterTemplate>
+        <Button Color="ButtonColor.Secondary" @onclick="HideAsync">Close</Button>
+    </FooterTemplate>
+</Modal>
+
+@code {
+    private Modal Modal = default!;
+
+    private string? tableName;
+    private TableContentResult? tableContent;
+
+    public async Task ShowAsync(string? name, TableContentResult? content)
+    {
+        tableName = name;
+        tableContent = content;
+        await InvokeAsync(StateHasChanged);
+        await Modal.ShowAsync();
+    }
+
+    public async Task HideAsync() => await Modal.HideAsync();
+
+    private async Task OnModalHidden()
+    {
+        tableName = null;
+        tableContent = null;
+    }
+}

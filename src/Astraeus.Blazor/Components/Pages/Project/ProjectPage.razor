@@ -4,11 +4,57 @@
 
 <PageTitle>@($"{Response?.Data?.Name} - {Title}")</PageTitle>
 
+@if (Response?.Data is not null)
+{
+    <NavbarRegionFill>
+        <li class="nav-item d-sm-none">
+            <hr class="d-lg-none my-2">
+        </li>
+        <li class="nav-item">
+            <NavLink class="nav-link" href="@($"/project/{Codename}")" Match="NavLinkMatch.All">
+                <i class="bi bi-info-square-fill"></i>
+                <span class="d-inline">Overview</span>
+            </NavLink>
+        </li>
+        <li class="nav-item">
+            <NavLink class="nav-link" href="@($"/project/{Codename}/tables")" Match="NavLinkMatch.All">
+                <i class="bi bi-table"></i>
+                <span class="d-inline">Tables</span>
+            </NavLink>
+        </li>
+        <li class="nav-item">
+            <NavLink class="nav-link" href="@($"/project/{Codename}/databases")" Match="NavLinkMatch.All">
+                <i class="bi bi-database-fill"></i>
+                <span class="d-inline">Databases</span>
+            </NavLink>
+        </li>
+        <li class="nav-item">
+            <NavLink class="nav-link" href="@($"/project/{Codename}/users")" Match="NavLinkMatch.All">
+                <i class="bi bi-people-fill"></i>
+                <span class="d-inline">Users</span>
+            </NavLink>
+        </li>
+        @if (Response?.Data?.PermissionType == ProjectPermissionType.Admin)
+        {
+            <li class="nav-item">
+                <NavLink class="nav-link" href="@($"/project/{Codename}/settings")" Match="NavLinkMatch.All">
+                    <i class="bi bi-sliders"></i>
+                    <span class="d-inline">Settings</span>
+                </NavLink>
+            </li>
+
+        }
+    </NavbarRegionFill>
+}
+
 <aside class="d-flex flex-column flex-shrink-0 project-sidebar">
     <OffcanvasResponsive @ref="offcanvas" Title="Navigation" BreakPoint="BreakPoint.SM" Class="d-flex flex-column flex-shrink-0" Placement="Placement.Start">
         <BodyTemplate> 
-            <ul class="nav nav-pills flex-column mb-auto w-100">
-                <li class="nav-item">
+            <NavbarRegion Class="nav-pills flex-column mb-auto w-100" />
+            @* <ul class="nav nav-pills flex-column mb-auto w-100"> *@
+
+
+                @* <li class="nav-item">
                     <NavLink class="nav-link d-flex" href="@($"/project/{Codename}")" Match="NavLinkMatch.All">
                         <i class="bi bi-info-square-fill"></i>
                         <span class="d-block d-sm-none d-md-block ms-2">Overview</span>
@@ -40,8 +86,8 @@
                             <span class="d-block d-sm-none d-md-block ms-2">Settings</span>
                         </NavLink>
                     </li>
-                }
-            </ul>
+                } *@
+            @* </ul> *@
         </BodyTemplate>
     </OffcanvasResponsive>
 </aside>
@@ -49,11 +95,11 @@
 <!-- CONTENT -->
 <section class="d-flex flex-fill flex-column overflow-hidden">
 
-    <div class="d-block d-sm-none border-bottom">
+    @* <div class="d-block d-sm-none border-bottom">
         <button class="navbar-toggler fs-2 p-2" @onclick="OnShowOffcanvasClick">
             <span class="navbar-toggler-icon"></span>
         </button>
-    </div>
+    </div> *@
 
     @if (Response is null)
     {

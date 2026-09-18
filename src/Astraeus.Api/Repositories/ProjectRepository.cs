@@ -61,6 +61,13 @@ namespace Astraeus.Api.Repositories
                 .ToListAsync();
         }
 
+        public async Task<ProjectEntity?> GetProjectWithOwner(Guid projectId)
+        {
+            return await dbContext.Projects
+                .Include(p => p.Owner)
+                .FirstOrDefaultAsync(p => p.Id == projectId);
+        }
+
         public async Task UpdateProject(ProjectEntity project)
         {
             dbContext.Projects.Update(project);
