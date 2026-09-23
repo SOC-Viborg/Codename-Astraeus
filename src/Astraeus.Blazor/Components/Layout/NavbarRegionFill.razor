@@ -12,6 +12,11 @@
         RegionService.Add(ChildContent);
     }
 
+    protected override void OnParametersSet()
+    {
+        RegionService.Update();
+    }
+
     public void Dispose()
     {
         RegionService.Remove(ChildContent);

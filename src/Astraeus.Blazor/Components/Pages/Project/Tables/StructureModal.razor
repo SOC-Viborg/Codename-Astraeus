@@ -1,9 +1,10 @@
-﻿<Modal @ref="Modal" Title="@tableName" IsScrollable="true" OnHidden="OnModalHidden">
+﻿<Modal @ref="Modal" Title="@tableStructure?.TableName" IsScrollable="true" OnHidden="OnModalHidden">
     <BodyTemplate>
-        @if (tableContent is not null)
+        @if (tableStructure is not null)
         {
-            <ul class="list-group">
-                @foreach (var columnDefinition in tableContent.Structure)
+            <h6>Structure</h6>
+            <ul class="list-group mb-3">
+                @foreach (var columnDefinition in tableStructure.Columns)
                 {
                     <li class="list-group-item">
                         <div class="row justify-content-between">
@@ -12,6 +13,28 @@
                             </div>
                             <div class="col-auto">
                                 @columnDefinition.DataType
+                            </div>
+                        </div>
+                    </li>
+                }
+            </ul>
+            <h6>Indexes</h6>
+            <ul class="list-group">
+                @foreach (var index in tableStructure.Indexes)
+                {
+                    <li class="list-group-item">
+                        <div class="row justify-content-between">
+                            <div class="col">
+                                @index.IndexName
+                            </div>
+                            <div class="col-auto">
+                                @index.IsUnique
+                            </div>
+                            <div class="col-12">
+                                Columns:
+                                [
+                                @string.Join(", ", index.ColumnNames)
+                                ]
                             </div>
                         </div>
                     </li>
@@ -28,12 +51,12 @@
     private Modal Modal = default!;
 
     private string? tableName;
-    private TableContentResult? tableContent;
+    private TableStructureResult? tableStructure;
 
-    public async Task ShowAsync(string? name, TableContentResult? content)
+    public async Task ShowAsync(string? name, TableStructureResult? content)
     {
         tableName = name;
-        tableContent = content;
+        tableStructure = content;
         await InvokeAsync(StateHasChanged);
         await Modal.ShowAsync();
     }
@@ -43,6 +66,6 @@
     private async Task OnModalHidden()
     {
         tableName = null;
-        tableContent = null;
+        tableStructure = null;
     }
 }

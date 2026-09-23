@@ -120,9 +120,14 @@ namespace Astraeus.Blazor.Services
             return await GetAsync<List<string>>($"Database/{projectId}/{databaseId}");
         }
 
-        public async Task<ApiResponse<TableContentResult>> GetTableContentWithStructure(Guid projectId, Guid databaseId, string tableName)
+        public async Task<ApiResponse<TableContentResultOld>> GetTableContentWithStructure(Guid projectId, Guid databaseId, string tableName)
         {
-            return await GetAsync<TableContentResult>($"Database/{projectId}/{databaseId}/Table/{tableName}");
+            return await GetAsync<TableContentResultOld>($"Database/{projectId}/{databaseId}/Table/{tableName}");
+        }
+
+        public async Task<ApiResponse<TableStructureResult>> GetTableStructure(Guid projectId, Guid databaseId, string tableName)
+        {
+            return await GetAsync<TableStructureResult>($"Database/{projectId}/{databaseId}/{tableName}/Structure");
         }
 
         public async Task<ApiResponse<ConnectionStringsResponse>> GetProjectConnectionStrings(Guid projectId, Guid databaseId)

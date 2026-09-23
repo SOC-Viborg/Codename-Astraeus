@@ -14,6 +14,11 @@ namespace Astraeus.Blazor.Services
             NotifyOnChange();
         }
 
+        public void Update()
+        {
+            NotifyOnChange();
+        }
+
         public void Remove(RenderFragment fragment)
         {
             _items.Remove(fragment);

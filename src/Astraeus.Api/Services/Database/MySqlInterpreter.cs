@@ -125,7 +125,7 @@ namespace Astraeus.Api.Services.Database
             return result;
         }
 
-        public async Task<TableContentResult> GetTableContentWithStructureAsync(
+        public async Task<TableContentResultOld> GetTableContentWithStructureAsync(
             int port,
             string databaseName,
             string adminUsername,
@@ -194,7 +194,259 @@ namespace Astraeus.Api.Services.Database
                 }
             }
 
-            return new TableContentResult(structure, rows);
+            return new TableContentResultOld(structure, rows);
+        }
+
+        public async Task<TableStructureResult> GetTableStructureAsync(
+            int port,
+            string databaseName,
+            string adminUsername,
+            string adminPassword,
+            string tableName)
+        {
+            var cs =
+                $"Server={network.DockerHost};Port={port};User ID={adminUsername};Password={adminPassword};Database={databaseName};";
+
+            if (!Regex.IsMatch(tableName, "^[A-Za-z0-9_]+$"))
+                throw new ArgumentException("Invalid table name");
+
+            await using var conn = new MySqlConnection(cs);
+            await conn.OpenAsync();
+
+            var columns = new List<TableColumnDefinition>();
+            var indexes = new List<TableRowIndex>();
+
+            //
+            // 1. Kolonner
+            //
+            const string columnSql = @"
+                SELECT 
+                    COLUMN_NAME,
+                    COLUMN_TYPE,
+                    IS_NULLABLE,
+                    COLUMN_DEFAULT,
+                    COLUMN_COMMENT
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = @schema
+                  AND TABLE_NAME = @table
+                ORDER BY ORDINAL_POSITION;
+            ";
+
+            await using (var cmd = new MySqlCommand(columnSql, conn))
+            {
+                cmd.Parameters.AddWithValue("@schema", databaseName);
+                cmd.Parameters.AddWithValue("@table", tableName);
+
+                await using var reader = await cmd.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    columns.Add(new TableColumnDefinition
+                    {
+                        ColumnName = reader.GetString(0),
+                        DataType = reader.GetString(1),
+                        IsNullable = reader.GetString(2) == "YES",
+                        ColumnDefault = NormalizeMySqlDefault(reader.IsDBNull(3) ? null : reader.GetValue(3)),
+                        Comment = reader.IsDBNull(4) ? null : reader.GetString(4)
+                    });
+                }
+            }
+
+            //
+            // 2. Foreign keys
+            //
+            const string fkSql = @"
+                SELECT 
+                    COLUMN_NAME,
+                    REFERENCED_TABLE_NAME,
+                    REFERENCED_COLUMN_NAME
+                FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
+                WHERE TABLE_SCHEMA = @schema
+                  AND TABLE_NAME = @table
+                  AND REFERENCED_TABLE_NAME IS NOT NULL;
+            ";
+
+            await using (var cmd = new MySqlCommand(fkSql, conn))
+            {
+                cmd.Parameters.AddWithValue("@schema", databaseName);
+                cmd.Parameters.AddWithValue("@table", tableName);
+
+                await using var reader = await cmd.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    var colName = reader.GetString(0);
+                    var foreignTable = reader.GetString(1);
+                    var foreignColumn = reader.GetString(2);
+
+                    var col = columns.FirstOrDefault(c => c.ColumnName == colName);
+                    if (col != null)
+                    {
+                        col.ForeignKey = $"`{foreignTable}`(`{foreignColumn}`)";
+                    }
+                }
+            }
+
+            //
+            // 3. Indexes
+            //
+            const string indexSql = @"
+                SELECT 
+                    INDEX_NAME,
+                    NON_UNIQUE,
+                    COLUMN_NAME
+                FROM INFORMATION_SCHEMA.STATISTICS
+                WHERE TABLE_SCHEMA = @schema
+                  AND TABLE_NAME = @table
+                ORDER BY INDEX_NAME, SEQ_IN_INDEX;
+            ";
+
+            var indexMap = new Dictionary<string, List<string>>();
+            var uniqueMap = new Dictionary<string, bool>();
+
+            await using (var cmd = new MySqlCommand(indexSql, conn))
+            {
+                cmd.Parameters.AddWithValue("@schema", databaseName);
+                cmd.Parameters.AddWithValue("@table", tableName);
+
+                await using var reader = await cmd.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    var indexName = reader.GetString(0);
+                    var nonUnique = reader.GetInt32(1) == 1;
+                    var columnName = reader.GetString(2);
+
+                    if (!indexMap.ContainsKey(indexName))
+                        indexMap[indexName] = new List<string>();
+
+                    indexMap[indexName].Add(columnName);
+                    uniqueMap[indexName] = !nonUnique;
+                }
+            }
+
+            foreach (var kvp in indexMap)
+            {
+                indexes.Add(new TableRowIndex
+                {
+                    IndexName = kvp.Key,
+                    IsUnique = uniqueMap[kvp.Key],
+                    ColumnNames = kvp.Value
+                });
+            }
+
+            return new TableStructureResult
+            {
+                TableName = tableName,
+                Columns = columns,
+                Indexes = indexes
+            };
+        }
+
+        public async Task<int> GetTableCountAsync(
+            int port,
+            string databaseName,
+            string adminUsername,
+            string adminPassword,
+            string tableName,
+            string? filterSql)
+        {
+            var cs = $"Server={network.DockerHost};Port={port};User ID={adminUsername};Password={adminPassword};Database={databaseName};";
+
+            //if (!Regex.IsMatch(tableName, "^[A-Za-z0-9_]+$"))
+            //    throw new ArgumentException("Invalid table name");
+
+            if (filterSql is not null &&
+                !Regex.IsMatch(filterSql, @"^\s*WHERE\s+[A-Za-z0-9_`""'.\s=<>%]+$"))
+                throw new ArgumentException("Invalid filter SQL");
+
+            await using var conn = new MySqlConnection(cs);
+            await conn.OpenAsync();
+
+            var sql = $"SELECT COUNT(*) FROM `{tableName}` {filterSql ?? ""};";
+
+            await using var cmd = new MySqlCommand(sql, conn);
+            var result = await cmd.ExecuteScalarAsync();
+
+            return Convert.ToInt32(result);
+        }
+
+        public async Task<TableContentResult> GetTableContentAsync(
+            int port,
+            string databaseName,
+            string adminUsername,
+            string adminPassword,
+            string tableName,
+            string? filterSql,
+            int? skip,
+            int? take)
+        {
+            var cs =
+                $"Server={network.DockerHost};Port={port};User ID={adminUsername};Password={adminPassword};Database={databaseName};";
+
+            //if (!Regex.IsMatch(tableName, "^[A-Za-z0-9_]+$"))
+            //    throw new ArgumentException("Invalid table name");
+
+            if (filterSql is not null &&
+                !Regex.IsMatch(filterSql, @"^\s*WHERE\s+[A-Za-z0-9_`""'.\s=<>%-]+$"))
+                throw new ArgumentException("Invalid filter SQL");
+
+            await using var conn = new MySqlConnection(cs);
+            await conn.OpenAsync();
+
+            var rows = new List<TableRow>();
+
+            var pagination = (skip.HasValue && take.HasValue);
+
+            var sql = pagination
+                ? $"SELECT * FROM `{tableName}` {filterSql ?? ""} LIMIT @take OFFSET @skip;"
+                : $"SELECT * FROM `{tableName}` {filterSql ?? ""};";
+
+            await using (var cmd = new MySqlCommand(sql, conn))
+            {
+                if (pagination)
+                {
+                    if (skip < 0 || take <= 0)
+                        throw new ArgumentException("Invalid pagination values");
+
+                    cmd.Parameters.AddWithValue("@skip", skip.Value);
+                    cmd.Parameters.AddWithValue("@take", take.Value);
+                }
+
+                await using var reader = await cmd.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    var entries = new List<TableRowEntry>();
+
+                    for (int i = 0; i < reader.FieldCount; i++)
+                    {
+                        entries.Add(new TableRowEntry(reader.GetName(i), reader.IsDBNull(i) ? null : reader.GetValue(i)));
+                    }
+
+                    rows.Add(new TableRow(entries));
+                }
+            }
+
+            return new TableContentResult
+            {
+                Rows = rows
+            };
+        }
+
+        private static object? NormalizeMySqlDefault(object? raw)
+        {
+            if (raw is null)
+                return null;
+
+            if (raw is string s)
+            {
+                if (string.Equals(s, "NULL", StringComparison.OrdinalIgnoreCase))
+                    return null;
+
+                if (s.Length >= 2 && s.StartsWith("'") && s.EndsWith("'"))
+                    return s.Substring(1, s.Length - 2);
+
+                return s;
+            }
+
+            return raw;
         }
     }
 }

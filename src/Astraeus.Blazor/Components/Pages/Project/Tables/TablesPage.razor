@@ -43,11 +43,14 @@
     </div>
 
     <!-- INNER CONTENT -->
-    <div class="flex-fill overflow-auto">
+    <div class="flex-fill overflow-hidden">
+        @* <div class="bg-body-tertiary border-bottom" style="height:32px;">
+
+        </div> *@
         @if (TableContent != null)
         {
             @* <h3>Table content</h3> *@
-            <div class="table-responsive">
+            <div class="table-responsive h-100 w-100">
                 <table class="table table-bordered database-table no-select m-0">
                     <thead>
                         <tr>
@@ -88,7 +91,7 @@
                                         <td class="w-75"></td>
                                     </ChildContent>                                 
                                     <MenuTemplate>
-                                        <ContextItem OnClick="ShowRowEdit">
+                                        <ContextItem OnClick="() => ShowRowEdit(row)">
                                             Edit row
                                         </ContextItem>
                                         <ContextDivider />
@@ -123,7 +126,7 @@
 
     private List<Table> DbTables = new();
     private Table? SelectedTable;
-    private TableContentResult? TableContent;
+    private TableContentResultOld? TableContent;
 
     private bool Loading = true;
 
@@ -192,17 +195,17 @@
         if (SelectedDatabase != null)
         {
             // Must be changed to GetTableStructure later to prevent fetching table content.
-            var tableContentResponse = await ApiService.GetTableContentWithStructure(Project.Id, SelectedDatabase.Id, table.Name);
-            if (tableContentResponse.Success)
+            var tableStructureResponse = await ApiService.GetTableStructure(Project.Id, SelectedDatabase.Id, table.Name);
+            if (tableStructureResponse.Success)
             {
-                await StructureModal.ShowAsync(table.Name, tableContentResponse.Data);
+                await StructureModal.ShowAsync(table.Name, tableStructureResponse.Data);
             }
         }
     }
 
-    private async Task ShowRowEdit()
+    private async Task ShowRowEdit(TableRow row)
     {
-        await RowEdit.ShowAsync();
+        await RowEdit.ShowAsync(row);
     }
 
     private class Table

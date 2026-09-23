@@ -30,4 +30,6 @@ namespace Astraeus.Shared.Dtos.Requests
     public sealed record DatabaseUserRemoveRequest(Guid UserId);
     public sealed record DatabaseRemoveRequest(Guid DatabaseId);
     public sealed record DatabaseRequest(Guid ProjectId, Guid DatabaseId, string TableName);
+
+    public sealed record TableFilterRequest(string? FilterSql, int? Skip, int? Take);
 }
