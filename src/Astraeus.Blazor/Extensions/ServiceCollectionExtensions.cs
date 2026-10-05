@@ -1,10 +1,9 @@
-﻿
-
-using Astraeus.Blazor.Services;
+﻿using Astraeus.Blazor.Services;
+using Duende.AccessTokenManagement.OpenIdConnect;
 
 namespace Astraeus.Blazor.Extensions
 {
-    public static class ServiceExtensions
+    public static class ServiceCollectionExtensions
     {
         public static IServiceCollection AddApiService(this IServiceCollection services, IConfiguration configuration)
         {
@@ -22,12 +21,24 @@ namespace Astraeus.Blazor.Extensions
             //        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             //});
 
-            services.AddScoped<TokenHandler>();
+            //services.AddScoped<TokenHandler>();
+
+            //services.AddHttpClient<ApiService>(
+            //      client => client.BaseAddress = new Uri(configuration["ApiUri"] ??
+            //          throw new Exception("Missing base address!")))
+            //      .AddHttpMessageHandler<TokenHandler>();
 
             services.AddHttpClient<ApiService>(
-                  client => client.BaseAddress = new Uri(configuration["ApiUri"] ??
-                      throw new Exception("Missing base address!")))
-                  .AddHttpMessageHandler<TokenHandler>();
+                client => client.BaseAddress = new Uri(configuration["ApiUri"] ??
+                    throw new Exception("Missing base address!")))
+                .AddUserAccessTokenHandler();
+
+            //services.AddTransient<ApiService>();
+            //services.AddUserAccessTokenHttpClient("ApiClient", configureClient: client =>
+            //{
+            //    client.BaseAddress = new Uri(configuration["ApiUri"] ??
+            //        throw new Exception("Missing base address!"));
+            //});
 
             services.AddScoped<NavbarRegionService>();
 

@@ -1,20 +1,34 @@
 ﻿using Astraeus.Blazor.Oidc;
-using Microsoft.AspNetCore.Authentication;
+using Astraeus.Blazor.Services;
+using Duende.AccessTokenManagement.OpenIdConnect;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
-using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 namespace Astraeus.Blazor.Extensions
 {
-    public static class AuthExtensions
+    public static class AuthCollectionExtensions
     {
         public static IServiceCollection AddOpenIdConnectAuth(this IServiceCollection services, IConfiguration configuration)
         {
             const string MS_OIDC_SCHEME = "MicrosoftOidc";
 
-            services.AddAuthentication(MS_OIDC_SCHEME)
+            services.AddAuthentication(options =>
+                {
+                    options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                    options.DefaultChallengeScheme = MS_OIDC_SCHEME;
+                    options.DefaultSignOutScheme = MS_OIDC_SCHEME;
+                })
+                .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
+                {
+                    options.Cookie.Name = "__Host-Astraeus";
+                    options.Cookie.SameSite = SameSiteMode.Lax;
+                    //options.AccessDeniedPath = "/";
+
+                    options.EventsType = typeof(CookieEvents);
+                })
+
                 .AddOpenIdConnect(MS_OIDC_SCHEME, oidcOptions =>
                 {
                     oidcOptions.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
@@ -23,20 +37,26 @@ namespace Astraeus.Blazor.Extensions
 
                     oidcOptions.ResponseType = OpenIdConnectResponseType.Code;
 
+                    oidcOptions.GetClaimsFromUserInfoEndpoint = true;
                     oidcOptions.SaveTokens = true;
 
                     oidcOptions.MapInboundClaims = false;
                     oidcOptions.TokenValidationParameters.NameClaimType = JwtRegisteredClaimNames.Name;
-                    oidcOptions.TokenValidationParameters.RoleClaimType = "roles";
+                    oidcOptions.TokenValidationParameters.RoleClaimType = "groups";
 
                     if (configuration["ASPNETCORE_ENVIRONMENT"] == "Development")
                     {
                         oidcOptions.RequireHttpsMetadata = false;
                     }
-                })
-                .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme);
 
-            services.ConfigureCookieOidc(CookieAuthenticationDefaults.AuthenticationScheme, MS_OIDC_SCHEME);
+                    oidcOptions.EventsType = typeof(OidcEvents);
+                });
+
+            services.AddOpenIdConnectAccessTokenManagement()
+                .AddBlazorServerAccessTokenManagement<ServerSideTokenStore>();
+
+            services.AddTransient<CookieEvents>();
+            services.AddTransient<OidcEvents>();
 
             services.AddAuthorization();
 
@@ -45,6 +65,7 @@ namespace Astraeus.Blazor.Extensions
             return services;
         }
 
+        [Obsolete("This method is deprecated and will be removed in a future version.")]
         public static IServiceCollection ConfigureCookieOidc(this IServiceCollection services, string cookieScheme, string oidcScheme)
         {
             services.AddSingleton<CookieOidcRefresher>();

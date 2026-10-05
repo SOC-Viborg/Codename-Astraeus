@@ -14,7 +14,8 @@ namespace Astraeus.Api.Extensions
                 options.Authority = oauthAuthority;
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
-                    ValidateAudience = false
+                    ValidateAudience = false,
+                    RoleClaimType = "groups",
                 };
 
                 if (configuration.GetValue<string>("ASPNETCORE_ENVIRONMENT") == "Development")
