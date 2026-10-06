@@ -3,6 +3,7 @@ using Astraeus.Api.Helpers;
 using Astraeus.Shared.Enums;
 using Docker.DotNet;
 using Docker.DotNet.Models;
+using System.ComponentModel;
 using System.Net.Sockets;
 
 namespace Astraeus.Api.Services.Docker
@@ -269,6 +270,36 @@ namespace Astraeus.Api.Services.Docker
             catch { return Shared.Enums.ContainerState.Removed; }
 
             return Shared.Enums.ContainerState.Stopped;
+        }
+
+        public async Task<double> GetContainerSizeAsync(string containerId, CancellationToken ct)
+        {
+            try
+            {
+                var inspect = await _client.Containers.InspectContainerAsync(containerId, ct);
+                var volumeMount = inspect.Mounts.FirstOrDefault(m =>
+                    m.Destination == "/var/lib/postgresql/data" || // Postgres path
+                    m.Destination == "/var/lib/mysql"              // MySQL/MariaDB path
+                );
+
+                if (volumeMount != null && !string.IsNullOrEmpty(volumeMount.Name))
+                {
+                    var exec = await _client.Exec.ExecCreateContainerAsync(containerId, new ContainerExecCreateParameters
+                    {
+                        Cmd = ["du", "-s", "-m", volumeMount.Destination],
+                        AttachStdout = true,
+                        AttachStderr = true
+                    });
+
+                    var stream = await _client.Exec.StartAndAttachContainerExecAsync(exec.ID, false);
+
+                    var (stdout, stderr) = await stream.ReadOutputToEndAsync(default);
+                    var sizeMb = int.Parse(stdout.Split('\t')[0]);
+                    return sizeMb;
+                }
+            }
+            catch {}
+            return 0;
         }
 
         private async Task EnsureNetworkExistsAsync(string networkName, CancellationToken ct)

@@ -195,6 +195,11 @@ namespace Astraeus.Blazor.Services
             return await DeleteAsync<EmptyResponse>($"Database/RemoveDatabase", request);
         }
 
+        public async Task<ApiResponse<ContainerStatusResponse>> GetProjectContainerStatus(Guid projectId)
+        {
+            return await GetAsync<ContainerStatusResponse>($"Project/{projectId}/ContainerStatus");
+        }
+
         private static async Task<ApiResponse<T>> HandleErrorResponse<T>(HttpResponseMessage response)
         {
             string? errorMessage;

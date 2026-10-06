@@ -10,7 +10,7 @@ namespace Astraeus.Shared.Dtos.Responses
 
     public record UserResponse(Guid Id, string DisplayName);
 
-    public record ContainerStatusResponse(ContainerState State);
+    public record ContainerStatusResponse(ContainerState State, double VolumeSizeMb);
 
     public record DbUserResponse(Guid Id, string Username, List<DatabaseResponse> Databases);
 
