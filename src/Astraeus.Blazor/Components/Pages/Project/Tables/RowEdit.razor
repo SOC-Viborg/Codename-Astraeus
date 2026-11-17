@@ -1,0 +1,46 @@
+﻿<Offcanvas @ref="Offcanvas" Title="Edit Row" UseStaticBackdrop="true"  OnHidden="OnOffcanvasHidden" BodyCssClass="border-top border-bottom">
+    <BodyTemplate>
+        @* Body content for the offcanvas goes here. You can add any Blazor components or HTML elements you want to display in the offcanvas body. *@
+        @if (tableRow is not null)
+        {
+            @foreach (var entry in tableRow.Entries)
+            {
+                <div class="form-control overflow-auto mb-3">
+                    @if (entry.Value is null)
+                    {
+                        <span class="fst-italic text-body-tertiary">NULL</span>
+                    }
+                    else if (entry.Value is string && ((string)entry.Value).Length == 0)
+                    {
+                        <span class="fst-italic text-body-tertiary">EMPTY</span>
+                    }
+                    else
+                    {
+                        @entry.Value
+                    }
+                </div>
+            }
+        }
+    </BodyTemplate>
+    <FooterTemplate>
+        Footer content for the offcanvas goes here. You can add buttons or other elements to the footer as needed.
+    </FooterTemplate>
+</Offcanvas>
+
+@code {
+    private Offcanvas Offcanvas = default!;
+    private TableRow? tableRow { get; set; }
+
+    public async Task ShowAsync(TableRow row)
+    {
+        tableRow = row;
+        await Offcanvas.ShowAsync();
+    }
+
+    public async Task HideAsync() => await Offcanvas.HideAsync();
+
+    private async Task OnOffcanvasHidden()
+    {
+        tableRow = null;
+    }
+}

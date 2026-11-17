@@ -1,0 +1,29 @@
+﻿@implements IAsyncDisposable
+@inject ApiService ApiService
+
+@code {
+    [Parameter] public required Guid ProjectId { get; set; }
+    [Parameter] public EventCallback OnStatusChanged { get; set; }
+
+    private ContainerStatusResponse? response { get; set; }
+
+    private Timer statusTimer { get; set; } = default!;
+
+    public ContainerState? State => response?.State;
+    public double Size => response?.VolumeSizeMb ?? 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        statusTimer = new Timer(async _ =>
+        {
+            response = (await ApiService.GetProjectContainerStatus(ProjectId)).Data;
+            await InvokeAsync(OnStatusChanged.InvokeAsync);
+        }, null, TimeSpan.Zero, TimeSpan.FromSeconds(10));
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        statusTimer?.Dispose();
+        return ValueTask.CompletedTask;
+    }
+}

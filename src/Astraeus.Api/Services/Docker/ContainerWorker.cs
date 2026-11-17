@@ -29,7 +29,7 @@
             while (!ct.IsCancellationRequested)
             {
                 await orchestrator.UpdateAllContainerStatesAsync(ct);
-                await Task.Delay(5000, ct);
+                await Task.Delay(TimeSpan.FromSeconds(10), ct);
             }
         }
     }

@@ -85,8 +85,9 @@ namespace Astraeus.Api.Services.Docker
                 if (containerId is null || container.State == ContainerState.Pending || container.State == ContainerState.Starting)
                     continue;
 
-                var state = await docker.GetStateAsync(containerId, ct);
-                container.State = state;
+                container.State = await docker.GetStateAsync(containerId, ct);
+                container.VolumeSizeMb = await docker.GetContainerSizeAsync(containerId, ct);
+
                 await containerRepository.UpdateContainerAsync(container);
             }
         }

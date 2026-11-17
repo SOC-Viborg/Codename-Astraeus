@@ -13,10 +13,20 @@
     <div class="card border-danger" data-bs-theme1="dark">
         <h1 class="card-header border-danger">Danger Zone</h1>
         <div class="card-body">
-            <h5 class="mb-3">Delete Project</h5>
-            <button class="btn btn-outline-danger" type="button" @onclick="OpenDeleteModal">
-                Delete Project
-            </button>
+            <ul class="list-group">
+                <li class="list-group-item">
+                    <div class="row justify-content-between align-items-center">
+                        <div class="col-auto">
+                            <span class="fs-5">Delete Project</span>
+                        </div>
+                        <div class="col-auto">
+                            <button class="btn btn-outline-danger" type="button" @onclick="OpenDeleteModal">
+                                Delete Project
+                            </button>
+                        </div>
+                    </div>
+                </li>
+            </ul>
         </div>
     </div>
 </div>

@@ -62,9 +62,33 @@ namespace Astraeus.Api.Controllers
         }
 
         [HttpGet("{projectId}/{databaseId}/Table/{tableName}")]
-        public async Task<ActionResult<TableContentResult>> GetTableContentWithStructure(Guid projectId, Guid databaseId, string tableName)
+        public async Task<ActionResult<TableContentResultOld>> GetTableContentWithStructure(Guid projectId, Guid databaseId, string tableName)
         {
             var result = await sqlService.GetTableContentWithStructureAsync(projectId, databaseId, tableName);
+
+            return Ok(result);
+        }
+
+        [HttpGet("{projectId}/{databaseId}/{tableName}/Structure")]
+        public async Task<ActionResult<TableStructureResult>> GetTableStructure(Guid projectId, Guid databaseId, string tableName)
+        {
+            var result = await sqlService.GetTableStructureAsync(projectId, databaseId, tableName);
+
+            return Ok(result);
+        }
+
+        [HttpPost("{projectId}/{databaseId}/{tableName}/Count")]
+        public async Task<ActionResult<int>> GetTableCount(Guid projectId, Guid databaseId, string tableName, [FromBody] TableFilterRequest filterRequest)
+        {
+            var count = await sqlService.GetTableCountAsync(projectId, databaseId, tableName, filterRequest.FilterSql);
+
+            return Ok(count);
+        }
+
+        [HttpPost("{projectId}/{databaseId}/{tableName}/Content")]
+        public async Task<ActionResult<TableContentResult>> GetTableContent(Guid projectId, Guid databaseId, string tableName, [FromBody] TableFilterRequest filterRequest)
+        {
+            var result = await sqlService.GetTableContentAsync(projectId, databaseId, tableName, filterRequest.FilterSql, filterRequest.Skip, filterRequest.Take);
 
             return Ok(result);
         }

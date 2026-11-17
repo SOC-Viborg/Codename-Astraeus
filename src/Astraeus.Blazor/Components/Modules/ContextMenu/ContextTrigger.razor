@@ -1,0 +1,52 @@
+﻿@namespace Astraeus.Blazor.Components.Modules
+@using Microsoft.AspNetCore.Components.Web
+
+@((RenderFragment)(__builder =>
+{
+    __builder.OpenElement(0, ElementType);
+    __builder.AddAttribute(1, "class", Class);
+    __builder.AddAttribute(2, "oncontextmenu", EventCallback.Factory.Create<MouseEventArgs>(this, e => OnContextMenu(Item, e)));
+    __builder.AddEventPreventDefaultAttribute(3, "oncontextmenu", true);
+    __builder.AddEventStopPropagationAttribute(4, "oncontextmenu", true);
+
+    if (AdditionalAttributes != null)
+    {
+        __builder.AddMultipleAttributes(5, AdditionalAttributes);
+    }
+
+    __builder.AddContent(6, ChildContent);
+    __builder.CloseElement();
+}))
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? MenuTemplate { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+    [Parameter] public object Item { get; set; } = default!;
+    [Parameter] public ContextMenu ContextMenu { get; set; } = default!;
+    [Parameter] public string Class { get; set; } = string.Empty;
+    [Parameter] public string ElementType { get; set; } = "div";
+
+    private async Task OnContextMenu(object item, MouseEventArgs e)
+    {
+        if (MenuTemplate == null) return;
+
+        try
+        {
+            RenderFragment wrappedMenu = b =>
+            {
+                b.OpenComponent<CascadingValue<ContextActionContext>>(0);
+                b.AddAttribute(1, "Value", new ContextActionContext
+                {
+                    Item = Item,
+                    CloseMenuAsync = () => ContextMenu.HideAsync()
+                });
+                b.AddAttribute(2, "ChildContent", MenuTemplate);
+                b.CloseComponent();
+            };
+
+            await ContextMenu.ShowAsync(wrappedMenu, e.ClientX, e.ClientY);
+        }
+        catch { }
+    }
+}

@@ -130,6 +130,14 @@ namespace Astraeus.Api.Services
             return new ProjectResponse(project.Id, project.CodeName, project.Name, project.CreatedAt, permissionType);
         }
 
+        public async Task<UserResponse?> GetProjectOwner(Guid projectId)
+        {
+            var project = await projectRepository.GetProjectWithOwner(projectId)
+                ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
+
+            return project.Owner != null ? new UserResponse(project.Owner.Id, project.Owner.DisplayName ?? string.Empty) : null;
+        }
+
         public async Task DeleteProject(DeleteProjectRequest request, CancellationToken ct)
         {
             // 1. Fetch the project from the repository
@@ -169,6 +177,9 @@ namespace Astraeus.Api.Services
             var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId)
                 ?? throw new KeyNotFoundException($"Project with ID '{projectId}' not found.");
 
+            if (!permissionType.HasPermission(ProjectPermissionType.Write))
+                throw new UnauthorizedAccessException("You do not have permission to access this project's connection strings.");
+
             var database = project.Databases.FirstOrDefault(db => db.Id == databaseId)
                 ?? throw new KeyNotFoundException($"Database with ID {databaseId} not found in project {projectId}.");
 
@@ -202,7 +213,7 @@ namespace Astraeus.Api.Services
             var container = project.Container
                 ?? throw new Exception("Failed to retrieve container status.");
             
-            return new ContainerStatusResponse(container.State);
+            return new ContainerStatusResponse(container.State, container.VolumeSizeMb);
         }
 
         public async Task<ProjectEntity?> GetDebugInfoAsync(Guid projectId)

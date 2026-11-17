@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using System.ComponentModel;
 
-namespace Astraeus.Blazor.Components.Bootstrap
+namespace Astraeus.Blazor.Components.Modules
 {
     public partial class OffcanvasResponsive : BlazorBootstrapComponentBase
     {

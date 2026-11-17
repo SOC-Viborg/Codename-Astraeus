@@ -39,6 +39,13 @@ namespace Astraeus.Api.Controllers
             return Ok(project);
         }
 
+        [HttpGet("{projectId}/Owner")]
+        public async Task<ActionResult<UserResponse?>> GetProjectOwner(Guid projectId)
+        {
+            var owner = await projectService.GetProjectOwner(projectId);
+            return Ok(owner);
+        }
+
         [HttpGet("{projectId}/ConnectionStrings/{databaseId}")]
         public async Task<ActionResult<ConnectionStringsResponse>> GetProjectConnectionStrings(Guid projectId, Guid databaseId)
         {

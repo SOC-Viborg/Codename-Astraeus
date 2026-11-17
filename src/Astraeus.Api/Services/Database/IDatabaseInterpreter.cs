@@ -36,11 +36,36 @@ namespace Astraeus.Api.Services.Database
 
         Task<IReadOnlyList<string>> GetTablesAsync(int port, string databaseName, string adminUsername, string adminPassword);
 
-        Task<TableContentResult> GetTableContentWithStructureAsync(
+        Task<TableContentResultOld> GetTableContentWithStructureAsync(
             int port,
             string databaseName,
             string adminUsername,
             string adminPassword,
             string tableName);
+
+        Task<TableStructureResult> GetTableStructureAsync(
+            int port,
+            string databaseName,
+            string adminUsername,
+            string adminPassword,
+            string tableName);
+
+        Task<int> GetTableCountAsync(
+            int port,
+            string databaseName,
+            string adminUsername,
+            string adminPassword,
+            string tableName,
+            string? filterSql);
+
+        Task<TableContentResult> GetTableContentAsync(
+            int port,
+            string databaseName,
+            string adminUsername,
+            string adminPassword,
+            string tableName,
+            string? filterSql,
+            int? skip,
+            int? take);
     }
 }

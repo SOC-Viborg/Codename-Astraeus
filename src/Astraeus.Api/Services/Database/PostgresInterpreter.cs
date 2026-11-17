@@ -134,7 +134,7 @@ namespace Astraeus.Api.Services.Database
             NpgsqlConnection.ClearAllPools();
 
             // Drop the database with FORCE to terminate all connections
-            await using var dropCmd = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{databaseName}\" WITH (FORCE);", conn);
+            await using var dropCmd = new NpgsqlCommand($"DROP DATABASE \"{databaseName}\" WITH (FORCE);", conn);
             await dropCmd.ExecuteNonQueryAsync(ct);
         }
 
@@ -166,7 +166,8 @@ namespace Astraeus.Api.Services.Database
             return result;
         }
 
-        public async Task<TableContentResult> GetTableContentWithStructureAsync(
+        [Obsolete("This method is deprecated. This will be removed in a future version.")]
+        public async Task<TableContentResultOld> GetTableContentWithStructureAsync(
             int port,
             string databaseName,
             string adminUsername,
@@ -235,7 +236,246 @@ namespace Astraeus.Api.Services.Database
                 }
             }
 
-            return new TableContentResult(structure, rows);
+            return new TableContentResultOld(structure, rows);
         }
+
+        public async Task<TableStructureResult> GetTableStructureAsync(
+            int port,
+            string databaseName,
+            string adminUsername,
+            string adminPassword,
+            string tableName)
+        {
+            var adminCs = $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database={databaseName}";
+
+            var columns = new List<TableColumnDefinition>();
+            var indexes = new List<TableRowIndex>();
+
+            await using var conn = new NpgsqlConnection(adminCs);
+            await conn.OpenAsync();
+
+            const string columnSql = @"
+                SELECT
+                    col.column_name,
+                    col.data_type,
+                    col.is_nullable = 'YES' AS is_nullable,
+                    col.column_default,
+                    pgd.description AS comment,
+                    col.character_maximum_length,
+                    col.numeric_precision,
+                    col.numeric_scale
+                FROM information_schema.columns col
+                LEFT JOIN pg_catalog.pg_statio_all_tables st
+                    ON st.relname = col.table_name
+                LEFT JOIN pg_catalog.pg_description pgd
+                    ON pgd.objoid = st.relid
+                    AND pgd.objsubid = col.ordinal_position
+                WHERE col.table_schema = 'public'
+                  AND col.table_name = @tableName
+                ORDER BY col.ordinal_position;
+            ";
+
+            await using (var cmd = new NpgsqlCommand(columnSql, conn))
+            {
+                cmd.Parameters.AddWithValue("tableName", tableName);
+
+                await using var reader = await cmd.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    var colDef = new TableColumnDefinition
+                    {
+                        ColumnName = reader.GetString(0),
+                        DataType = reader.GetString(1),
+                        IsNullable = reader.GetBoolean(2),
+                        ColumnDefault = reader.IsDBNull(3) ? null : reader.GetValue(3),
+                        Comment = reader.IsDBNull(4) ? null : reader.GetString(4),
+                        CharacterMaximumLength = reader.IsDBNull(5) ? null : reader.GetInt32(5),
+                        NumericPrecision = reader.IsDBNull(6) ? null : reader.GetInt32(6),
+                        NumericScale = reader.IsDBNull(7) ? null : reader.GetInt32(7)
+                    };
+                    colDef.DataType = BuildFullDataType(colDef);
+                    columns.Add(colDef);
+                }
+            }
+
+            const string fkSql = @"
+                SELECT
+                    kcu.column_name,
+                    ccu.table_name AS foreign_table,
+                    ccu.column_name AS foreign_column
+                FROM information_schema.key_column_usage kcu
+                JOIN information_schema.table_constraints tc
+                    ON tc.constraint_name = kcu.constraint_name
+                    AND tc.table_name = kcu.table_name
+                    AND tc.constraint_type = 'FOREIGN KEY'
+                JOIN information_schema.constraint_column_usage ccu
+                    ON ccu.constraint_name = tc.constraint_name
+                WHERE kcu.table_schema = 'public'
+                  AND kcu.table_name = @tableName;
+            ";
+
+            await using (var cmd = new NpgsqlCommand(fkSql, conn))
+            {
+                cmd.Parameters.AddWithValue("tableName", tableName);
+
+                await using var reader = await cmd.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    var colName = reader.GetString(0);
+                    var foreignTable = reader.GetString(1);
+                    var foreignColumn = reader.GetString(2);
+
+                    var col = columns.FirstOrDefault(c => c.ColumnName == colName);
+                    col?.ForeignKey = $"\"{foreignTable}\"(\"{foreignColumn}\")";
+                }
+            }
+
+            const string indexSql = @"
+                SELECT indexname, indexdef
+                FROM pg_indexes
+                WHERE schemaname = 'public'
+                  AND tablename = @tableName;
+            ";
+
+            await using (var cmd = new NpgsqlCommand(indexSql, conn))
+            {
+                cmd.Parameters.AddWithValue("tableName", tableName);
+
+                await using var reader = await cmd.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    var indexName = reader.GetString(0);
+                    var indexDef = reader.GetString(1);
+
+                    // Parse kolonnenavne fra indexdef
+                    var match = Regex.Match(indexDef, @"\((.*?)\)");
+                    var cols = match.Success
+                        ? match.Groups[1].Value.Split(',').Select(c => c.Trim().Trim('"')).ToList()
+                        : new List<string>();
+
+                    indexes.Add(new TableRowIndex
+                    {
+                        IndexName = indexName,
+                        IsUnique = indexDef.Contains("UNIQUE"),
+                        ColumnNames = cols
+                    });
+                }
+            }
+
+            return new TableStructureResult
+            {
+                TableName = tableName,
+                Columns = columns,
+                Indexes = indexes
+            };
+        }
+
+        public async Task<int> GetTableCountAsync(
+            int port,
+            string databaseName,
+            string adminUsername,
+            string adminPassword,
+            string tableName,
+            string? filterSql)
+        {
+            var cs = $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database={databaseName}";
+
+            //if (!Regex.IsMatch(tableName, "^[A-Za-z0-9_]+$"))
+            //    throw new ArgumentException("Invalid table name");
+
+            // Whitelist for simple WHERE clauses
+            if (filterSql is not null &&
+                !Regex.IsMatch(filterSql, @"^\s*WHERE\s+[A-Za-z0-9_""'.\s=<>%]+$"))
+                throw new ArgumentException("Invalid filter SQL");
+
+            await using var conn = new NpgsqlConnection(cs);
+            await conn.OpenAsync();
+
+            var sql = $"SELECT COUNT(*) FROM \"{tableName}\" {filterSql ?? ""};";
+
+            await using var cmd = new NpgsqlCommand(sql, conn);
+            var result = await cmd.ExecuteScalarAsync();
+
+            return Convert.ToInt32(result);
+        }
+
+        public async Task<TableContentResult> GetTableContentAsync(
+            int port,
+            string databaseName,
+            string adminUsername,
+            string adminPassword,
+            string tableName,
+            string? filterSql,
+            int? skip,
+            int? take)
+        {
+            var cs =
+                $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database={databaseName}";
+
+            //if (!Regex.IsMatch(tableName, "^[A-Za-z0-9_]+$"))
+            //    throw new ArgumentException("Invalid table name");
+
+            if (filterSql is not null &&
+                !Regex.IsMatch(filterSql, @"^\s*WHERE\s+[A-Za-z0-9_""'.\s=<>%-]+$"))
+                throw new ArgumentException("Invalid filter SQL");
+
+            await using var conn = new NpgsqlConnection(cs);
+            await conn.OpenAsync();
+
+            var rows = new List<TableRow>();
+
+            var pagination = (skip.HasValue && take.HasValue);
+
+            var sql = pagination
+                ? $"SELECT * FROM \"{tableName}\" {filterSql ?? ""} OFFSET @skip LIMIT @take;"
+                : $"SELECT * FROM \"{tableName}\" {filterSql ?? ""};";
+
+            await using (var cmd = new NpgsqlCommand(sql, conn))
+            {
+                if (pagination)
+                {
+                    if (skip < 0 || take <= 0)
+                        throw new ArgumentException("Invalid pagination values");
+
+                    cmd.Parameters.AddWithValue("@skip", skip.Value);
+                    cmd.Parameters.AddWithValue("@take", take.Value);
+                }
+
+                await using var reader = await cmd.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    var entries = new List<TableRowEntry>();
+
+                    for (int i = 0; i < reader.FieldCount; i++)
+                    {
+                        entries.Add(new TableRowEntry(reader.GetName(i), reader.IsDBNull(i) ? null : reader.GetValue(i)));
+                    }
+
+                    rows.Add(new TableRow(entries));
+                }
+            }
+
+            return new TableContentResult
+            {
+                Rows = rows
+            };
+        }
+
+        private static string BuildFullDataType(TableColumnDefinition col)
+        {
+            if (col.CharacterMaximumLength.HasValue)
+                return $"{col.DataType}({col.CharacterMaximumLength})";
+
+            if (col.NumericPrecision.HasValue)
+            {
+                if (col.NumericScale.HasValue)
+                    return $"{col.DataType}({col.NumericPrecision},{col.NumericScale})";
+
+                return $"{col.DataType}({col.NumericPrecision})";
+            }
+
+            return col.DataType;
+        }
+
     }
 }
