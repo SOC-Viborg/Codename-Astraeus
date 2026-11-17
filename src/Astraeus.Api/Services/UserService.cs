@@ -27,7 +27,7 @@ namespace Astraeus.Api.Services
                 {
                     ExternalId = externalId,
                     DisplayName = principal.FindFirst("name")?.Value,
-                    Email = principal.FindFirst(ClaimTypes.Email)?.Value
+                    Email = principal.FindFirst(ClaimTypes.Email)?.Value ?? principal.FindFirst("email")?.Value
                 };
 
                 _db.Users.Add(user);
@@ -35,7 +35,7 @@ namespace Astraeus.Api.Services
             else
             {
                 user.DisplayName = principal.FindFirst("name")?.Value;
-                user.Email = principal.FindFirst(ClaimTypes.Email)?.Value;
+                user.Email = principal.FindFirst(ClaimTypes.Email)?.Value ?? principal.FindFirst("email")?.Value;
             }
 
             await _db.SaveChangesAsync(ct);
