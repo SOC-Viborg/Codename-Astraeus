@@ -23,17 +23,12 @@ namespace Astraeus.Blazor.Extensions
                 .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
                 {
                     options.Cookie.Name = "__Host-Astraeus";
-                    options.Cookie.SameSite = SameSiteMode.Lax;
-                    //options.AccessDeniedPath = "/";
 
                     options.EventsType = typeof(CookieEvents);
                 })
-
                 .AddOpenIdConnect(MS_OIDC_SCHEME, oidcOptions =>
                 {
                     oidcOptions.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-
-                    //oidcOptions.Scope.Add("{APP ID URI}/Weather.Get");
 
                     oidcOptions.ResponseType = OpenIdConnectResponseType.Code;
 
@@ -51,6 +46,10 @@ namespace Astraeus.Blazor.Extensions
 
                     oidcOptions.EventsType = typeof(OidcEvents);
                 });
+
+            services.AddMemoryCache();
+
+            //services.AddScoped<ServerSideTokenStore>();
 
             services.AddOpenIdConnectAccessTokenManagement()
                 .AddBlazorServerAccessTokenManagement<ServerSideTokenStore>();
