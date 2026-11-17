@@ -1,11 +1,10 @@
 ﻿@page "/user-claims"
 @using System.Security.Claims
-@using Microsoft.AspNetCore.Authorization
-@attribute [Authorize]
+@* @attribute [Authorize]
 
-<PageTitle>User Claims</PageTitle>
+<PageTitle>User Claims</PageTitle> *@
 
-<div class="container py-3">
+@* <div class="container py-3">
     <div class="card">
         <h1 class="card-header">User Claims</h1>
         <div class="card-body">
@@ -21,7 +20,17 @@
             }
         </div>
     </div>
-</div>
+</div> *@
+
+@if (claims.Any())
+{
+    <ul>
+        @foreach (var claim in claims)
+        {
+            <li><b>@claim.Type:</b> @claim.Value</li>
+        }
+    </ul>
+}
 
 @code {
     private IEnumerable<Claim> claims = Enumerable.Empty<Claim>();
