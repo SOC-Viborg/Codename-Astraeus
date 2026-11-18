@@ -16,7 +16,7 @@
             </a>
         </Authorized>
         <NotAuthorized>
-            <a class="btn btn-primary" href="authentication/login">
+            <a class="btn btn-primary" href="@($"authentication/login?returnUrl={Uri.EscapeDataString(currentUrl ?? string.Empty)}")">
                 <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span> Login
             </a>
         </NotAuthorized>
