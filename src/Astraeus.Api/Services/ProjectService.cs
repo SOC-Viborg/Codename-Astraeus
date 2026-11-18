@@ -213,7 +213,7 @@ namespace Astraeus.Api.Services
             var container = project.Container
                 ?? throw new Exception("Failed to retrieve container status.");
             
-            return new ContainerStatusResponse(container.State);
+            return new ContainerStatusResponse(container.State, container.VolumeSizeMb);
         }
 
         public async Task<ProjectEntity?> GetDebugInfoAsync(Guid projectId)

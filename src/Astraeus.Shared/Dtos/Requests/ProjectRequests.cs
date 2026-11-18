@@ -6,7 +6,7 @@ namespace Astraeus.Shared.Dtos.Requests
     public class CreateProjectRequest
     {
         [Required(ErrorMessage = "Name is required")]
-        [RegularExpression(@"^[a-zA-Z0-9]+$", ErrorMessage = "Name can only contain letters and numbers.")]
+        [RegularExpression(@"^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$", ErrorMessage = "Name can only contain letters and numbers.")]
         [StringLength(30, MinimumLength = 3, ErrorMessage = "Name must be between 3 and 30 characters.")]
         public string Name { get; set; } = string.Empty;
 

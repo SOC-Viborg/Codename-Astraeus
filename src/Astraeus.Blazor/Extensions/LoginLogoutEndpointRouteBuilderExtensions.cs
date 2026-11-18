@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Mvc;
 
 namespace Astraeus.Blazor.Extensions
 {
@@ -12,11 +11,8 @@ namespace Astraeus.Blazor.Extensions
 
             group.MapGet("/login", (string? returnUrl) => TypedResults.Challenge(GetAuthProperties(returnUrl)))
                 .AllowAnonymous();
-
-            // Sign out of the Cookie and OIDC handlers. If you do not sign out with the OIDC handler,
-            // the user will automatically be signed back in the next time they visit a page that requires authentication
-            // without being able to choose another account.
-            group.MapPost("/logout", ([FromForm] string? returnUrl) => TypedResults.SignOut(GetAuthProperties("/"),
+            
+            group.MapGet("/logout", () => TypedResults.SignOut(GetAuthProperties("/"),
                 [CookieAuthenticationDefaults.AuthenticationScheme, "MicrosoftOidc"]));
 
             return group;
@@ -26,7 +22,6 @@ namespace Astraeus.Blazor.Extensions
         {
             const string pathBase = "/";
 
-            // Prevent open redirects.
             if (string.IsNullOrEmpty(returnUrl))
             {
                 returnUrl = pathBase;

@@ -12,6 +12,7 @@ namespace Astraeus.Api.Models.Database
         public string? ContainerId { get; set; }
         public int? Port { get; set; }
         public int OrchistrationVersion { get; set; } = 1;
+        public double VolumeSizeMb { get; set; } = 0;
 
         // Navigation property to the related ProjectEntity
         [NotMapped]

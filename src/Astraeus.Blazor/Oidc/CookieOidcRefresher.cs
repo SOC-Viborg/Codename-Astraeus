@@ -11,6 +11,7 @@ using System.Security.Claims;
 
 namespace Astraeus.Blazor.Oidc
 {
+    [Obsolete("This class is deprecated and will be removed in a future version.")]
     internal sealed class CookieOidcRefresher(IOptionsMonitor<OpenIdConnectOptions> oidcOptionsMonitor, ILogger<CookieOidcRefresher> logger)
     {
         private readonly OpenIdConnectProtocolValidator oidcTokenValidator = new()

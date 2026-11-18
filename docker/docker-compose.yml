@@ -48,7 +48,8 @@ services:
       - Authentication__Schemes__MicrosoftOidc__SignedOutRedirectUri=/
       - Authentication__Schemes__MicrosoftOidc__Scope__0=openid
       - Authentication__Schemes__MicrosoftOidc__Scope__1=profile
-      - Authentication__Schemes__MicrosoftOidc__Scope__2=offline_access
+      - Authentication__Schemes__MicrosoftOidc__Scope__2=email
+      - Authentication__Schemes__MicrosoftOidc__Scope__3=offline_access
       # Api URL configuration for the Blazor frontend to communicate with the API service 
       - ApiUri=${API_URI:-http://api:8080}
     ports:
