@@ -8,9 +8,11 @@ namespace Astraeus.Shared.Dtos.Responses
 
     public record ProjectResponse(Guid Id, string Codename, string Name, DateTime CreatedAt, ProjectPermissionType PermissionType);
 
-    public record ContainerStatusResponse(ContainerState State);
+    public record UserResponse(Guid Id, string DisplayName);
 
-    public record DbUserResponse(Guid Id, string Username);
+    public record ContainerStatusResponse(ContainerState State, double VolumeSizeMb);
+
+    public record DbUserResponse(Guid Id, string Username, List<DatabaseResponse> Databases);
 
     public record DatabaseResponse(Guid Id, string Name, DbUserResponse DbUser);
 

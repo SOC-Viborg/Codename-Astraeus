@@ -107,7 +107,12 @@ namespace Astraeus.Blazor.Services
 
         public async Task<ApiResponse<List<DatabaseResponse>>> GetProjectDatabases(Guid projectId)
         {
-            return await GetAsync<List<DatabaseResponse>>($"Project/{projectId}/Databases");
+            return await GetAsync<List<DatabaseResponse>>($"Database/{projectId}/Databases");
+        }
+
+        public async Task<ApiResponse<List<DbUserResponse>>> GetProjectDatabaseUsers(Guid projectId)
+        {
+            return await GetAsync<List<DbUserResponse>>($"Database/{projectId}/Users");
         }
 
         public async Task<ApiResponse<List<string>>> GetDatabaseTables(Guid projectId, Guid databaseId)
@@ -115,9 +120,14 @@ namespace Astraeus.Blazor.Services
             return await GetAsync<List<string>>($"Database/{projectId}/{databaseId}");
         }
 
-        public async Task<ApiResponse<TableContentResult>> GetTableContentWithStructure(Guid projectId, Guid databaseId, string tableName)
+        public async Task<ApiResponse<TableContentResultOld>> GetTableContentWithStructure(Guid projectId, Guid databaseId, string tableName)
         {
-            return await GetAsync<TableContentResult>($"Database/{projectId}/{databaseId}/Table/{tableName}");
+            return await GetAsync<TableContentResultOld>($"Database/{projectId}/{databaseId}/Table/{tableName}");
+        }
+
+        public async Task<ApiResponse<TableStructureResult>> GetTableStructure(Guid projectId, Guid databaseId, string tableName)
+        {
+            return await GetAsync<TableStructureResult>($"Database/{projectId}/{databaseId}/{tableName}/Structure");
         }
 
         public async Task<ApiResponse<ConnectionStringsResponse>> GetProjectConnectionStrings(Guid projectId, Guid databaseId)
@@ -165,7 +175,32 @@ namespace Astraeus.Blazor.Services
             return await DeleteAsync<EmptyResponse>($"Invitation/{invitationId}");
         }
 
-        private async Task<ApiResponse<T>> HandleErrorResponse<T>(HttpResponseMessage response)
+        public async Task<ApiResponse<EmptyResponse>> CreateDbUser(DatabaseUserCreateRequest request)
+        {
+            return await PostAsync<EmptyResponse>("Database/CreateUser", request);
+        }
+
+        public async Task<ApiResponse<EmptyResponse>> DeleteDbUser(DatabaseUserRemoveRequest request)
+        {
+            return await DeleteAsync<EmptyResponse>($"Database/RemoveUser", request);
+        }
+
+        public async Task<ApiResponse<EmptyResponse>> CreateDatabase(DatabaseCreateRequest request)
+        {
+            return await PostAsync<EmptyResponse>("Database/CreateDatabase", request);
+        }
+
+        public async Task<ApiResponse<EmptyResponse>> DeleteDatabase(DatabaseRemoveRequest request)
+        {
+            return await DeleteAsync<EmptyResponse>($"Database/RemoveDatabase", request);
+        }
+
+        public async Task<ApiResponse<ContainerStatusResponse>> GetProjectContainerStatus(Guid projectId)
+        {
+            return await GetAsync<ContainerStatusResponse>($"Project/{projectId}/ContainerStatus");
+        }
+
+        private static async Task<ApiResponse<T>> HandleErrorResponse<T>(HttpResponseMessage response)
         {
             string? errorMessage;
             try
@@ -192,7 +227,7 @@ namespace Astraeus.Blazor.Services
         }
     }
 
-    public record EmptyResponse();
+    public sealed record EmptyResponse();
 
     public class ApiResponse<T>
     {

@@ -5,10 +5,18 @@
         border-right: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color) !important;
         background-color: rgba(var(--bs-tertiary-bg-rgb), var(--bs-bg-opacity)) !important;
     }
+
+        .project-sidebar ::deep .nav-link span {
+            display: none !important;
+        }
 }
 
 @media (min-width: 768px) {
     .project-sidebar {
         width: 250px;
     }
+
+        .project-sidebar ::deep .nav-link span {
+            display: inline !important;
+        }
 }

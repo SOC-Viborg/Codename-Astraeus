@@ -1,28 +1,6 @@
 ﻿@inherits LayoutComponentBase
 
-@* <div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
-
-    <main>
-        <div class="top-row px-4">
-            <AuthorizeView>
-                <Authorized>
-                    <span class="fst-italic">@context.User.Claims.FirstOrDefault(c => c.Type == "name")?.Value</span>
-                    <a class="ms-3" href="/logout">Logout</a>
-                </Authorized>
-                <NotAuthorized>
-                    <a class="btn btn-primary" href="/login">Login</a>
-                </NotAuthorized>
-            </AuthorizeView>
-        </div>
-
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
-</div> *@
+<Background />
 
 <Navbar />
 

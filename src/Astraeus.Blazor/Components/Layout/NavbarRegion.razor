@@ -1,0 +1,29 @@
+﻿@inject NavbarRegionService RegionService
+@implements IDisposable
+
+<ul class="@_class">
+    @foreach (var item in RegionService.Items)
+    {
+        @item
+    }
+</ul>
+
+@code {
+    [Parameter] public string? Class { get; set; }
+    private string _class {
+        get
+        {
+            return "nav" + (Class is not null ? $" {Class}" : "");
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        RegionService.OnChange += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        RegionService.OnChange -= StateHasChanged;
+    }
+}

@@ -1,0 +1,71 @@
+﻿@namespace Astraeus.Blazor.Components.Modules
+
+@if (_visible)
+{
+    <div class="context-backdrop" @onclick="HideAsync"
+         @oncontextmenu="HideAsync"
+         @oncontextmenu:preventDefault
+         @oncontextmenu:stopPropagation></div>
+    <div class="@_class" id="@_menuId" style="top:@_yPx; left:@_xPx;">
+        <CascadingValue Value="this">
+            @if (_activeMenuContent != null && _visible)
+            {
+                <ul class="list-unstyled mb-0">
+                    @_activeMenuContent
+                </ul>
+            }
+        </CascadingValue>
+    </div>
+}
+
+@code {
+    [Parameter] public string Class { get; set; } = string.Empty;
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    private IJSObjectReference? _module;
+    private string _class => ClassBuilder.Build("context-menu shadow", "no-select", Class);
+    private bool _visible;
+    private string _xPx = "-9999px", _yPx = "-9999px";
+    private string _menuId = $"contextMenu_{Guid.NewGuid()}";
+
+    private RenderFragment? _activeMenuContent;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _module = await JS.InvokeAsync<IJSObjectReference>(
+            "import", "./Components/Modules/ContextMenu/ContextMenu.razor.js");
+    }
+
+    public async Task ShowAsync(RenderFragment menuContent, double x, double y)
+    {
+        _activeMenuContent = menuContent;
+        _visible = true;
+
+        await InvokeAsync(StateHasChanged);
+        await Task.Yield();
+
+        var adjusted = await _module!.InvokeAsync<Position>(
+            "adjustPosition", $"#{_menuId}", x, y);
+
+        _xPx = $"{(int)adjusted.x}px";
+        _yPx = $"{(int)adjusted.y}px";
+
+        await _module!.InvokeVoidAsync("lockScroll");
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task HideAsync()
+    {
+        _activeMenuContent = null;
+        _visible = false;
+        _xPx = "-9999px";
+        _yPx = "-9999px";
+
+        await _module!.InvokeVoidAsync("unlockScroll");
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private record Position(double x, double y);
+}

@@ -19,7 +19,7 @@ namespace Astraeus.Api.Services
             return await interpreter.GetTablesAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password);
         }
 
-        public async Task<TableContentResult> GetTableContentWithStructureAsync(Guid projectId, Guid databaseId, string tableName)
+        public async Task<TableContentResultOld> GetTableContentWithStructureAsync(Guid projectId, Guid databaseId, string tableName)
         {
             var (project, database, container, permissionType) = await FindProjectAsync(projectId, databaseId);
 
@@ -28,12 +28,34 @@ namespace Astraeus.Api.Services
             return await interpreter.GetTableContentWithStructureAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password, tableName);
         }
 
+        public async Task<TableStructureResult> GetTableStructureAsync(Guid projectId, Guid databaseId, string tableName)
+        {
+            var (project, database, container, permissionType) = await FindProjectAsync(projectId, databaseId);
+
+            var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
+
+            return await interpreter.GetTableStructureAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password, tableName);
+        }
+
+        public async Task<int> GetTableCountAsync(Guid projectId, Guid databaseId, string tableName, string? filterSql)
+        {
+            var (project, database, container, permissionType) = await FindProjectAsync(projectId, databaseId);
+            var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
+            return await interpreter.GetTableCountAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password, tableName, filterSql);
+        }
+
+        public async Task<TableContentResult> GetTableContentAsync(Guid projectId, Guid databaseId, string tableName, string? filterSql, int? skip, int? take)
+        {
+            var (project, database, container, permissionType) = await FindProjectAsync(projectId, databaseId);
+            var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
+            return await interpreter.GetTableContentAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password, tableName, filterSql, skip, take);
+        }
+
         private async Task<(ProjectEntity, DatabaseEntity, ContainerEntity, ProjectPermissionType)> FindProjectAsync(Guid projectId, Guid databaseId)
         {
             var project = await projectRepository.GetProjectById(projectId)
                 ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
 
-            //await ValidateUserAccess(project);
             var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId)
                 ?? throw new KeyNotFoundException($"Project with ID '{projectId}' not found.");
 
@@ -46,11 +68,5 @@ namespace Astraeus.Api.Services
 
             return (project, database, container, permissionType);
         }
-
-        //private async Task ValidateUserAccess(ProjectEntity project)
-        //{
-        //    if (project.OwnerId != userContext.UserId)
-        //        throw new KeyNotFoundException($"Project with ID {project.Id} not found.");
-        //}
     }
 }

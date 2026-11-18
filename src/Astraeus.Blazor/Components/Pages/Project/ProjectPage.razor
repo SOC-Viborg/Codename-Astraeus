@@ -4,63 +4,60 @@
 
 <PageTitle>@($"{Response?.Data?.Name} - {Title}")</PageTitle>
 
-<aside class="d-flex flex-column flex-shrink-0 project-sidebar">
-    <OffcanvasResponsive @ref="offcanvas" Title="Navigation" BreakPoint="BreakPoint.SM" Class="d-flex flex-column flex-shrink-0" Placement="Placement.Start">
-        <BodyTemplate> 
-            <ul class="nav nav-pills flex-column mb-auto w-100">
-                <li class="nav-item">
-                    <NavLink class="nav-link d-flex" href="@($"/project/{Codename}")" Match="NavLinkMatch.All">
-                        <i class="bi bi-info-square-fill"></i>
-                        <span class="d-block d-sm-none d-md-block ms-2">Overview</span>
-                    </NavLink>
-                </li>
-                <li>
-                    <NavLink class="nav-link d-flex" href="@($"/project/{Codename}/tables")" Match="NavLinkMatch.All">
-                        <i class="bi bi-table"></i>
-                        <span class="d-block d-sm-none d-md-block ms-2">Tables</span>
-                    </NavLink>
-                </li>
-                <li>
-                    <NavLink class="nav-link d-flex" href="@($"/project/{Codename}/databases")" Match="NavLinkMatch.All">
-                        <i class="bi bi-database-fill"></i>
-                        <span class="d-block d-sm-none d-md-block ms-2">Databases</span>
-                    </NavLink>
-                </li>
-                <li>
-                    <NavLink class="nav-link d-flex" href="@($"/project/{Codename}/users")" Match="NavLinkMatch.All">
-                        <i class="bi bi-people-fill"></i>
-                        <span class="d-block d-sm-none d-md-block ms-2">Users</span>
-                    </NavLink>
-                </li>
-                @if (Response is not null && Response.Data is not null && Response.Data.PermissionType == ProjectPermissionType.Admin)
-                {
-                    <li>
-                        <NavLink class="nav-link d-flex" href="@($"/project/{Codename}/settings")" Match="NavLinkMatch.All">
-                            <i class="bi bi-sliders"></i>
-                            <span class="d-block d-sm-none d-md-block ms-2">Settings</span>
-                        </NavLink>
-                    </li>
-                }
-            </ul>
-        </BodyTemplate>
-    </OffcanvasResponsive>
+@if (Response?.Data is not null)
+{
+    <NavbarRegionFill>
+        <li class="nav-item d-sm-none">
+            <hr class="d-lg-none my-2">
+        </li>
+        <li class="nav-item">
+            <NavLink class="nav-link" href="@($"/project/{Codename}")" Match="NavLinkMatch.All">
+                <i class="bi bi-info-square-fill"></i>
+                <span class="d-inline">Overview</span>
+            </NavLink>
+        </li>
+        <li class="nav-item">
+            <NavLink class="nav-link" href="@($"/project/{Codename}/tables")" Match="NavLinkMatch.All">
+                <i class="bi bi-table"></i>
+                <span class="d-inline">Tables</span>
+            </NavLink>
+        </li>
+        <li class="nav-item">
+            <NavLink class="nav-link" href="@($"/project/{Codename}/databases")" Match="NavLinkMatch.All">
+                <i class="bi bi-database-fill"></i>
+                <span class="d-inline">Databases</span>
+            </NavLink>
+        </li>
+        <li class="nav-item">
+            <NavLink class="nav-link" href="@($"/project/{Codename}/users")" Match="NavLinkMatch.All">
+                <i class="bi bi-people-fill"></i>
+                <span class="d-inline">Users</span>
+            </NavLink>
+        </li>
+        @if (Response?.Data?.PermissionType == ProjectPermissionType.Admin)
+        {
+            <li class="nav-item">
+                <NavLink class="nav-link" href="@($"/project/{Codename}/settings")" Match="NavLinkMatch.All">
+                    <i class="bi bi-sliders"></i>
+                    <span class="d-inline">Settings</span>
+                </NavLink>
+            </li>
+
+        }
+    </NavbarRegionFill>
+}
+
+<aside class="d-none d-sm-flex flex-column flex-shrink-0 project-sidebar shadow">
+    <NavbarRegion Class="nav-pills flex-column mb-auto w-100" />
 </aside>
 
-<!-- CONTENT -->
 <section class="d-flex flex-fill flex-column overflow-hidden">
-
-    <div class="d-block d-sm-none border-bottom">
-        <button class="navbar-toggler fs-2 p-2" @onclick="OnShowOffcanvasClick">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-    </div>
-
     @if (Response is null)
     {
     }
     else if (!Response.Success)
     {
-        <RedirectToLogin />
+        <NotFound />
     }
     else
     {
@@ -71,7 +68,6 @@
             </div>
         }
     }
-
 </section>
 
 @code {
@@ -84,10 +80,6 @@
 
     private ApiResponse<ProjectResponse>? Response { get; set; }
 
-    private OffcanvasResponsive offcanvas = default!;
-
-    private async Task OnShowOffcanvasClick() => await offcanvas.ShowAsync();
-
     protected override async Task OnInitializedAsync()
     {
         Response = await ApiService.GetProjectByIdOrCodename(Codename);
@@ -99,14 +91,6 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        try
-        {
-            // Close the offcanvas if it's open when navigating to a new page
-            // Try/catch to avoid Pre Rendering errors as jsinterop is not available during prerendering
-            await offcanvas.HideAsync();
-        }
-        catch {}
-
         PageComponent = SubPage?.ToLower() switch
         {
             "tables" => typeof(TablesPage),

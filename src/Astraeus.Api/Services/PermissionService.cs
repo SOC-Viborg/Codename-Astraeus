@@ -6,7 +6,7 @@ using System.Security;
 
 namespace Astraeus.Api.Services
 {
-    public class PermissionService(PermissionRepository permissionRepository, ProjectRepository projectRepository, IUserContext userContext)
+    public class PermissionService(PermissionRepository permissionRepository, ProjectRepository projectRepository, IUserContext userContext, IHttpContextAccessor httpContextAccessor)
     {
         public async Task<List<PermissionResponse>> GetPermissionsAsync(Guid projectId)
         {
@@ -69,11 +69,33 @@ namespace Astraeus.Api.Services
         // Has access validation method to check if the user has access to the project
         public async Task<ProjectPermissionType?> GetUserPermissionTypeForProject(ProjectEntity project, Guid userId)
         {
+            if (await HasAdminRole())
+                return ProjectPermissionType.Admin;
+
             if (project.OwnerId == userId)
                 return ProjectPermissionType.Admin;
 
             var permission = await permissionRepository.GetPermissionByProjectIdAndUserId(project.Id, userId);
             return permission?.Permission;
+        }
+
+        public async Task<bool> HasPermission(ProjectEntity project, Guid userId, ProjectPermissionType projectPermissionType)
+        {
+            var userPermission = await GetUserPermissionTypeForProject(project, userId);
+            //if (userPermission == ProjectPermissionType.Admin) return true;
+            //else if (projectPermissionType == ProjectPermissionType.Read)
+            //    return userPermission == ProjectPermissionType.Read || userPermission == ProjectPermissionType.Write;
+            //else return userPermission == projectPermissionType;
+            return userPermission?.HasPermission(projectPermissionType) ?? false;
+        }
+
+        private async Task<bool> HasAdminRole()
+        {
+            var user = httpContextAccessor.HttpContext?.User;
+            if (user is not null && user.IsInRole("admin"))
+                return true;
+
+            return false;
         }
 
         //private async Task ValidateUserAccess(ProjectEntity project)

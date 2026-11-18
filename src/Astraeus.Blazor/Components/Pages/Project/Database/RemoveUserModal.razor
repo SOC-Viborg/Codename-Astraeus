@@ -1,0 +1,76 @@
+﻿@inject ApiService ApiService
+
+<Modal @ref="Modal" Title="Remove User" OnHidden="OnModalHidden">
+    <BodyTemplate>
+        <div class="row g-3">
+            <div class="col-12">
+                <div class="form-control fst-italic fw-bold bg-body-tertiary text-danger col-12">
+                    Are you sure you want to remove this user?<br />
+                    This action is irreversible.
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(_errorMessage))
+            {
+                <div class="col-12">
+                    <div class="alert alert-danger m-0" role="alert">
+                        @_errorMessage
+                    </div>
+                </div>
+            }
+        </div>
+    </BodyTemplate>
+    <FooterTemplate>
+        <Button Color="ButtonColor.Secondary" @onclick="HideAsync" Disabled="_working">Cancel</Button>
+        <Button Color="ButtonColor.Danger" @onclick="HandleRemoveUser"
+                Loading="_working"
+                Disabled="_working">
+            <LoadingTemplate>
+                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                Removing...
+            </LoadingTemplate>
+            <ChildContent>
+                Remove User
+            </ChildContent>
+        </Button>
+    </FooterTemplate>
+</Modal>
+
+@code {
+    [Parameter] public EventCallback OnUserRemoved { get; set; }
+
+    private Modal Modal { get; set; } = default!;
+
+    private Guid dbUserId { get; set; }
+
+    private bool _working = false;
+    private string _errorMessage = string.Empty;
+
+    public async Task ShowAsync(Guid userId)
+    {
+        dbUserId = userId;
+        await Modal.ShowAsync();
+    }
+
+    public async Task HideAsync() => await Modal.HideAsync();
+
+    private async Task HandleRemoveUser()
+    {
+        _working = true;
+        var response = await ApiService.DeleteDbUser(new DatabaseUserRemoveRequest(dbUserId));
+        if (response.Success)
+        {
+            await OnUserRemoved.InvokeAsync();
+            await HideAsync();
+        }
+        else
+        {
+            _errorMessage = response.ErrorMessage ?? "An error occurred while removing the user.";
+        }
+        _working = false;
+    }
+
+    private async Task OnModalHidden()
+    {
+        _errorMessage = string.Empty;
+    }
+}

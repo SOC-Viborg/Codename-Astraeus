@@ -1,0 +1,52 @@
+﻿@namespace Astraeus.Blazor.Components.Modules
+
+<li>
+    @if (Href is null)
+    {
+        <button class="@_class" @onclick="HandleClick">
+            @ChildContent
+        </button>
+    }
+    else
+    {
+        if (Download)
+        {
+            <a class="@_class" href="@Href" target="_hrefTarget" download @onclick="HandleClick">
+                @ChildContent
+            </a>
+        }
+        else
+        {
+            <a class="@_class" target="_hrefTarget" href="@Href" @onclick="HandleClick">
+                @ChildContent
+            </a>
+        }
+    }
+</li>
+
+@code {
+    [CascadingParameter] private ContextActionContext ActionContext { get; set; } = default!;
+
+    [Parameter] public EventCallback<object> OnClick { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Href { get; set; }
+    [Parameter] public bool Download { get; set; } = false;
+    [Parameter] public bool NewTab { get; set; } = false;
+
+    private string _class => "dropdown-item" + (!string.IsNullOrEmpty(Class) ? $" {Class}" : "");
+    private string _hrefTarget => NewTab ? "_blank" : "_self";
+
+    private async Task HandleClick()
+    {
+        if (OnClick.HasDelegate && ActionContext != null)
+        {
+            await OnClick.InvokeAsync(ActionContext.Item);
+        }
+
+        if (ActionContext != null)
+        {
+            await ActionContext.CloseMenuAsync();
+        }
+    }
+}

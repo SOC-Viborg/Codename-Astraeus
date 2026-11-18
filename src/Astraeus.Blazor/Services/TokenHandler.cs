@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 
 namespace Astraeus.Blazor.Services
 {
+    [Obsolete("This class is deprecated. Use AddUserAccessTokenHandler instead.")]
     public class TokenHandler(IHttpContextAccessor httpContextAccessor) :
         DelegatingHandler
     {

@@ -130,38 +130,12 @@ namespace Astraeus.Api.Services
             return new ProjectResponse(project.Id, project.CodeName, project.Name, project.CreatedAt, permissionType);
         }
 
-        public async Task<List<DatabaseResponse>> GetProjectDatabases(Guid projectId)
+        public async Task<UserResponse?> GetProjectOwner(Guid projectId)
         {
-            var project = await projectRepository.GetProjectById(projectId)
+            var project = await projectRepository.GetProjectWithOwner(projectId)
                 ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
 
-            //await ValidateUserAccess(project);
-            var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId)
-                ?? throw new KeyNotFoundException($"Project with ID '{projectId}' not found.");
-
-            return project.Databases.Select(db => new DatabaseResponse(
-                Id: db.Id,
-                Name: db.Name,
-                DbUser: new DbUserResponse(
-                    Id: db.DbUser.Id,
-                    Username: db.DbUser.Data.Username
-                )
-            )).ToList();
-        }
-
-        public async Task<List<DbUserResponse>> GetProjectDbUsers(Guid projectId)
-        {
-            var project = await projectRepository.GetProjectById(projectId)
-                ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
-
-            //await ValidateUserAccess(project);
-            var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId)
-                ?? throw new KeyNotFoundException($"Project with ID '{projectId}' not found.");
-
-            return project.Databases.Select(db => new DbUserResponse(
-                Id: db.DbUser.Id,
-                Username: db.DbUser.Data.Username
-            )).ToList();
+            return project.Owner != null ? new UserResponse(project.Owner.Id, project.Owner.DisplayName ?? string.Empty) : null;
         }
 
         public async Task DeleteProject(DeleteProjectRequest request, CancellationToken ct)
@@ -200,9 +174,11 @@ namespace Astraeus.Api.Services
             var project = await projectRepository.GetProjectById(projectId)
                 ?? throw new KeyNotFoundException($"Project with ID {projectId} not found.");
 
-            //await ValidateUserAccess(project);
             var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId)
                 ?? throw new KeyNotFoundException($"Project with ID '{projectId}' not found.");
+
+            if (!permissionType.HasPermission(ProjectPermissionType.Write))
+                throw new UnauthorizedAccessException("You do not have permission to access this project's connection strings.");
 
             var database = project.Databases.FirstOrDefault(db => db.Id == databaseId)
                 ?? throw new KeyNotFoundException($"Database with ID {databaseId} not found in project {projectId}.");
@@ -237,7 +213,7 @@ namespace Astraeus.Api.Services
             var container = project.Container
                 ?? throw new Exception("Failed to retrieve container status.");
             
-            return new ContainerStatusResponse(container.State);
+            return new ContainerStatusResponse(container.State, container.VolumeSizeMb);
         }
 
         public async Task<ProjectEntity?> GetDebugInfoAsync(Guid projectId)
