@@ -1,0 +1,53 @@
+﻿@inject NavigationManager NavigationManager
+@implements IDisposable
+
+<nav class="flex-shrink-0 navbar navbar-expand-sm bg-body-tertiary border-bottom shadow">
+    <div class="container-fluid justify-content-start">
+        <div class="d-flex">
+            <button class="navbar-toggler border-0 p-0 me-3" @onclick="OnShowOffcanvasClick">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <NavbarBrand />
+        </div>
+
+        <OffcanvasResponsive @ref="OffcanvasNav" Placement="Placement.Start" Title="Navigation">
+            <BodyTemplate>
+                <div class="h-100 flex-grow-1 d-flex flex-column flex-lg-row">
+                    <ul class="navbar-nav justify-content-end">
+                        <li class="nav-item">
+                            <div class="vr d-none d-sm-flex h-100 mx-sm-2"></div>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/docs">
+                                <i class="bi bi-file-earmark-text-fill"></i> Main Page
+                            </a>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav justify-content-end flex-grow-1">
+                        <ThemeMenu />
+                    </ul>
+                </div>
+            </BodyTemplate>
+        </OffcanvasResponsive>
+    </div>
+</nav>
+
+@code {
+    private OffcanvasResponsive OffcanvasNav { get; set; } = default!;
+    private async Task OnShowOffcanvasClick() => await OffcanvasNav.ShowAsync();
+
+    private async void HandleLocationChanged(object sender, LocationChangedEventArgs e)
+    {
+        await OffcanvasNav.HideAsync();
+    }
+
+    protected override void OnInitialized()
+    {
+        NavigationManager.LocationChanged += HandleLocationChanged!;
+    }
+
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= HandleLocationChanged!;
+    }
+}

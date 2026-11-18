@@ -1,4 +1,19 @@
-﻿@media (min-width: 576px){
+﻿.project-sidebar ::deep .nav-link {
+    color: var(--bs-secondary-color);
+}
+
+    .project-sidebar ::deep .nav-link:hover {
+        color: #fff;
+        background-color: #5c636a;
+    }
+
+    .project-sidebar ::deep .nav-link.active,
+    .project-sidebar ::deep .nav-link:active {
+        background-color: #6c757d;
+        color: #fff;
+    }
+
+@media (min-width: 576px){
     .project-sidebar {
         --bs-bg-opacity: 1;
         padding: 1rem !important;
