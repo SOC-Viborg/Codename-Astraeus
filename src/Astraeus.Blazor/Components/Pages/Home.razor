@@ -2,7 +2,7 @@
 
 <PageTitle>Home</PageTitle>
 
-<div class="container my-3">
+@* <div class="container my-3">
     <div class="card shadow">
         <h1 class="card-header">Home</h1>
         <div class="card-body">
@@ -11,13 +11,91 @@
             <a href="/projects" class="btn btn-primary">Projects</a>
         </div>
     </div>
-</div>
+</div> *@
 
-@* <NavbarRegionFill>
-    <li class="nav-item d-block d-lg-none">
-        <a class="nav-link" href="/">
-            <i class="bi bi-house-fill"></i>
-            <div class="d-inline d-sm-none">Home123</div>
-        </a>
-    </li>
-</NavbarRegionFill> *@
+<div class="w-100 overflow-auto">
+    <div class="container py-3">
+        <div class="card shadow">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h1 class="mb-0">CodeName Astraeus</h1>
+                <span class="badge text-bg-warning">Beta</span>
+            </div>
+
+            <div class="card-body">
+                <p class="lead">
+                    Quickly create and manage databases for your projects.
+                </p>
+
+                <p>
+                    CodeName Astraeus is a platform designed to simplify database provisioning
+                    for development and educational projects. The platform automatically creates
+                    and manages containerized database instances, allowing teams to focus on
+                    development instead of infrastructure.
+                </p>
+
+                <p>
+                    Astraeus currently supports PostgreSQL, MySQL, and MariaDB. Multiple databases
+                    can be associated with a single project, making it easy for team members to
+                    collaborate while maintaining their own isolated database environments for
+                    development, testing, and experimentation.
+                </p>
+
+                <div class="mb-4">
+                    <span class="badge text-bg-primary">PostgreSQL</span>
+                    <span class="badge text-bg-success">MySQL</span>
+                    <span class="badge text-bg-warning">MariaDB</span>
+                </div>
+
+                <AuthorizeView>
+                    <NotAuthorized>
+                        <div class="alert alert-info">
+                            Please sign in to access your projects and databases.
+                        </div>
+                    </NotAuthorized>
+                </AuthorizeView>
+
+                <div class="alert alert-warning">
+                    CodeName Astraeus is currently in beta. You may encounter bugs, incomplete features,
+                    or changes to the user interface as development continues.
+                </div>
+
+                <div class="d-flex gap-2">
+                    <AuthorizeView>
+                        <NotAuthorized>
+                            <a href="/authentication/login" class="btn btn-primary">
+                                Sign In
+                            </a>
+                        </NotAuthorized>
+                    </AuthorizeView>
+
+                    <a href="/docs" class="btn btn-outline-secondary">
+                        Documentation
+                    </a>
+                </div>
+            </div>
+            <AuthorizeView>
+                <Authorized>
+                    <hr class="m-0" />
+                    <div class="card-body">
+                        <h2 class="card-title">Projects</h2>
+
+                        <p class="card-text">
+                            Access your projects, manage team members, and provision databases. Each project
+                            can host multiple database instances, making it easy for teams to collaborate while
+                            keeping development environments isolated.
+                        </p>
+
+                        <a href="/projects" class="btn btn-primary">
+                            Go to Projects
+                        </a>
+                    </div>
+                </Authorized>
+            </AuthorizeView>
+
+            <div class="card-footer text-body-secondary">
+                Guides, technical documentation, and API references are available at
+                <code>/docs</code>.
+            </div>
+        </div>
+    </div>
+</div>

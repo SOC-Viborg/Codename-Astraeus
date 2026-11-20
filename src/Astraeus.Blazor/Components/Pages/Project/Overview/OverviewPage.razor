@@ -1,20 +1,32 @@
 ﻿@namespace Astraeus.Blazor.Components.Pages.Project
 
-<ContainerStatus @ref="Container" ProjectId="Project.Id" OnStatusChanged="OnStatusChanged" />
+<div class="w-100 overflow-auto">
+    <ContainerStatus @ref="Container" ProjectId="Project.Id" OnStatusChanged="OnStatusChanged" />
 
-<div class="container py-3">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <PermissionContent ProjectPermission="Project.PermissionType" RequiredPermission="ProjectPermissionType.Write">
-            <Button Color="ButtonColor.Success" Outline="true" @onclick="ShowConnectionStringsModalAsync" Disabled="!isContainerReady">Connect</Button>
-        </PermissionContent>
-        <span class="me-3">Container status: <span class="badge @statusBadgeClass fst-italic">@State</span></span>
-    </div>
-    <div class="card shadow">
-        <h1 class="card-header">Overview</h1>
-        <div class="card-body">
-            <h3 class="fst-italic text-body-tertiary">This page will feature usefull information about a project, including the Containers status & Connection Strings.</h3>
-
-            <h1>@Size</h1>
+    <div class="container py-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <PermissionContent ProjectPermission="Project.PermissionType" RequiredPermission="ProjectPermissionType.Write">
+                <Button Color="ButtonColor.Success" Outline="true" @onclick="ShowConnectionStringsModalAsync" Disabled="!isContainerReady">Connect</Button>
+            </PermissionContent>
+            <span class="me-3">Container status: <span class="badge @statusBadgeClass fst-italic">@State</span></span>
+        </div>
+        <div class="card shadow">
+            <h1 class="card-header">Overview</h1>
+            <div class="card-body">
+                <div class="row justify-content-end g-3">
+                    <div class="col">
+                        <h3 class="fst-italic text-body-tertiary">This page will feature usefull information about a project, including the Containers status & Connection Strings.</h3>
+                    </div>
+                    <div class="col-12 col-sm-auto">
+                        <div class="card">
+                            <h2 class="card-header">Project size</h2>
+                            <div class="card-body">
+                                <p class="fs-4 m-0">@($"Used: {Size}MB")</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

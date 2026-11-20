@@ -1,27 +1,52 @@
 ﻿@implements IDisposable
 @inject NavigationManager Navigation
 
-<div class="nav-item">
-    <AuthorizeView>
-        <Authorized>
-            @* <form action="authentication/logout" method="post">
-                <AntiforgeryToken />
-                <input type="hidden" name="ReturnUrl" value="@currentUrl" />
-                <button type="submit" class="btn btn-secondary">
-                    <span class="bi bi-arrow-bar-left-nav-menu" aria-hidden="true"></span> Logout
-                </button>
-            </form> *@
-            <a class="btn btn-secondary" href="authentication/logout">
-                <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span> Logout
+<AuthorizeView>
+    <Authorized>
+        @* <form action="authentication/logout" method="post">
+            <AntiforgeryToken />
+            <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+            <button type="submit" class="btn btn-secondary">
+                <span class="bi bi-arrow-bar-left-nav-menu" aria-hidden="true"></span> Logout
+            </button>
+        </form> *@
+        @* <li class="navbar-text">
+            @context.User.Identity?.Name
+        </li> *@
+        @* <a class="btn btn-secondary" href="authentication/logout">
+            <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span> Logout
+        </a> *@
+
+
+        <li class="nav-item dropdown">
+            <button class="nav-link dropdown-toggle" id="navbarDropdownMenuTheme" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i id="themeSelectIcon" class="bi"></i>
+                @context.User.Identity?.Name
+            </button>
+            <ul class="dropdown-menu dropdown-menu-start dropdown-menu-lg-end" aria-labelledby="navbarDropdownMenuTheme">
+                <li>
+                    <a class="dropdown-item d-flex" href="authentication/logout">
+                        <i class="bi bi-door-closed-fill me-2"></i>
+                        Sign Out
+                    </a>
+                </li>
+            </ul>
+        </li>
+
+
+
+    </Authorized>
+    <NotAuthorized>
+        @* <a class="btn btn-primary" href="@($"authentication/login?returnUrl={Uri.EscapeDataString(currentUrl ?? string.Empty)}")">
+            <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span> Login
+        </a> *@
+        <li class="nav-item">
+            <a class="nav-link" href="@($"authentication/login?returnUrl={Uri.EscapeDataString(currentUrl ?? string.Empty)}")">
+                <i class="bi bi-door-open-fill"></i> Sign In
             </a>
-        </Authorized>
-        <NotAuthorized>
-            <a class="btn btn-primary" href="@($"authentication/login?returnUrl={Uri.EscapeDataString(currentUrl ?? string.Empty)}")">
-                <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span> Login
-            </a>
-        </NotAuthorized>
-    </AuthorizeView>
-</div>
+        </li>
+    </NotAuthorized>
+</AuthorizeView>
 
 @code {
     private string? currentUrl;

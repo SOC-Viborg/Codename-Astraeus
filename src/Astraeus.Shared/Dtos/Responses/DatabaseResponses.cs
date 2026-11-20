@@ -2,8 +2,8 @@
 {
     public sealed record ColumnDefinition(string ColumnName, string DataType);
     public sealed record TableRowEntry(string ColumnName, object? Value);
-    public sealed record TableRow(IReadOnlyList<TableRowEntry> Entries);
-    public sealed record TableContentResultOld(IReadOnlyList<ColumnDefinition> Structure, IReadOnlyList<TableRow> Rows);
+    public sealed record TableRow(List<TableRowEntry> Entries);
+    public sealed record TableContentResultOld(List<ColumnDefinition> Structure, List<TableRow> Rows);
 
     public sealed class TableStructureResult
     {

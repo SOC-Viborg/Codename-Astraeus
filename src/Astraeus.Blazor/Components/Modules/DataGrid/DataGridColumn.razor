@@ -1,0 +1,25 @@
+﻿@namespace Astraeus.Blazor.Components.Modules
+@typeparam TItem
+
+@code {
+
+    [CascadingParameter]
+    public DataGrid<TItem>? Grid { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public RenderFragment<TItem> ChildContent { get; set; } = default!;
+
+    [Parameter]
+    public bool Resizable { get; set; } = true;
+
+    internal RenderFragment<TItem> Template =>
+        ChildContent;
+
+    protected override void OnInitialized()
+    {
+        Grid?.RegisterColumn(this);
+    }
+}

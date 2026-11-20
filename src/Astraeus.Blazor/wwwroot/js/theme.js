@@ -13,13 +13,13 @@
         const themeSelectLight = document.getElementById("themeSelectLight");
         const themeSelectDark = document.getElementById("themeSelectDark");
         const themeSelectAuto = document.getElementById("themeSelectAuto");
-        // const themeSelectOled = document.getElementById("themeSelectOled");
+        const themeSelectOled = document.getElementById("themeSelectOled");
 
         if (hasIcon) {
             themeSelectLight.classList.remove("active");
             themeSelectDark.classList.remove("active");
             themeSelectAuto.classList.remove("active");
-            // themeSelectOled.classList.remove("active");
+            themeSelectOled.classList.remove("active");
         }
 
         const theme = localStorage.getItem("colorTheme");
@@ -38,14 +38,14 @@
                 themeSelectDark.classList.add("active");
             }
         }
-        // else if (theme == "oled") {
-        //     document.querySelector("html").setAttribute("data-bs-theme", "oled")
-        //     if (hasIcon) {
-        //         themeSelectIcon.classList.add("bi-lightbulb-off-fill");
-        //         themeSelectOled.classList.add("active");
-        //     }
-        //     setVantaColor(0x40405);
-        // }
+        else if (theme == "oled") {
+            document.querySelector("html").setAttribute("data-bs-theme", "oled")
+            if (hasIcon) {
+                themeSelectIcon.classList.add("bi-lightbulb-off-fill");
+                themeSelectOled.classList.add("active");
+            }
+            setVantaColor(0x40405);
+        }
         else {
             document.querySelector("html").setAttribute("data-bs-theme",
                 window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")

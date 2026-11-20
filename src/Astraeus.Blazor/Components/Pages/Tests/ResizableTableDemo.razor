@@ -1,0 +1,30 @@
+﻿<h3>ResizableTableDemo</h3>
+
+<DataGrid TItem="TestUser" Items="@Users">
+
+    <ColumnTemplates>
+        <DataGridColumn TItem="TestUser" Title="Name">
+            @context.Name
+        </DataGridColumn>
+
+        <DataGridColumn TItem="TestUser" Title="Email">
+            @context.Email
+        </DataGridColumn>
+    </ColumnTemplates>
+
+</DataGrid>
+
+@code {
+    private List<TestUser> Users = new()
+    {
+        new TestUser { Name = "John Doe dsdg gyugs hdgg dsujagstdg say dsagd vguysfdg ", Email = "john.doe@example.com" },
+        new TestUser { Name = "Jane Smith", Email = "jane.smith@example.com" },
+        new TestUser { Name = "Bob Johnson", Email = "bob.johnson@example.com" }
+    };
+
+    private class TestUser
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+    }
+}

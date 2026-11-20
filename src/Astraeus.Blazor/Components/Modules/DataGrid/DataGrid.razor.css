@@ -1,0 +1,74 @@
+﻿.table-resize {
+    min-width: 100%;
+    width: max-content;
+}
+
+    .table-resize th {
+        padding: 0;
+        position: relative;
+    }
+
+    .table-resize td {
+        /*white-space: nowrap;*/
+        /*text-overflow: ellipsis;*/
+
+
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+        .table-resize td.resizable {
+            max-width: 300px;
+        }
+
+        /*.table-cell {
+    overflow: hidden;
+    text-overflow: ellipsis;*/
+        /*text-wrap: nowrap;*/
+        /*}*/
+        /*.table-cell {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}*/
+        /*.table-resize td {
+    min-width: 0;
+}*/
+        .resize-header {
+            display: flex;
+            align-items: center;
+            position: relative;
+            text-wrap: nowrap;
+        }
+
+    .resize-header > span:first-child {
+        margin-right: auto;
+        padding: .5rem;
+    }
+
+    .resize-header > i {
+        padding: .5rem;
+    }
+
+.resize-handle-wrapper {
+    position: relative;
+    width: 0;
+    flex: 0 0 0;
+    align-self: stretch;
+}
+
+.resize-handle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 6px;
+    height: 100%;
+    transform: translateX(50%);
+    cursor: col-resize;
+    background: blue;
+}
+
+    .resize-handle:hover {
+        background-color: darkblue;
+    }

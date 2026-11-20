@@ -4,7 +4,7 @@
 @implements IAsyncDisposable
 
 <!-- INNER SIDEBAR -->
-<div class="d-flex flex-column flex-shrink-0 border-end overflow-auto" style="width: 200px;">
+<div class="d-flex flex-column flex-shrink-0 border-end overflow-auto bg-body" style="width: 200px;">
     @if (Loading)
     {
         <div class="d-flex flex-column h-100 justify-content-center align-items-center">
@@ -91,7 +91,7 @@
         <div class="h-100 d-flex flex-column">
             @if (SelectedTable != null)
             {
-                <div class="d-flex gap-2 border-bottom px-2">
+                <div class="d-flex gap-2 border-bottom bg-body px-2">
                     <button class="btn p-0 d-block d-md-none">
                         <span class="navbar-toggler-icon"></span>
                     </button>
@@ -101,17 +101,26 @@
             @if (TableContent != null)
             {
                 <div class="table-responsive flex-fill">
-                    <table class="table table-bordered database-table no-select m-0">
+                    <table @ref="_tableContainer" class="table table-bordered database-table no-select m-0">
                         <thead>
                             <tr>
                                 @foreach (var column in TableContent.Structure)
                                 {
                                     <th>
-                                        @* <div class="d-flex flex-nowrap">@column.ColumnName<span class="text-secondary fst-italic ms-1">#@column.DataType</span></div> *@
-                                        @column.ColumnName
+                                        <div class="resize-header">
+
+                                            <span>
+                                                @column.ColumnName
+                                            </span>
+
+                                            @if (TableContent.Structure.Last() != column)
+                                            {
+                                                <span class="resize-handle"></span>
+                                            }
+
+                                        </div>
                                     </th>
                                 }
-                                <th class="w-75"></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -138,7 +147,6 @@
                                             {
                                                 <td class="td-hover cursor-text">@entry.Value</td>
                                             }
-                                            <td class="w-75"></td>
                                         </ChildContent>
                                         <MenuTemplate>
                                             <ContextItem OnClick="() => ShowRowEdit(row)">
@@ -170,6 +178,12 @@
 
 @code {
     [Parameter] public required ProjectResponse Project { get; set; }
+
+    [Inject] private IJSRuntime JSRuntime { get; set; } = default!;
+
+    private ElementReference _tableContainer;
+    private IJSObjectReference? _module;
+    private int _jsAction = 0;
 
     private ContextMenu contextMenu = default!;
     private StructureModal StructureModal = default!;
@@ -203,6 +217,30 @@
                 }
             }
         }, null, TimeSpan.Zero, TimeSpan.FromSeconds(1));
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_module == null)
+        {
+            _module = await JSRuntime.InvokeAsync<IJSObjectReference>(
+            "import",
+            "./Components/Pages/Project/Tables/TablesPage.razor.js");
+        }
+        if (_jsAction == 1)
+        {
+            await _module!.InvokeVoidAsync(
+                "initialize",
+                _tableContainer);
+            _jsAction = 0;
+        }
+        else if (_jsAction == 2)
+        {
+            await _module!.InvokeVoidAsync(
+                "dispose",
+                _tableContainer);
+            _jsAction = 0;
+        }
     }
 
     private async Task LoadTables()
@@ -262,7 +300,12 @@
             var tableContentResponse = await ApiService.GetTableContentWithStructure(Project.Id, SelectedDatabase.Id, table.Name);
             if (tableContentResponse.Success)
             {
+                TableContent = null;
+                _jsAction = 2;
+                await InvokeAsync(StateHasChanged);
                 TableContent = tableContentResponse.Data;
+                _jsAction = 1;
+                await InvokeAsync(StateHasChanged);
             }
 
             SelectedTable = table;

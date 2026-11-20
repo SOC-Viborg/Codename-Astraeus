@@ -56,6 +56,8 @@
     [Parameter] public required ProjectResponse Project { get; set; }
     [Parameter] public required List<InvitationResponse> Invitations { get; set; }
 
+    [Inject] protected ToastService ToastService { get; set; } = default!;
+
     private async Task CreateInvitation()
     {
         var response = await ApiService.Invite(Project.Id);
@@ -63,6 +65,14 @@
         {
             Invitations.Add(response.Data);
             await InvokeAsync(StateHasChanged);
+
+            ToastService.Notify(new ToastMessage
+            {
+                Type = ToastType.Success,
+                Title = "Invite Created",
+                HelpText = $"{DateTime.Now}",
+                Message = "A new Invitation link has been created.",
+            });
         }
     }
 
@@ -73,6 +83,14 @@
         {
             Invitations.Remove(invitation);
             await InvokeAsync(StateHasChanged);
+
+            ToastService.Notify(new ToastMessage
+            {
+                Type = ToastType.Warning,
+                Title = "Invite Revoked",
+                HelpText = $"{DateTime.Now}",
+                Message = "The Invitation link was succesfully revoked.",
+            });
         }
     }
 
@@ -80,5 +98,13 @@
     {
         var invitationLink = $"{NavigationManager.BaseUri}invite/{invitation.Token}";
         await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", invitationLink);
+
+        ToastService.Notify(new ToastMessage
+        {
+            Type = ToastType.Success,
+            Title = "Copy Success",
+            HelpText = $"{DateTime.Now}",
+            Message = "The Invitation link was succesfully copied to the clipboard.",
+        });
     }
 }

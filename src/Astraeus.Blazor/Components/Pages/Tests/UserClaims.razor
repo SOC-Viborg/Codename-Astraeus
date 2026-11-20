@@ -1,51 +1,10 @@
-﻿@page "/user-claims"
-@using System.Security.Claims
-@* @attribute [Authorize]
-
-<PageTitle>User Claims</PageTitle> *@
-
-@* <div class="container py-3">
-    <div class="card">
-        <h1 class="card-header">User Claims</h1>
-        <div class="card-body">
-
-            @if (claims.Any())
+﻿<AuthorizeView>
+    <Authorized>
+        <ul>
+            @foreach (var claim in context.User.Claims)
             {
-                <ul>
-                    @foreach (var claim in claims)
-                    {
-                        <li><b>@claim.Type:</b> @claim.Value</li>
-                    }
-                </ul>
+                <li><b>@claim.Type:</b> @claim.Value</li>
             }
-        </div>
-    </div>
-</div> *@
-
-@if (claims.Any())
-{
-    <ul>
-        @foreach (var claim in claims)
-        {
-            <li><b>@claim.Type:</b> @claim.Value</li>
-        }
-    </ul>
-}
-
-@code {
-    private IEnumerable<Claim> claims = Enumerable.Empty<Claim>();
-
-    [CascadingParameter]
-    private Task<AuthenticationState>? AuthState { get; set; }
-
-    protected override async Task OnInitializedAsync()
-    {
-        if (AuthState == null)
-        {
-            return;
-        }
-
-        var authState = await AuthState;
-        claims = authState.User.Claims;
-    }
-}
+        </ul>
+    </Authorized>
+</AuthorizeView>

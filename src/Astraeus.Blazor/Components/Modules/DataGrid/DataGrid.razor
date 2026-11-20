@@ -1,0 +1,214 @@
+﻿@namespace Astraeus.Blazor.Components.Modules
+@inject IJSRuntime JSRuntime
+@typeparam TItem
+
+<CascadingValue Value="this">
+
+    @ColumnTemplates
+
+    <div class="table-responsive">
+
+        <table @ref="_tableContainer" class="table table-bordered table-resize">
+
+            <thead>
+                <tr>
+
+                    @foreach (var column in _columns)
+                    {
+                        <th>
+
+                            <div class="resize-header">
+
+                                <span>@column.Title</span>
+
+                                @if (column.Resizable && _columns.Last() != column)
+                                {
+                                    <span class="resize-handle"></span>
+                                }
+
+                            </div>
+
+                        </th>
+                    }
+
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @if (Items is not null)
+                {
+                    @if (!Items.Any())
+                    {
+                        <tr>
+                            <td colspan="@_columns.Count" class="text-center">
+                                @if (EmptyDataTemplate is not null)
+                                {
+                                    @EmptyDataTemplate
+                                }
+                                else
+                                {
+                                    <div>No data available</div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Items)
+                        {
+                            <tr>
+
+                                @foreach (var column in _columns)
+                                {
+                                    <td class="@(column.Resizable ? "resizable" : "")">
+
+                                            @column.Template(item)
+
+                                    </td>
+                                }
+
+                            </tr>
+                        }
+                    }
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</CascadingValue>
+
+@* <div @ref="_tableContainer" class="table-responsive">
+
+    <table class="table table-bordered table-resize">
+
+        <thead>
+            <tr>
+
+                <th>
+                    <div class="resize-header">
+                        <span>Column 1</span>
+
+                        <i class="bi bi-sort-down"></i>
+
+                        <span class="resize-handle"></span>
+                    </div>
+                </th>
+
+                <th>
+                    <div class="resize-header">
+                        <span>Column 2</span>
+
+                        <i class="bi bi-sort-down"></i>
+
+                        <span class="resize-handle"></span>
+                    </div>
+                </th>
+
+                <th>
+                    <div class="resize-header">
+                        <span>Column 3</span>
+
+                        <i class="bi bi-sort-down"></i>
+
+                        <span class="resize-handle"></span>
+                    </div>
+                </th>
+
+                <th>
+                    <div class="resize-header">
+                        <span>Column 3</span>
+
+                        <i class="bi bi-sort-down"></i>
+
+                        <span class="resize-handle"></span>
+                    </div>
+                </th>
+
+                <th>
+                    <div class="resize-header">
+                        <span>Column 3</span>
+
+                        <i class="bi bi-sort-down"></i>
+
+                        <span class="resize-handle"></span>
+                    </div>
+                </th>
+
+                <th>
+                    <div class="resize-header">
+                        <span>Column 4</span>
+
+                        <i class="bi bi-sort-down"></i>
+                    </div>
+                </th>
+
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>
+                    Test column with a very very long text
+                </td>
+                <td>
+                    Test column with a very very long text
+                </td>
+                <td>
+                    Test column with a very very long text
+                </td>
+                <td>
+                    Test column with a very very long text
+                </td>
+                <td>
+                    Test column with a very very long text
+                </td>
+                <td>
+                    Test column with a very very long text
+                </td>
+            </tr>
+        </tbody>
+
+    </table>
+
+</div> *@
+
+@code {
+    private ElementReference _tableContainer;
+    private IJSObjectReference? _module;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        _module = await JSRuntime.InvokeAsync<IJSObjectReference>(
+            "import",
+            "./Components/Modules/DataGrid/DataGrid.razor.js");
+
+        await _module.InvokeVoidAsync(
+            "initialize",
+            _tableContainer);
+    }
+
+    [Parameter]
+    public List<TItem>? Items { get; set; }
+
+    [Parameter]
+    public RenderFragment? ColumnTemplates { get; set; }
+
+    [Parameter]
+    public RenderFragment? EmptyDataTemplate { get; set; }
+
+    private readonly List<DataGridColumn<TItem>> _columns = [];
+
+    internal void RegisterColumn(
+        DataGridColumn<TItem> column)
+    {
+        _columns.Add(column);
+        StateHasChanged();
+    }
+}
