@@ -1,0 +1,47 @@
+﻿@page "/configuration"
+@attribute [Authorize]
+
+<PageTitle>Configuration</PageTitle>
+
+<div class="w-100 overflow-auto">
+    <div class="container py-3">
+        <div class="card shadow">
+            <h1 class="card-header">ConfigurationPage</h1>
+            <div class="card-body">
+                <h2 class="m-0">Theme:</h2>
+            </div>
+            <hr class="m-0" />
+            <div class="card-body">
+
+                <div class="row g-3 justify-content-start">
+                    <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                        <div class="card" data-bs-theme="light">
+                            <h4 class="card-header">Light</h4>
+                            <div class="card-body">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                        <div class="card" data-bs-theme="dark">
+                            <h4 class="card-header">Dark</h4>
+                            <div class="card-body">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                        <div class="card" data-bs-theme="Oled">
+                            <h4 class="card-header">Oled</h4>
+                            <div class="card-body">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+
+}

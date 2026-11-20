@@ -19,11 +19,17 @@
 
 
         <li class="nav-item dropdown">
-            <button class="nav-link dropdown-toggle" id="navbarDropdownMenuTheme" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <i id="themeSelectIcon" class="bi"></i>
-                @context.User.Identity?.Name
+            <button class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-person-fill"></i>
+                @context.User.FindFirst("preferred_username")?.Value
             </button>
-            <ul class="dropdown-menu dropdown-menu-start dropdown-menu-lg-end" aria-labelledby="navbarDropdownMenuTheme">
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdownMenuTheme">
+                <li>
+                    <NavLink class="dropdown-item d-flex" href="/configuration">
+                        <i class="bi bi-gear-fill me-2"></i>
+                        Configuration
+                    </NavLink>
+                </li>
                 <li>
                     <a class="dropdown-item d-flex" href="authentication/logout">
                         <i class="bi bi-door-closed-fill me-2"></i>

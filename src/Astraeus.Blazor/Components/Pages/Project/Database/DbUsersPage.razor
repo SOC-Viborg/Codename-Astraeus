@@ -47,21 +47,21 @@
                                         <span class="me-1">Databases:</span>
                                         @if (dbCount == 0)
                                         {
-                                            <span class="badge bg-secondary ms-1">None</span>
+                                            <span class="badge text-bg-secondary ms-1">None</span>
                                         }
                                         else if (dbCount >= 5)
                                         {
-                                            <span class="badge bg-secondary ms-1">5+</span>
+                                            <span class="badge text-bg-secondary ms-1">5+</span>
                                         }
                                         else
                                         {
                                             @foreach (var database in dbUser.Databases)
                                             {
-                                                <span class="badge bg-secondary ms-1 d-none d-sm-inline-block">@database.Name</span>
+                                                <span class="badge text-bg-secondary ms-1 d-none d-sm-inline-block">@database.Name</span>
                                             }
 
                                             var singleName = dbCount > 1 ? "1+" : dbUser.Databases.First().Name;
-                                            <span class="badge bg-secondary ms-1 d-sm-none">@singleName</span>
+                                            <span class="badge text-bg-secondary ms-1 d-sm-none">@singleName</span>
                                         }
                                     </div>
                                     <PermissionContent ProjectPermission="Project.PermissionType" RequiredPermission="ProjectPermissionType.Admin">

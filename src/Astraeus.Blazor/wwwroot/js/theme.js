@@ -44,7 +44,12 @@
                 themeSelectIcon.classList.add("bi-lightbulb-off-fill");
                 themeSelectOled.classList.add("active");
             }
-            setVantaColor(0x40405);
+        }
+        else if (theme == "synthwave") {
+            document.querySelector("html").setAttribute("data-bs-theme", "synthwave")
+            if (hasIcon) {
+                themeSelectIcon.classList.add("bi-soundwave");
+            }
         }
         else {
             document.querySelector("html").setAttribute("data-bs-theme",
