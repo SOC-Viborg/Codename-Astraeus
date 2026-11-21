@@ -24,12 +24,12 @@
                 @context.User.FindFirst("preferred_username")?.Value
             </button>
             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdownMenuTheme">
-                <li>
+                @* <li>
                     <NavLink class="dropdown-item d-flex" href="/configuration">
                         <i class="bi bi-gear-fill me-2"></i>
                         Configuration
                     </NavLink>
-                </li>
+                </li> *@
                 <li>
                     <a class="dropdown-item d-flex" href="authentication/logout">
                         <i class="bi bi-door-closed-fill me-2"></i>
