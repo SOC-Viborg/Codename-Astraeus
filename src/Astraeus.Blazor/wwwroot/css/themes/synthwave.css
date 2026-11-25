@@ -48,6 +48,15 @@ i.bi-synthwave,
 /* Bootstrap Theme variables */
 [data-bs-theme=synthwave] {
     color-scheme: dark;
+    /* Synthwave RGB Variabler */
+    --bs-primary-rgb: 255, 0, 127; /* #ff007f - Neon Pink */
+    --bs-secondary-rgb: 157, 78, 221; /* #9d4edd - Neon Lilla */
+    --bs-success-rgb: 5, 255, 161; /* #05ffa1 - Cyber Mint */
+    --bs-info-rgb: 0, 240, 255; /* #00f0ff - Elektrisk Cyan */
+    --bs-warning-rgb: 255, 251, 0; /* #fffb00 - Retro Solgul */
+    --bs-danger-rgb: 255, 42, 109; /* #ff2a6d - Laser Rød */
+    --bs-light-rgb: 255, 214, 246; /* #ffd6f6 - Lys Neon Pink */
+    --bs-dark-rgb: 17, 9, 28; /* #11091c - Dyb Outrun Mørk */
     /* Grundfarver & Baggrunde (Dyb Outrun Lilla) */
     --bs-body-color: #f3e8ff;
     --bs-body-color-rgb: 243, 232, 255;
@@ -528,7 +537,8 @@ i.bi-synthwave,
         box-shadow: 0 0 8px rgba(123, 44, 191, 0.45);
     }
 
-    [data-bs-theme=synthwave] .dropdown-menu {
+    [data-bs-theme=synthwave] .dropdown-menu,
+    [data-bs-theme=synthwave] .context-menu {
         --bs-dropdown-bg: #1e1130;
         --bs-dropdown-border-color: rgba(255, 0, 127, 0.5);
         --bs-dropdown-divider-bg: rgba(255, 0, 127, 0.25);

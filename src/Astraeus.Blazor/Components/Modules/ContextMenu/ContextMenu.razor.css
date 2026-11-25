@@ -8,7 +8,7 @@
 .context-menu {
     --bs-dropdown-zindex: 1000;
     --bs-dropdown-min-width: 10rem;
-    --bs-dropdown-padding-x: 0.25rem;
+    --bs-dropdown-padding-x: 0;
     --bs-dropdown-padding-y: 0.25rem;
     --bs-dropdown-spacer: 0.125rem;
     --bs-dropdown-font-size: 1rem;

@@ -30,7 +30,6 @@
         <ul class="list-group list-group-flush border-top border-bottom">
             @if (DbTables.Count == 0)
             {
-                
                 <ContextTrigger Class="list-group-item fst-italic text-secondary no-select" ContextMenu="contextMenu" ElementType="li">
                     <ChildContent>
                         No tables found.
@@ -95,12 +94,16 @@
                     <button class="btn p-0 d-block d-md-none">
                         <span class="navbar-toggler-icon"></span>
                     </button>
+                    <button class="btn btn-outline-primary m-1" @onclick="RefreshTable">
+                        Refresh
+                    </button>
                     <h2>@SelectedTable.Name</h2>
                 </div>
             }
             @if (TableContent != null)
             {
-                <div class="table-responsive flex-fill">
+                <div class="table-responsive flex-fill d-flex flex-column">
+
                     <table @ref="_tableContainer" class="table table-bordered database-table no-select m-0">
                         <thead>
                             <tr>
@@ -141,31 +144,46 @@
                             {
                                 @foreach (var row in TableContent.Rows)
                                 {
-                                    <ContextTrigger ContextMenu="contextMenu" ElementType="tr">
-                                        <ChildContent>
-                                            @foreach (var entry in row.Entries)
-                                            {
-                                                <td class="td-hover cursor-text">@entry.Value</td>
-                                            }
-                                        </ChildContent>
-                                        <MenuTemplate>
-                                            <ContextItem OnClick="() => ShowRowEdit(row)">
-                                                Edit row
-                                            </ContextItem>
-                                            <ContextDivider />
-                                            <ContextItem>
-                                                Add row
-                                            </ContextItem>
-                                            <ContextDivider />
-                                            <ContextItem Class="text-danger">
-                                                Remove row
-                                            </ContextItem>
-                                        </MenuTemplate>
-                                    </ContextTrigger>
+                                    <tr>
+                                        @foreach (var entry in row.Entries)
+                                        {
+                                            @* <td class="td-hover cursor-text">@entry.Value</td> *@
+                                            <ContextTrigger ContextMenu="contextMenu" ElementType="td" Class="td-hover cursor-text">
+                                                <ChildContent>
+                                                    @entry.Value
+                                                </ChildContent>
+                                                <MenuTemplate>
+                                                    <ContextItem OnClick='() => CopyToClipboard($"{entry.Value}", $"<div>The value: <strong>{entry.ColumnName}</strong></div><div>Was succesfully copied to the clipboard.</div>")'>
+                                                        Copy Value
+                                                    </ContextItem>
+                                                    <ContextDivider />
+                                                    <ContextItem OnClick="() => ShowRowEdit(row)">
+                                                        Edit row
+                                                    </ContextItem>
+                                                    <ContextItem>
+                                                        Add row
+                                                    </ContextItem>
+                                                    <ContextDivider />
+                                                    <ContextItem Class="text-danger">
+                                                        Remove row
+                                                    </ContextItem>
+                                                </MenuTemplate>
+                                            </ContextTrigger>
+                                        }
+                                    </tr>
                                 }
                             }
                         </tbody>
                     </table>
+
+                    <ContextTrigger ContextMenu="contextMenu" Class="flex-fill w-100">
+                        <MenuTemplate>
+                            <ContextItem>
+                                Add row
+                            </ContextItem>
+                        </MenuTemplate>
+                    </ContextTrigger>
+
                 </div>
             }
         </div>
@@ -179,6 +197,7 @@
 @code {
     [Parameter] public required ProjectResponse Project { get; set; }
 
+    [Inject] protected ToastService ToastService { get; set; } = default!;
     [Inject] private IJSRuntime JSRuntime { get; set; } = default!;
 
     private ElementReference _tableContainer;
@@ -312,6 +331,23 @@
         }
     }
 
+    private async Task RefreshTable()
+    {
+        if (SelectedTable != null)
+        {
+            var tableContentResponse = await ApiService.GetTableContentWithStructure(Project.Id, SelectedDatabase.Id, SelectedTable.Name);
+            if (tableContentResponse.Success)
+            {
+                TableContent = null;
+                _jsAction = 2;
+                await InvokeAsync(StateHasChanged);
+                TableContent = tableContentResponse.Data;
+                _jsAction = 1;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+    }
+
     private async Task ShowStructureModal(Table table)
     {
 
@@ -329,6 +365,18 @@
     private async Task ShowRowEdit(TableRow row)
     {
         await RowEdit.ShowAsync(row);
+    }
+
+    private async Task CopyToClipboard(string text, string Message)
+    {
+        await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", text);
+        ToastService.Notify(new ToastMessage
+        {
+            Type = ToastType.Success,
+            Title = "Copy Success",
+            HelpText = $"{DateTime.Now}",
+            Content = @<div>@((MarkupString)Message)</div>
+        });
     }
 
     private class Table
