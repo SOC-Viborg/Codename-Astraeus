@@ -2,19 +2,6 @@
     border-top: 0;
 }
 
-/*.database-table thead {
-    border: 0;
-}
-
-    .database-table thead th {
-        padding: 0;
-    }
-
-        .database-table thead th div {
-            padding: .5rem;
-            border-bottom: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color) !important;
-        }*/
-
     .database-table tr th:first-child,
     .database-table tr td:first-child {
         border-left: 0;
@@ -25,7 +12,60 @@
         border-right: 0;
     }
 
-.td-hover:hover {
+::deep .td-hover:hover {
     --bs-table-color-state: var(--bs-table-hover-color);
     --bs-table-bg-state: var(--bs-table-hover-bg);
+}
+
+.database-table {
+    min-width: 100%;
+    width: max-content;
+}
+
+.database-table th {
+    padding: 0;
+    position: relative;
+}
+
+.database-table ::deep td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100px;
+}
+
+.resize-header {
+    display: flex;
+    align-items: center;
+    position: relative;
+    text-wrap: nowrap;
+}
+
+    .resize-header > span:first-child {
+        margin-right: auto;
+        padding: .5rem;
+    }
+
+    .resize-header > i {
+        padding: .5rem;
+    }
+
+.resize-handle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 4px;
+    height: 100%;
+    transform: translateX(50%);
+    cursor: col-resize;
+    z-index: 1;
+}
+
+    .resize-handle:hover {
+        background-color: var(--bs-highlight-color);
+    }
+
+::deep .list-group-item.active {
+    background-color: #6c757d;
+    border-color: #6c757d;
 }

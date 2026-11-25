@@ -2,13 +2,17 @@
     color: var(--bs-secondary-color);
 }
 
-    .project-sidebar ::deep .nav-link:hover {
+    .project-sidebar ::deep .nav-link:not(.active):hover {
         color: #fff;
-        background-color: #5c636a;
+        background-color: #4b5055;
     }
 
-    .project-sidebar ::deep .nav-link.active,
-    .project-sidebar ::deep .nav-link:active {
+    .project-sidebar ::deep .nav-link:not(.active):active {
+        background-color: #5c636a;
+        color: #fff;
+    }
+
+    .project-sidebar ::deep .nav-link.active {
         background-color: #6c757d;
         color: #fff;
     }

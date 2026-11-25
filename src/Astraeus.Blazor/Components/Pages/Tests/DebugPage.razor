@@ -1,5 +1,5 @@
 ﻿@page "/debug/{*SubPage}"
-@attribute [Authorize]
+@* @attribute [Authorize] *@
 
 <DevOnly>
     <ChildContent>
@@ -14,6 +14,9 @@
                     </li>
                     <li class="nav-item">
                         <a class="nav-link @GetActiveCssClass("components")" aria-current="page" href="/debug/components">Components</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @GetActiveCssClass("table")" aria-current="page" href="/debug/table">Table</a>
                     </li>
                 </ul>
                 <div class="card-body">
@@ -39,6 +42,7 @@
         PageComponent = SubPage?.ToLower() switch
         {
             "components" => typeof(ComponentTests),
+            "table" => typeof(ResizableTableDemo),
             null => typeof(UserClaims),
             _ => typeof(NotFound)
         };
@@ -46,6 +50,7 @@
         Title = SubPage?.ToLower() switch
         {
             "components" => "Components",
+            "table" => "Resizable Table Demo",
             null => "Claims",
             _ => "Not Found"
         };
@@ -60,6 +65,7 @@
     private enum Tab
     {
         Claims,
-        ComponentTests
+        ComponentTests,
+        TableDemo
     }
 }

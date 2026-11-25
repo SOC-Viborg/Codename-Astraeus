@@ -35,6 +35,8 @@
 @code {
     [Parameter] public string Token { get; set; } = default!;
 
+    [Inject] protected ToastService ToastService { get; set; } = default!;
+
     private bool _isProcessing = true;
     private bool _isAccepted = false;
     private string? _error;
@@ -44,7 +46,14 @@
         var response = await ApiService.AcceptInvitation(Token);
         if (response.Success && response.Data is not null)
         {
-            NavigationManager.NavigateTo($"/project/{response.Data.CodeName}");
+            ToastService.Notify(new ToastMessage
+            {
+                Type = ToastType.Success,
+                Title = "Invitation Accepted",
+                HelpText = $"{DateTime.Now}",
+                Message = "The Invitation link was succesfully accepted.",
+            });
+            NavigationManager.NavigateTo($"/project/{response.Data.CodeName}", replace: true);
         }
         else
         {

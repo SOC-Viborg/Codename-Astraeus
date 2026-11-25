@@ -7,8 +7,14 @@
 @if (Response?.Data is not null)
 {
     <NavbarRegionFill>
-        <li class="nav-item d-sm-none">
-            <hr class="d-lg-none my-2">
+        <li class="nav-item d-none d-sm-block">
+            <a class="nav-link" href="/projects" Match="NavLinkMatch.All">
+                <i class="bi bi-stack"></i>
+                <span class="d-inline">Projects</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <hr class="my-2">
         </li>
         <li class="nav-item">
             <NavLink class="nav-link" href="@($"/project/{Codename}")" Match="NavLinkMatch.All">
@@ -47,7 +53,16 @@
     </NavbarRegionFill>
 }
 
-<aside class="d-none d-sm-flex flex-column flex-shrink-0 project-sidebar shadow">
+<aside class="d-none d-sm-flex flex-column flex-shrink-0 project-sidebar z-1">
+    @* <ul class="nav nav-pills flex-column mb-auto w-100">
+        <li class="nav-item">
+            <a class="nav-link" href="/projects" Match="NavLinkMatch.All">
+                <i class="bi bi-sliders"></i>
+                <span class="d-inline">Projects</span>
+            </a>
+        </li>
+    </ul>
+    <hr /> *@
     <NavbarRegion Class="nav nav-pills flex-column mb-auto w-100" />
 </aside>
 

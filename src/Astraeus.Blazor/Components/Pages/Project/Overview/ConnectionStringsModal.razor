@@ -38,7 +38,7 @@
                     <div class="form-label">Connection String</div>
                     <div class="text-end" style="height: 0;">
                         <button class="btn btn-clipboard hover-opacity fs-4 mt-2 me-3"
-                                @onclick="@(() => CopyToClipboard(SelectedConnectionStringDataObject!.ConnectionString))">
+                                @onclick="@(() => CopyToClipboard(SelectedConnectionStringDataObject!.ConnectionString, "Connection String"))">
                             <i class="bi bi-clipboard-fill"></i>
                         </button>
                     </div>
@@ -50,7 +50,7 @@
                     <div class="form-label">Example</div>
                     <div class="text-end" style="height: 0;">
                         <button class="btn btn-clipboard hover-opacity fs-4 mt-2 me-3"
-                                @onclick="@(() => CopyToClipboard(SelectedConnectionStringDataObject!.Example))">
+                                @onclick="@(() => CopyToClipboard(SelectedConnectionStringDataObject!.Example, "Example"))">
                             <i class="bi bi-clipboard-fill"></i>
                         </button>
                     </div>
@@ -80,6 +80,8 @@
 
 @code {
     [Parameter] public required ProjectResponse Project { get; set; }
+
+    [Inject] protected ToastService ToastService { get; set; } = default!;
 
     private Modal Modal { get; set; } = default!;
 
@@ -157,8 +159,15 @@
         SelectedConnectionStringData = SelectedConnectionStringLanguageObject?.ConnectionStrings.First().Name ?? string.Empty;
     }
 
-    private async Task CopyToClipboard(string text)
+    private async Task CopyToClipboard(string text, string title)
     {
         await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", text);
+        ToastService.Notify(new ToastMessage
+        {
+            Type = ToastType.Success,
+            Title = "Copy Success",
+            HelpText = $"{DateTime.Now}",
+            Message = $"The {title} was succesfully copied to the clipboard.",
+        });
     }
 }

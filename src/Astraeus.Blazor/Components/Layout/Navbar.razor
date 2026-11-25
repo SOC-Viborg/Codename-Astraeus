@@ -1,7 +1,7 @@
 ﻿@inject NavigationManager NavigationManager
 @implements IDisposable
 
-<nav class="flex-shrink-0 navbar navbar-expand-sm bg-body-tertiary border-bottom shadow">
+<nav class="flex-shrink-0 navbar navbar-expand-sm bg-body-tertiary border-bottom">
     <div class="container-fluid justify-content-start">
         <div class="d-flex">
             <button class="navbar-toggler border-0 p-0 me-3" @onclick="OnShowOffcanvasClick">
@@ -12,7 +12,7 @@
 
         <OffcanvasResponsive @ref="OffcanvasNav" Placement="Placement.Start" Title="Navigation">
             <BodyTemplate>
-                <div class="h-100 flex-grow-1 d-flex flex-column flex-lg-row">
+                <div class="h-100 flex-grow-1 d-flex flex-column flex-sm-row">
                     <ul class="navbar-nav justify-content-end d-sm-none">
                         <li class="nav-item d-block d-lg-none">
                             <a class="nav-link" href="/">
@@ -22,7 +22,7 @@
                         </li>
                         <li class="nav-item d-block d-lg-none">
                             <a class="nav-link" href="projects">
-                                <i class="bi bi-database-fill"></i>
+                                <i class="bi bi-stack"></i>
                                 <div class="d-inline d-sm-none">Projects</div>
                             </a>
                         </li>
@@ -40,10 +40,10 @@
                                 <hr class="d-lg-none my-2">
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="debug">
+                                <NavLink class="nav-link" href="debug">
                                     <i class="bi bi-bug-fill"></i>
                                     <div class="d-inline d-sm-none">Debug</div>
-                                </a>
+                                </NavLink>
                             </li>
                         </DevOnly>
                         <li class="nav-item">
@@ -51,7 +51,7 @@
                             <hr class="d-lg-none my-2">
                         </li>
                         <ThemeMenu />
-                        <AuthorizeView>
+                        @* <AuthorizeView>
                             <Authorized>
                                 <li class="nav-item">
                                     <div class="vr d-none d-sm-flex h-100 mx-sm-2"></div>
@@ -61,7 +61,7 @@
                                     @context.User.Identity?.Name
                                 </li>
                             </Authorized>
-                        </AuthorizeView>
+                        </AuthorizeView> *@
                         <li class="nav-item">
                             <div class="vr d-none d-sm-flex h-100 mx-sm-2"></div>
                             <hr class="d-lg-none my-2">

@@ -3,93 +3,96 @@
 @inject ApiService ApiService
 @implements IAsyncDisposable
 
-<div class="container py-3">
-    <div class="card shadow">
-        <h1 class="card-header">Database Users</h1>
-        <div class="card-body">
-            @* <h3 class="fst-italic text-body-tertiary">This page will contain all functions for Creation, Rename & Deletion of Database Users.</h3> *@
-            <h5 class="card-title mb-3">Displays all database users in the project along with the databases they own. Enables users to create new database users and delete existing ones.</h5>
-
-            <PermissionContent ProjectPermission="Project.PermissionType" RequiredPermission="ProjectPermissionType.Admin">
-                <div class="text-end">
-                    <Button Color="ButtonColor.Secondary" Disabled="Loading" @onclick="OpenNewUserModal">Add User</Button>
+<div class="w-100 overflow-auto">
+    <div class="container py-3">
+        <div class="card shadow">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center gap-3">
+                    <h1 class="mb-0">Database Users</h1>
+                    <PermissionContent ProjectPermission="Project.PermissionType" RequiredPermission="ProjectPermissionType.Admin">
+                        <button class="btn btn-primary text-nowrap" @onclick="OpenNewUserModal">
+                            Add User
+                        </button>
+                    </PermissionContent>
                 </div>
-            </PermissionContent>
-        </div>
-        <hr class="m-0" />
-        <div class="card-body">
-            
-            <ul class="list-group">
-                @if (Loading)
-                {
-                    <li class="list-group-item">
-                        <div class="d-flex align-items-center">
-                            <strong role="status">Loading...</strong>
-                            <div class="spinner-border ms-auto" aria-hidden="true"></div>
-                        </div>
-                    </li>
-                }
-                else
-                {
-                    @foreach (var dbUser in _databasesUsers)
+                <small class="text-body-secondary">
+                    Displays all database users in the project along with the databases they own. Enables users to create new database users and delete existing ones.
+                </small>
+            </div>
+            <div class="card-body">
+
+                <ul class="list-group">
+                    @if (Loading)
                     {
-                        var dbCount = dbUser.Databases.Count();
-                        var hasDatabases = dbCount > 0;
-
                         <li class="list-group-item">
-                            <div class="row g-3 justify-content-end align-items-center">
-                                <div class="col">
-                                    <div class="fw-bold">@dbUser.Username</div>
-                                </div>
-                                <div class="col-auto">
-                                    <span class="me-1">Databases:</span>
-                                    @if (dbCount == 0)
-                                    {
-                                        <span class="badge bg-secondary ms-1">None</span>
-                                    }
-                                    else if (dbCount >= 5)
-                                    {
-                                        <span class="badge bg-secondary ms-1">5+</span>
-                                    }
-                                    else
-                                    {
-                                        @foreach (var database in dbUser.Databases)
-                                        {
-                                            <span class="badge bg-secondary ms-1 d-none d-sm-inline-block">@database.Name</span>
-                                        }
-
-                                        var singleName = dbCount > 1 ? "1+" : dbUser.Databases.First().Name;
-                                        <span class="badge bg-secondary ms-1 d-sm-none">@singleName</span>
-                                    }
-                                </div>
-                                <PermissionContent ProjectPermission="Project.PermissionType" RequiredPermission="ProjectPermissionType.Admin">
-                                    <div class="col-auto">
-                                        <div class="dropdown">
-                                            <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                                Options
-                                            </button>
-                                            <ul class="dropdown-menu">
-                                                <li>
-                                                    <button class="dropdown-item">
-                                                        Test
-                                                    </button>
-                                                </li>
-                                                <li><hr class="dropdown-divider"></li>
-                                                <li>
-                                                    <button class="dropdown-item @(hasDatabases ? "text-danger-emphasis" : "text-danger")" disabled="@hasDatabases"
-                                                            @onclick="() => OpenRemoveUserModal(dbUser.Id)">
-                                                        Remove
-                                                    </button>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </PermissionContent>
+                            <div class="d-flex align-items-center">
+                                <strong role="status">Loading...</strong>
+                                <div class="spinner-border ms-auto" aria-hidden="true"></div>
                             </div>
                         </li>
                     }
-                }
-            </ul>
+                    else
+                    {
+                        @foreach (var dbUser in _databasesUsers)
+                        {
+                            var dbCount = dbUser.Databases.Count();
+                            var hasDatabases = dbCount > 0;
+
+                            <li class="list-group-item">
+                                <div class="row g-3 justify-content-end align-items-center">
+                                    <div class="col">
+                                        <div class="fw-bold">@dbUser.Username</div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <span class="me-1">Databases:</span>
+                                        @if (dbCount == 0)
+                                        {
+                                            <span class="badge text-bg-secondary ms-1">None</span>
+                                        }
+                                        else if (dbCount >= 5)
+                                        {
+                                            <span class="badge text-bg-secondary ms-1">5+</span>
+                                        }
+                                        else
+                                        {
+                                            @foreach (var database in dbUser.Databases)
+                                            {
+                                                <span class="badge text-bg-secondary ms-1 d-none d-sm-inline-block">@database.Name</span>
+                                            }
+
+                                            var singleName = dbCount > 1 ? "1+" : dbUser.Databases.First().Name;
+                                            <span class="badge text-bg-secondary ms-1 d-sm-none">@singleName</span>
+                                        }
+                                    </div>
+                                    <PermissionContent ProjectPermission="Project.PermissionType" RequiredPermission="ProjectPermissionType.Admin">
+                                        <div class="col-auto">
+                                            <div class="dropdown">
+                                                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    Options
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li>
+                                                        <button class="dropdown-item">
+                                                            Test
+                                                        </button>
+                                                    </li>
+                                                    <li><hr class="dropdown-divider"></li>
+                                                    <li>
+                                                        <button class="dropdown-item @(hasDatabases ? "text-danger-emphasis" : "text-danger")" disabled="@hasDatabases"
+                                                                @onclick="() => OpenRemoveUserModal(dbUser.Id)">
+                                                            Remove
+                                                        </button>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </PermissionContent>
+                                </div>
+                            </li>
+                        }
+                    }
+                </ul>
+            </div>
         </div>
     </div>
 </div>
