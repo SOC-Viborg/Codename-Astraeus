@@ -1,4 +1,25 @@
-﻿@if (tableStructure is not null && tableContent is not null)
+﻿<Toolbar Title="@TableName" OnNavToggle="ToggleNavigation">
+    <span class="d-flex align-items-center me-3">
+        <button class="btn btn-icon fs-4" disabled>
+            <i class="bi bi-caret-left-fill"></i>
+        </button>
+        <span class="fs-5 fw-bold">1</span>
+        <button class="btn btn-icon fs-4" disabled>
+            <i class="bi bi-caret-right-fill"></i>
+        </button>
+    </span>
+    <select class="form-select me-3">
+        <option value="10">10</option>
+        <option value="25">25</option>
+        <option value="50" selected>50</option>
+        <option value="100">100</option>
+    </select>
+    <button class="btn btn-icon fs-4">
+        <i class="bi bi-plus-square"></i>
+    </button>
+</Toolbar>
+
+@if (tableStructure is not null && tableContent is not null)
 {
     <div class="table-responsive flex-fill d-flex flex-column">
 
@@ -91,6 +112,7 @@
     [Parameter] public Guid ProjectId { get; set; }
     [Parameter] public Guid DatabaseId { get; set; }
     [Parameter] public string TableName { get; set; } = default!;
+    [Parameter] public EventCallback OnNavToggle { get; set; }
 
     public TableStructureResult? tableStructure { get; set; }
     public TableContentResult? tableContent { get; set; }
@@ -98,6 +120,7 @@
     [Inject] protected ApiService ApiService { get; set; } = default!;
     [Inject] protected ToastService ToastService { get; set; } = default!;
     [Inject] protected IJSRuntime JSRuntime { get; set; } = default!;
+    [Inject] protected BrowserTimeProvider TimeProvider { get; set; } = default!;
 
     private ContextMenu contextMenu = default!;
 
@@ -154,8 +177,16 @@
         {
             Type = ToastType.Success,
             Title = "Copy Success",
-            HelpText = $"{DateTime.UtcNow}",
+            HelpText = TimeProvider.GetLocalNow().ToString("f"),
             Content = @<div>@((MarkupString)Message)</div>
         });
+    }
+
+    private async Task ToggleNavigation()
+    {
+        if (OnNavToggle.HasDelegate)
+        {
+            await OnNavToggle.InvokeAsync();
+        }
     }
 }

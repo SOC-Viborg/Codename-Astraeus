@@ -84,7 +84,7 @@
 <div class="flex-fill overflow-hidden">
     <div class="h-100 d-flex flex-column">
 
-        <div class="border-bottom bg-body py-2">
+        @* <div class="border-bottom bg-body py-2">
             <div class="container-fluid d-flex justify-content-between">
                 <div class="d-flex align-items-center">
                     <button class="navbar-toggler border-0 p-0 me-3 fs-4 d-block d-md-none" @onclick="ShowSidebarOffcanvas">
@@ -111,8 +111,12 @@
                     }
                 </div>
             </div>
-        </div>
+        </div> *@
 
+        @if (SelectedTableName is null)
+        {
+            <Toolbar Title="No table selected" OnNavToggle="ShowSidebarOffcanvas" />
+        }
 
         @if (loading)
         {
@@ -125,7 +129,7 @@
         }
         else if (SelectedTableName is not null)
         {
-            <DatabaseTable ProjectId="Project.Id" DatabaseId="Guid.Parse(SelectedDatabaseId)" TableName="@SelectedTableName" />
+            <DatabaseTable ProjectId="Project.Id" DatabaseId="Guid.Parse(SelectedDatabaseId)" TableName="@SelectedTableName" OnNavToggle="ShowSidebarOffcanvas" />
         }
 
     </div>

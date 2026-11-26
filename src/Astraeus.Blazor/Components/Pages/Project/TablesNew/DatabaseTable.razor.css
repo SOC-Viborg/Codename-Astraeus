@@ -59,13 +59,14 @@
     position: absolute;
     top: 0;
     right: 0;
-    width: 4px;
+    width: 5px;
     height: 100%;
     transform: translateX(50%);
     cursor: col-resize;
     z-index: 1;
 }
 
-    .resize-handle:hover {
-        background-color: var(--bs-highlight-color);
+    .resize-handle:hover,
+    .resize-handle:active {
+        background-color: var(--bs-border-color);
     }

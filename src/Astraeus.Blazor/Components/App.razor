@@ -21,6 +21,9 @@
 <body class="d-flex flex-column vh-100">
     <Routes @rendermode="InteractiveServer" />
     <ReconnectModal />
+    <script>
+        window.getBrowserTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+    </script>
     <script src="@Assets["_framework/blazor.web.js"]"></script>
     <script src="@Assets["js/bootstrap.bundle.min.js"]"></script>
     <script src="@Assets["_content/Blazor.Bootstrap/blazor.bootstrap.js"]"></script>

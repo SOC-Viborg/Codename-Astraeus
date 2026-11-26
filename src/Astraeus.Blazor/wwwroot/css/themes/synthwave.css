@@ -816,18 +816,18 @@ i.bi-synthwave,
                 background: linear-gradient(180deg, #00f0ff 0%, #ff007f 100%);
             }
 
-        [data-bs-theme=synthwave] .btn-clipboard {
+        [data-bs-theme=synthwave] .btn-icon {
             color: #ff66d9;
             filter: drop-shadow(0 0 3px rgba(255, 102, 217, 0.45));
             transition: color 0.25s ease, filter 0.25s ease, transform 0.2s ease, opacity 0.25s ease;
         }
 
-            [data-bs-theme=synthwave] .btn-clipboard:hover,
-            [data-bs-theme=synthwave] .btn-clipboard:focus,
-            [data-bs-theme=synthwave] .btn-clipboard:active,
-            [data-bs-theme=synthwave] .btn-clipboard:hover .bi,
-            [data-bs-theme=synthwave] .btn-clipboard:focus .bi,
-            [data-bs-theme=synthwave] .btn-clipboard:active .bi {
+            [data-bs-theme=synthwave] .btn-icon:hover,
+            /*[data-bs-theme=synthwave] .btn-icon:focus,*/
+            /*[data-bs-theme=synthwave] .btn-icon:active,*/
+            [data-bs-theme=synthwave] .btn-icon:hover .bi
+            /*[data-bs-theme=synthwave] .btn-icon:focus .bi*/
+            /*[data-bs-theme=synthwave] .btn-icon:active .bi*/ {
                 color: #00f0ff;
                 filter: drop-shadow(0 0 5px rgba(0, 240, 255, 0.65));
             }

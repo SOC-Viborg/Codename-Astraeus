@@ -1,6 +1,7 @@
 ﻿@namespace Astraeus.Blazor.Components.Pages.Project
 @inject ApiService ApiService
 @inject IJSRuntime JSRuntime
+@inject BrowserTimeProvider TimeProvider
 
 <Modal @ref="Modal" Title="Connection Strings" Size="ModalSize.Large" OnShowing="OnModalShowing" OnHidden="OnModalHidden">
     <BodyTemplate>
@@ -37,7 +38,7 @@
                 <div class="form-group col-12 hover-container">
                     <div class="form-label">Connection String</div>
                     <div class="text-end" style="height: 0;">
-                        <button class="btn btn-clipboard hover-opacity fs-4 mt-2 me-3"
+                        <button class="btn btn-icon hover-opacity fs-4 mt-2 me-3"
                                 @onclick="@(() => CopyToClipboard(SelectedConnectionStringDataObject!.ConnectionString, "Connection String"))">
                             <i class="bi bi-clipboard-fill"></i>
                         </button>
@@ -49,7 +50,7 @@
                 <div class="form-group col-12 hover-container">
                     <div class="form-label">Example</div>
                     <div class="text-end" style="height: 0;">
-                        <button class="btn btn-clipboard hover-opacity fs-4 mt-2 me-3"
+                        <button class="btn btn-icon hover-opacity fs-4 mt-2 me-3"
                                 @onclick="@(() => CopyToClipboard(SelectedConnectionStringDataObject!.Example, "Example"))">
                             <i class="bi bi-clipboard-fill"></i>
                         </button>
@@ -166,7 +167,7 @@
         {
             Type = ToastType.Success,
             Title = "Copy Success",
-            HelpText = $"{DateTime.Now}",
+            HelpText = TimeProvider.GetLocalNow().ToString("f"),
             Message = $"The {title} was succesfully copied to the clipboard.",
         });
     }

@@ -1,0 +1,28 @@
+﻿<div class="border-bottom bg-body py-2">
+    <div class="container-fluid d-flex justify-content-between">
+        <div class="d-flex align-items-center">
+            <button class="navbar-toggler border-0 p-0 me-3 fs-4 d-block d-md-none" @onclick="ToggleNavigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <h2 class="m-0">@Title</h2>
+        </div>
+        <div class="ms-auto d-flex align-items-center text-nowrap">
+            @ChildContent
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Toolbar";
+    [Parameter] public EventCallback OnNavToggle { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private async Task ToggleNavigation()
+    {
+        if (OnNavToggle.HasDelegate)
+        {
+            await OnNavToggle.InvokeAsync();
+        }
+    }
+}

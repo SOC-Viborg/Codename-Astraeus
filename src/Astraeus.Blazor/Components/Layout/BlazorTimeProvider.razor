@@ -1,0 +1,20 @@
+﻿@inject BrowserTimeProvider TimeProvider
+@inject IJSRuntime JS
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !TimeProvider.IsLocalTimeZoneSet)
+        {
+            try
+            {
+                var timeZoneId = await JS.InvokeAsync<string>("getBrowserTimeZone");
+                TimeProvider.SetBrowserTimeZone(timeZoneId);
+            }
+            catch (JSException)
+            {
+                // Fallback if JS fails or circuit disconnects
+            }
+        }
+    }
+}
