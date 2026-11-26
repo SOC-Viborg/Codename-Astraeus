@@ -29,6 +29,12 @@
             </NavLink>
         </li>
         <li class="nav-item">
+            <NavLink class="nav-link" href="@($"/project/{Codename}/tablesnew")" Match="NavLinkMatch.All">
+                <i class="bi bi-table"></i>
+                <span class="d-inline">New Tables Test</span>
+            </NavLink>
+        </li>
+        <li class="nav-item">
             <NavLink class="nav-link" href="@($"/project/{Codename}/databases")" Match="NavLinkMatch.All">
                 <i class="bi bi-database-fill"></i>
                 <span class="d-inline">Databases</span>
@@ -109,6 +115,7 @@
         PageComponent = SubPage?.ToLower() switch
         {
             "tables" => typeof(TablesPage),
+            "tablesnew" => typeof(TablesNew.TablesNewPage),
             "databases" => typeof(DatabasesPage),
             "users" => typeof(DbUsersPage),
             "settings" => typeof(SettingsPage),
@@ -119,6 +126,7 @@
         Title = SubPage?.ToLower() switch
         {
             "tables" => "Tables",
+            "tablesnew" => "New Tables Test",
             "databases" => "Databases",
             "users" => "Users",
             "settings" => "Settings",
