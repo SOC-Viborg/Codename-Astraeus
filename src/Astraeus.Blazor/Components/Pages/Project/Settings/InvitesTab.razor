@@ -1,6 +1,7 @@
 ﻿@inject ApiService ApiService
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JSRuntime
+@inject BrowserTimeProvider TimeProvider
 
 <div class="d-flex justify-content-end mb-3">
     <button class="btn btn-secondary" @onclick="CreateInvitation">
@@ -70,7 +71,7 @@
             {
                 Type = ToastType.Success,
                 Title = "Invite Created",
-                HelpText = $"{DateTime.Now}",
+                HelpText = TimeProvider.GetLocalNow().ToString("f"),
                 Message = "A new Invitation link has been created.",
             });
         }
@@ -88,7 +89,7 @@
             {
                 Type = ToastType.Warning,
                 Title = "Invite Revoked",
-                HelpText = $"{DateTime.Now}",
+                HelpText = TimeProvider.GetLocalNow().ToString("f"),
                 Message = "The Invitation link was succesfully revoked.",
             });
         }
@@ -103,7 +104,7 @@
         {
             Type = ToastType.Success,
             Title = "Copy Success",
-            HelpText = $"{DateTime.Now}",
+            HelpText = TimeProvider.GetLocalNow().ToString("f"),
             Message = "The Invitation link was succesfully copied to the clipboard.",
         });
     }

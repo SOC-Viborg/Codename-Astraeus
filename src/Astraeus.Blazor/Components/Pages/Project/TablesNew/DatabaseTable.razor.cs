@@ -1,0 +1,124 @@
+﻿using Astraeus.Blazor.Components.Modules;
+using Astraeus.Blazor.Services;
+using Astraeus.Shared.Dtos.Requests;
+using Astraeus.Shared.Dtos.Responses;
+using BlazorBootstrap;
+using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
+
+namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
+{
+    public partial class DatabaseTable
+    {
+        [Inject] protected ApiService ApiService { get; set; } = default!;
+        [Inject] protected ToastService ToastService { get; set; } = default!;
+        [Inject] protected IJSRuntime JSRuntime { get; set; } = default!;
+        [Inject] protected BrowserTimeProvider TimeProvider { get; set; } = default!;
+
+        [Parameter] public Guid ProjectId { get; set; }
+        [Parameter] public Guid DatabaseId { get; set; }
+        [Parameter] public string TableName { get; set; } = default!;
+        [Parameter] public EventCallback OnNavToggle { get; set; }
+
+        public TableStructureResult? TableStructure { get; set; }
+        public TableContentResult? TableContent { get; set; }
+        private ContextMenu contextMenu = default!;
+
+        private ElementReference? tableContainer;
+        private IJSObjectReference? jsModule;
+        private bool markedForUpdate = false;
+
+        private readonly TableFilterRequest filterRequest = new()
+        {
+            Take = 10,
+            Skip = 0
+        };
+        private int CurrentPageNumber => (filterRequest.Skip ?? 0) + 1;
+        private int TotalPages = 1;
+
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            if (firstRender)
+            {
+                jsModule = await JSRuntime.InvokeAsync<IJSObjectReference>(
+                "import",
+                "./Components/Pages/Project/TablesNew/DatabaseTable.razor.js");
+            }
+            if (markedForUpdate)
+            {
+                await jsModule!.InvokeVoidAsync(
+                    "initialize",
+                    tableContainer);
+                markedForUpdate = false;
+            }
+        }
+
+        protected override async Task OnParametersSetAsync()
+        {
+            TableStructure = null;
+            TableContent = null;
+            filterRequest.Skip = 0;
+            await InvokeAsync(StateHasChanged);
+
+            var tableStructureResponse = await ApiService.GetTableStructure(ProjectId, DatabaseId, TableName);
+            if (tableStructureResponse.Success)
+            {
+                TableStructure = tableStructureResponse.Data;
+
+                var tableCountResponse = await ApiService.GetTableCount(ProjectId, DatabaseId, TableName, filterRequest);
+                if (tableCountResponse.Success)
+                {
+                    TotalPages = (int)Math.Ceiling((double)tableCountResponse.Data / (filterRequest.Take ?? 1));
+
+                    var tableContentResponse = await ApiService.GetTableContent(ProjectId, DatabaseId, TableName, filterRequest);
+                    if (tableContentResponse.Success)
+                    {
+                        TableContent = tableContentResponse.Data;
+                        markedForUpdate = true;
+                    }
+                }
+            }
+        }
+
+        private async Task OnPageChangedAsync(int newPageNumber)
+        {
+            await OnParametersSetAsync();
+            filterRequest.Skip = newPageNumber - 1;
+        }
+
+        private async Task OnTakeChanged(int? take)
+        {
+            take = Math.Max(1, take ?? 1);
+            filterRequest.Take = take;
+            await OnParametersSetAsync();
+        }
+
+        private async Task ShowRowEdit(TableRow row)
+        {
+            // await RowEdit.ShowAsync(row);
+        }
+
+        private async Task CopyToClipboard(string text, string Message)
+        {
+            await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", text);
+            ToastService.Notify(new ToastMessage
+            {
+                Type = ToastType.Success,
+                Title = "Copy Success",
+                HelpText = TimeProvider.GetLocalNow().ToString("f"),
+                Content = new RenderFragment(builder =>
+                {
+                    builder.AddMarkupContent(1, Message);
+                })
+            });
+        }
+
+        private async Task ToggleNavigation()
+        {
+            if (OnNavToggle.HasDelegate)
+            {
+                await OnNavToggle.InvokeAsync();
+            }
+        }
+    }
+}

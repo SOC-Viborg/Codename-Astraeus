@@ -108,7 +108,8 @@
     {
         PageComponent = SubPage?.ToLower() switch
         {
-            "tables" => typeof(TablesPage),
+            // "tables" => typeof(TablesPage),
+            "tables" => typeof(TablesNew.TablesNewPage),
             "databases" => typeof(DatabasesPage),
             "users" => typeof(DbUsersPage),
             "settings" => typeof(SettingsPage),

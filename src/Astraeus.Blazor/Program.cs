@@ -1,5 +1,6 @@
 using Astraeus.Blazor.Components;
 using Astraeus.Blazor.Extensions;
+using Astraeus.Blazor.Services;
 using Microsoft.AspNetCore.HttpOverrides;
 
 namespace Astraeus.Blazor
@@ -23,6 +24,8 @@ namespace Astraeus.Blazor
             builder.Services.AddApiService(builder.Configuration);
 
             builder.Services.AddBlazorBootstrap();
+
+            builder.Services.AddScoped<BrowserTimeProvider>();
 
             var app = builder.Build();
 

@@ -130,6 +130,18 @@ namespace Astraeus.Blazor.Services
             return await GetAsync<TableStructureResult>($"Database/{projectId}/{databaseId}/{tableName}/Structure");
         }
 
+        public async Task<ApiResponse<int>> GetTableCount(Guid projectId, Guid databaseId, string tableName, TableFilterRequest? filterRequest = null)
+        {
+            filterRequest ??= new TableFilterRequest();
+            return await PostAsync<int>($"Database/{projectId}/{databaseId}/{tableName}/Count", filterRequest);
+        }
+
+        public async Task<ApiResponse<TableContentResult>> GetTableContent(Guid projectId, Guid databaseId, string tableName, TableFilterRequest? filterRequest = null)
+        {
+            filterRequest ??= new TableFilterRequest();
+            return await PostAsync<TableContentResult>($"Database/{projectId}/{databaseId}/{tableName}/Content", filterRequest);
+        }
+
         public async Task<ApiResponse<ConnectionStringsResponse>> GetProjectConnectionStrings(Guid projectId, Guid databaseId)
         {
             return await GetAsync<ConnectionStringsResponse>($"Project/{projectId}/ConnectionStrings/{databaseId}");

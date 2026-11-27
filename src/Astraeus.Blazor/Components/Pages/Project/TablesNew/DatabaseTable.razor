@@ -1,0 +1,112 @@
+﻿<Toolbar Title="@TableName" OnNavToggle="ToggleNavigation">
+    <div class="col-auto">
+        <Pagination ActivePageNumber="@CurrentPageNumber"
+                    TotalPages="@TotalPages"
+                    DisplayPages="3"
+                    Class="m-0"
+                    FirstLinkIcon="IconName.ChevronDoubleLeft"
+                    PreviousLinkIcon="IconName.ChevronLeft"
+                    NextLinkIcon="IconName.ChevronRight"
+                    LastLinkIcon="IconName.ChevronDoubleRight"
+                    PageChanged="OnPageChangedAsync" />
+    </div>
+    <div class="col-auto d-flex">
+        <InputSelect class="form-select me-3" TValue="int?" ValueExpression="() => filterRequest.Take" ValueChanged="OnTakeChanged">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+        </InputSelect>
+        <button class="btn btn-icon fs-4">
+            <i class="bi bi-plus-square"></i>
+        </button>
+    </div>
+</Toolbar>
+
+@if (TableStructure is not null && TableContent is not null)
+{
+    <div class="table-responsive flex-fill d-flex flex-column">
+
+        <table @ref="tableContainer" class="table table-bordered database-table no-select m-0">
+            <thead>
+                <tr>
+                    @foreach (var column in TableStructure.Columns)
+                    {
+                        <th>
+                            <div class="resize-header">
+
+                                <span>
+                                    @column.ColumnName
+                                </span>
+
+                                @if (TableStructure.Columns.Last() != column)
+                                {
+                                    <span class="resize-handle"></span>
+                                }
+
+                            </div>
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (TableContent.Rows.Count == 0)
+                {
+                    <ContextTrigger ContextMenu="contextMenu" ElementType="tr">
+                        <ChildContent>
+                            <td colspan="@(TableStructure.Columns.Count + 1)" class="text-center fst-italic text-secondary">No rows found.</td>
+                        </ChildContent>
+                        <MenuTemplate>
+                            <ContextItem>
+                                Add row
+                            </ContextItem>
+                        </MenuTemplate>
+                    </ContextTrigger>
+                }
+                else
+                {
+                    @foreach (var row in TableContent.Rows)
+                    {
+                        <tr>
+                            @foreach (var entry in row.Entries)
+                            {
+                                <ContextTrigger ContextMenu="contextMenu" ElementType="td" Class="td-hover cursor-text">
+                                    <ChildContent>
+                                        @entry.Value
+                                    </ChildContent>
+                                    <MenuTemplate>
+                                        <ContextItem OnClick='() => CopyToClipboard($"{entry.Value}", $"<div>The value: <strong>{entry.ColumnName}</strong></div><div>Was succesfully copied to the clipboard.</div>")'>
+                                            Copy Value
+                                        </ContextItem>
+                                        <ContextDivider />
+                                        <ContextItem OnClick="() => ShowRowEdit(row)">
+                                            Edit row
+                                        </ContextItem>
+                                        <ContextItem>
+                                            Add row
+                                        </ContextItem>
+                                        <ContextDivider />
+                                        <ContextItem Class="text-danger">
+                                            Remove row
+                                        </ContextItem>
+                                    </MenuTemplate>
+                                </ContextTrigger>
+                            }
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+
+        <ContextTrigger ContextMenu="contextMenu" Class="flex-fill w-100">
+            <MenuTemplate>
+                <ContextItem>
+                    Add row
+                </ContextItem>
+            </MenuTemplate>
+        </ContextTrigger>
+
+    </div>
+}
+
+<ContextMenu @ref="contextMenu" />

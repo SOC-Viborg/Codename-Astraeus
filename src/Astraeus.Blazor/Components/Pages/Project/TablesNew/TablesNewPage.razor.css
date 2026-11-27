@@ -1,0 +1,16 @@
+﻿/*.table-sidebar {
+    width: 200px;
+}*/
+
+@media (min-width: 768px) {
+    .table-sidebar {
+        width: 200px;
+        /*padding: 1rem;*/
+        border-right: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color) !important;
+    }
+}
+
+::deep .list-group-item.active {
+    background-color: #6c757d;
+    border-color: #6c757d;
+}

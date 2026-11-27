@@ -1,0 +1,141 @@
+﻿<!-- INNER SIDEBAR -->
+<div class="database-sidebar d-flex flex-column flex-shrink-0 overflow-auto bg-body table-sidebar">
+  
+    <OffcanvasResponsive @ref="sidebarOffcanvas" Title="Tables" Placement="Placement.Start" BreakPoint="BreakPoint.MD" Class="h-100" BodyCssClass="h-100 p-0">
+        <BodyTemplate>
+            @if (loading)
+            {
+                <div class="d-flex flex-column h-100 w-100 justify-content-center align-items-center">
+                    <div class="spinner-border mb-2" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <strong role="status">Loading...</strong>
+                </div>
+            }
+            else
+            {
+                <div class="w-100">
+                    <div class="p-3">
+                        <p class="fw-bold pb-1 m-0">Database:</p>
+                        <InputSelect class="form-select" TValue="string" ValueExpression="() => SelectedDatabaseId" ValueChanged="OnDatabaseChanged">
+                            @foreach (var db in Databases)
+                            {
+                                <option value="@db.Id.ToString()">@db.Name</option>
+                            }
+                        </InputSelect>
+                    </div>
+
+                    <p class="fw-bold px-3 pb-1 m-0">Tables:</p>
+
+                    <ul class="list-group list-group-flush border-top border-bottom">
+                        @if (DbTables.Count == 0)
+                        {
+                            <ContextTrigger Class="list-group-item fst-italic text-secondary no-select" ContextMenu="contextMenu" ElementType="li">
+                                <ChildContent>
+                                    No tables found.
+                                </ChildContent>
+                                <MenuTemplate>
+                                    <ContextItem>
+                                        Add table
+                                    </ContextItem>
+                                </MenuTemplate>
+                            </ContextTrigger>
+                        }
+                        else
+                        {
+                            @foreach (var table in DbTables)
+                            {
+                                var className = "list-group-item list-group-item-action text-truncate cursor-pointer no-select" + (SelectedTableName == table ? " active" : "");
+                                <ContextTrigger Class="@className" ContextMenu="contextMenu" ElementType="li" @onclick="() => OnTableSelected(table)">
+                                    <ChildContent>
+                                        @table
+                                    </ChildContent>
+                                    <MenuTemplate>
+                                        <ContextItem OnClick="() => ShowStructureModal(table)">
+                                            Table structure
+                                        </ContextItem>
+                                        <ContextDivider />
+                                        <ContextItem>
+                                            Add table
+                                        </ContextItem>
+                                        <ContextDivider />
+                                        <ContextItem Class="text-danger">
+                                            Remove table
+                                        </ContextItem>
+                                    </MenuTemplate>
+                                </ContextTrigger>
+                            }
+                        }
+                    </ul>
+
+                    <div class="p-3">
+                        <p class="fw-bold pb-1 m-0">SQL: [NYI]</p>
+                        <button class="btn btn-outline-secondary w-100" disabled>Run query</button>
+                    </div>
+
+                </div>
+            }
+        </BodyTemplate>
+    </OffcanvasResponsive>
+
+</div> 
+
+<!-- INNER CONTENT -->
+<div class="flex-fill overflow-hidden">
+    <div class="h-100 d-flex flex-column">
+
+        @* <div class="border-bottom bg-body py-2">
+            <div class="container-fluid d-flex justify-content-between">
+                <div class="d-flex align-items-center">
+                    <button class="navbar-toggler border-0 p-0 me-3 fs-4 d-block d-md-none" @onclick="ShowSidebarOffcanvas">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    @if (SelectedTableName is not null)
+                    {
+                        <h2>@SelectedTableName</h2>
+                    }
+                    else
+                    {
+                        <h2>No table selected</h2>
+                    }
+                </div>
+                <div class="ms-auto d-flex align-items-center">
+                    @if (SelectedTableName is not null)
+                    {
+                        <select class="form-select">
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50" selected>50</option>
+                            <option value="100">100</option>
+                        </select>
+                    }
+                </div>
+            </div>
+        </div> *@
+
+        @if (SelectedTableName is null)
+        {
+            <Toolbar Title="No table selected" OnNavToggle="ShowSidebarOffcanvas" />
+        }
+
+        @if (loading)
+        {
+            <div class="d-flex flex-column h-100 justify-content-center align-items-center">
+                <div class="spinner-border mb-2" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <strong role="status">Loading...</strong>
+            </div>
+        }
+        else if (SelectedTableName is not null)
+        {
+            <DatabaseTable ProjectId="Project.Id" DatabaseId="Guid.Parse(SelectedDatabaseId)" TableName="@SelectedTableName" OnNavToggle="ShowSidebarOffcanvas" />
+        }
+
+    </div>
+
+    
+</div> 
+
+<ContextMenu @ref="contextMenu" />
+<StructureModal @ref="StructureModal" />
