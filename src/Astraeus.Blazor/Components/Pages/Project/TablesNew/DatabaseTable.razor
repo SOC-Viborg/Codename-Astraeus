@@ -1,32 +1,36 @@
 ﻿<Toolbar Title="@TableName" OnNavToggle="ToggleNavigation">
-    <span class="d-flex align-items-center me-3">
-        <button class="btn btn-icon fs-4" disabled>
-            <i class="bi bi-caret-left-fill"></i>
+    <div class="col-auto">
+        <Pagination ActivePageNumber="@CurrentPageNumber"
+                    TotalPages="@TotalPages"
+                    DisplayPages="3"
+                    Class="m-0"
+                    FirstLinkIcon="IconName.ChevronDoubleLeft"
+                    PreviousLinkIcon="IconName.ChevronLeft"
+                    NextLinkIcon="IconName.ChevronRight"
+                    LastLinkIcon="IconName.ChevronDoubleRight"
+                    PageChanged="OnPageChangedAsync" />
+    </div>
+    <div class="col-auto d-flex">
+        <InputSelect class="form-select me-3" TValue="int?" ValueExpression="() => filterRequest.Take" ValueChanged="OnTakeChanged">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+        </InputSelect>
+        <button class="btn btn-icon fs-4">
+            <i class="bi bi-plus-square"></i>
         </button>
-        <span class="fs-5 fw-bold">1</span>
-        <button class="btn btn-icon fs-4" disabled>
-            <i class="bi bi-caret-right-fill"></i>
-        </button>
-    </span>
-    <select class="form-select me-3">
-        <option value="10">10</option>
-        <option value="25">25</option>
-        <option value="50" selected>50</option>
-        <option value="100">100</option>
-    </select>
-    <button class="btn btn-icon fs-4">
-        <i class="bi bi-plus-square"></i>
-    </button>
+    </div>
 </Toolbar>
 
-@if (tableStructure is not null && tableContent is not null)
+@if (TableStructure is not null && TableContent is not null)
 {
     <div class="table-responsive flex-fill d-flex flex-column">
 
         <table @ref="tableContainer" class="table table-bordered database-table no-select m-0">
             <thead>
                 <tr>
-                    @foreach (var column in tableStructure.Columns)
+                    @foreach (var column in TableStructure.Columns)
                     {
                         <th>
                             <div class="resize-header">
@@ -35,7 +39,7 @@
                                     @column.ColumnName
                                 </span>
 
-                                @if (tableStructure.Columns.Last() != column)
+                                @if (TableStructure.Columns.Last() != column)
                                 {
                                     <span class="resize-handle"></span>
                                 }
@@ -46,11 +50,11 @@
                 </tr>
             </thead>
             <tbody>
-                @if (tableContent.Rows.Count == 0)
+                @if (TableContent.Rows.Count == 0)
                 {
                     <ContextTrigger ContextMenu="contextMenu" ElementType="tr">
                         <ChildContent>
-                            <td colspan="@(tableStructure.Columns.Count + 1)" class="text-center fst-italic text-secondary">No rows found.</td>
+                            <td colspan="@(TableStructure.Columns.Count + 1)" class="text-center fst-italic text-secondary">No rows found.</td>
                         </ChildContent>
                         <MenuTemplate>
                             <ContextItem>
@@ -61,12 +65,11 @@
                 }
                 else
                 {
-                    @foreach (var row in tableContent.Rows)
+                    @foreach (var row in TableContent.Rows)
                     {
                         <tr>
                             @foreach (var entry in row.Entries)
                             {
-                                @* <td class="td-hover cursor-text">@entry.Value</td> *@
                                 <ContextTrigger ContextMenu="contextMenu" ElementType="td" Class="td-hover cursor-text">
                                     <ChildContent>
                                         @entry.Value
@@ -107,86 +110,3 @@
 }
 
 <ContextMenu @ref="contextMenu" />
-
-@code {
-    [Parameter] public Guid ProjectId { get; set; }
-    [Parameter] public Guid DatabaseId { get; set; }
-    [Parameter] public string TableName { get; set; } = default!;
-    [Parameter] public EventCallback OnNavToggle { get; set; }
-
-    public TableStructureResult? tableStructure { get; set; }
-    public TableContentResult? tableContent { get; set; }
-
-    [Inject] protected ApiService ApiService { get; set; } = default!;
-    [Inject] protected ToastService ToastService { get; set; } = default!;
-    [Inject] protected IJSRuntime JSRuntime { get; set; } = default!;
-    [Inject] protected BrowserTimeProvider TimeProvider { get; set; } = default!;
-
-    private ContextMenu contextMenu = default!;
-
-    private ElementReference? tableContainer;
-    private IJSObjectReference? jsModule;
-    private int jsAction = 0;
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            jsModule = await JSRuntime.InvokeAsync<IJSObjectReference>(
-            "import",
-            "./Components/Pages/Project/TablesNew/DatabaseTable.razor.js");
-        }
-        if (jsAction == 1)
-        {
-            await jsModule!.InvokeVoidAsync(
-                "initialize",
-                tableContainer);
-            jsAction = 0;
-        }
-    }
-
-    protected override async Task OnParametersSetAsync()
-    {
-        tableStructure = null;
-        tableContent = null;
-        await InvokeAsync(StateHasChanged);
-
-        var tableStructureResponse = await ApiService.GetTableStructure(ProjectId, DatabaseId, TableName);
-        if (tableStructureResponse.Success)
-        {
-            tableStructure = tableStructureResponse.Data;
-
-            var tableContentResponse = await ApiService.GetTableContent(ProjectId, DatabaseId, TableName);
-            if (tableContentResponse.Success)
-            {
-                tableContent = tableContentResponse.Data;
-                jsAction = 1;
-            }
-        }
-    }
-
-    private async Task ShowRowEdit(TableRow row)
-    {
-        // await RowEdit.ShowAsync(row);
-    }
-
-    private async Task CopyToClipboard(string text, string Message)
-    {
-        await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", text);
-        ToastService.Notify(new ToastMessage
-        {
-            Type = ToastType.Success,
-            Title = "Copy Success",
-            HelpText = TimeProvider.GetLocalNow().ToString("f"),
-            Content = @<div>@((MarkupString)Message)</div>
-        });
-    }
-
-    private async Task ToggleNavigation()
-    {
-        if (OnNavToggle.HasDelegate)
-        {
-            await OnNavToggle.InvokeAsync();
-        }
-    }
-}
