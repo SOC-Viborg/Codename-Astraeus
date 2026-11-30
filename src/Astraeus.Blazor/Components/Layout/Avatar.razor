@@ -1,0 +1,35 @@
+﻿<AuthorizeView>
+    <Authorized>
+        @{
+            var picture = context.User.Claims.FirstOrDefault(c => c.Type == "picture")?.Value;
+            var givenName = context.User.Claims.FirstOrDefault(c => c.Type == "name")?.Value;
+
+            if (picture is not null)
+            {
+                <img src="@picture" height="32" width="32" class="avatar-img rounded-circle shadow-4" onerror="this.onerror=null; this.src='@GenerateAvatarDataUri(givenName)'">
+            }
+            else
+            {
+                <img src="@GenerateAvatarDataUri(givenName)" height="32" width="32" class="avatar-img rounded-circle shadow-4">
+            }
+        }
+    </Authorized>
+</AuthorizeView>
+
+@code {
+    private string GenerateAvatarDataUri(string? name)
+    {
+        string initials = "?";
+
+        if (!string.IsNullOrWhiteSpace(name))
+        {
+            string[] parts = name.Trim().Split(new[] { ' ', '\t', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
+
+            initials = parts.Length == 1
+                ? char.ToUpperInvariant(parts[0][0]).ToString()
+                : $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[^1][0])}";
+        }
+
+        return AvatarSvgGenerator.GenerateAvatarDataUri(initials);
+    }
+}
