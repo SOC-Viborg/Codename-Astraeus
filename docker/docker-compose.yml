@@ -13,6 +13,7 @@ services:
       - Security__MasterKey=${SECURITY_MASTERKEY}
       - Security__HashPepper=${SECURITY_HASHPEPPER}
       - OIDC__Authority=${OIDC_AUTHORITY}
+      - Authorization__AdminGroups__0=${AUTH_ADMIN_GROUPS:-Astraeus Admin}
       - Network__DockerHost=host.docker.internal
       - Network__Hostname=${HOSTNAME}
     ports:
@@ -50,6 +51,7 @@ services:
       - Authentication__Schemes__MicrosoftOidc__Scope__1=profile
       - Authentication__Schemes__MicrosoftOidc__Scope__2=email
       - Authentication__Schemes__MicrosoftOidc__Scope__3=offline_access
+      - Authorization__AdminGroups__0=${AUTH_ADMIN_GROUPS:-Astraeus Admin}
       # Api URL configuration for the Blazor frontend to communicate with the API service 
       - ApiUri=${API_URI:-http://api:8080}
     ports:
