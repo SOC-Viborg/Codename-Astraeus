@@ -831,3 +831,8 @@ i.bi-synthwave,
                 color: #00f0ff;
                 filter: drop-shadow(0 0 5px rgba(0, 240, 255, 0.65));
             }
+
+        [data-bs-theme=synthwave] .navbar-nav .nav-link:hover .avatar-img,
+        [data-bs-theme=synthwave] .navbar-nav .nav-link.show .avatar-img {
+            box-shadow: 0 0 0 .08rem var(--bs-nav-link-hover-color), 0 0 6px rgba(0, 240, 255, 0.9), 0 0 16px rgba(0, 240, 255, 0.6);
+        }

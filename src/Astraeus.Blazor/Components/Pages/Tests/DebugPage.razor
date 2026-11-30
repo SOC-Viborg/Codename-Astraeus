@@ -8,17 +8,19 @@
         <div class="container py-3">
             <div class="card">
                 <h1 class="card-header border-0">@Title</h1>
-                <ul class="card-header nav nav-tabs py-0 px-3">
-                    <li class="nav-item">
-                        <a class="nav-link @GetActiveCssClass(null)" aria-current="page" href="/debug">Claims</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link @GetActiveCssClass("components")" aria-current="page" href="/debug/components">Components</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link @GetActiveCssClass("table")" aria-current="page" href="/debug/table">Table</a>
-                    </li>
-                </ul>
+                <div class="card-header border-0 p-0">
+                    <ul class="nav nav-tabs py-0 px-3">
+                        <li class="nav-item">
+                            <a class="nav-link @GetActiveCssClass(null)" aria-current="page" href="/debug">Claims</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @GetActiveCssClass("components")" aria-current="page" href="/debug/components">Components</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @GetActiveCssClass("table")" aria-current="page" href="/debug/table">Table</a>
+                        </li>
+                    </ul>
+                </div>
                 <div class="card-body">
                     <DynamicComponent Type="PageComponent" />
                 </div>
