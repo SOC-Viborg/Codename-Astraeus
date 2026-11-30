@@ -49,8 +49,6 @@ namespace Astraeus.Blazor.Extensions
 
             services.AddMemoryCache();
 
-            //services.AddScoped<ServerSideTokenStore>();
-
             services.AddOpenIdConnectAccessTokenManagement()
                 .AddBlazorServerAccessTokenManagement<ServerSideTokenStore>();
 
@@ -58,6 +56,21 @@ namespace Astraeus.Blazor.Extensions
             services.AddTransient<OidcEvents>();
 
             services.AddAuthorization();
+
+            var adminGroups = configuration
+                .GetSection("Authorization:AdminGroups")
+                .Get<string[]>() ?? [];
+
+            services.AddAuthorizationBuilder()
+                .AddPolicy("AdminOnly", policy =>
+                {
+                    policy.RequireAuthenticatedUser();
+
+                    if (adminGroups.Length > 0)
+                        policy.RequireRole(adminGroups);
+                    else
+                        policy.RequireAssertion(_ => false);
+                });
 
             services.AddCascadingAuthenticationState();
 
