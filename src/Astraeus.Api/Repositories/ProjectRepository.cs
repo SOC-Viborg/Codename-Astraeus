@@ -30,6 +30,7 @@ namespace Astraeus.Api.Repositories
                 .Include(p => p.Databases)
                 .ThenInclude(d => d.DbUser)
                 .Include(p => p.Container)
+                .Include(p => p.Owner)
                 .FirstOrDefaultAsync(p => p.Id == projectId);
         }
 
@@ -39,6 +40,7 @@ namespace Astraeus.Api.Repositories
                 .Include(p => p.Databases)
                 .ThenInclude(d => d.DbUser)
                 .Include(p => p.Container)
+                .Include(p => p.Owner)
                 .FirstOrDefaultAsync(p => p.CodeName == codename);
         }
 
@@ -58,6 +60,7 @@ namespace Astraeus.Api.Repositories
         {
             return await dbContext.Projects
                 .Where(p => p.Permissions.Any(per => per.UserId == userId))
+                .Include(p => p.Owner)
                 .ToListAsync();
         }
 

@@ -7,7 +7,7 @@ namespace Astraeus.Blazor.Helpers
     {
         public static string GenerateAvatarDataUri(
             string initials,
-            string backgroundColor = "#68bf37",
+            string backgroundColor = "#A0A0A0",
             string textColor = "#fff",
             int size = 64,
             int fontSize = 28,
