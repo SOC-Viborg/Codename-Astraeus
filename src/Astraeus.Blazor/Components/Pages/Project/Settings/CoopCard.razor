@@ -1,7 +1,24 @@
 ﻿@inject ApiService ApiService
 
 <div class="card shadow mb-3">
-    <h1 class="card-header border-bottom-0">Cooperation</h1>
+    <div class="card-header border-0">
+        <div class="row g-1 justify-content-between">
+            <div class="col">
+                <h1 class="mb-0">Cooperation</h1>
+            </div>
+            <div class="col-auto">
+                <span class="fw-bold fst-italic">
+                    <span class="text-nowrap">Project owner:</span>
+                    <span class="text-nowrap">@Project.OwnerName</span>
+                </span>
+            </div>
+            <div class="col-12">
+                <small class="text-body-secondary">
+                    Manage user access, permissions, and invitations for this project. You can manage members and their permissions, and create and manage invitations.
+                </small>
+            </div>
+        </div>
+    </div>
     <div class="card-header p-0 border-bottom-0">
         <ul class="nav nav-tabs px-3">
             @foreach (var tab in Enum.GetValues<Tab>())

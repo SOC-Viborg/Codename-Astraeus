@@ -1,0 +1,26 @@
+﻿<AuthorizeView Policy="AdminOnly">
+    <Authorized>
+        <div class="card-header border-0">
+            @ChildContent
+        </div>
+        <div class="card-header border-0 p-0">
+            <ul class="nav nav-tabs py-0 px-3">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="/projects">User</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link disabled" aria-current="page" href="/projects/admin">Admin</a>
+                </li>
+            </ul>
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        <div class="card-header">
+            @ChildContent
+        </div>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

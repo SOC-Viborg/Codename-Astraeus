@@ -90,7 +90,7 @@ namespace Astraeus.Api.Services
             //var signedInUser = await accountService.GetSignedInUser();
             var projects = await projectRepository.GetProjectsByOwnerId(userContext.UserId);
 
-            return projects.Select(p => new ProjectResponse(p.Id, p.CodeName, p.Name, p.CreatedAt, ProjectPermissionType.Admin)).ToList();
+            return projects.Select(p => new ProjectResponse(p.Id, p.CodeName, p.Name, p.Owner?.DisplayName ?? "This project has no owner", p.CreatedAt, ProjectPermissionType.Admin)).ToList();
         }
 
         public async Task<List<ProjectResponse>> GetProjectsWithAccess()
@@ -102,7 +102,7 @@ namespace Astraeus.Api.Services
                 var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId);
                 if (permissionType.HasValue)
                 {
-                    projectResponses.Add(new ProjectResponse(project.Id, project.CodeName, project.Name, project.CreatedAt, permissionType.Value));
+                    projectResponses.Add(new ProjectResponse(project.Id, project.CodeName, project.Name, project.Owner?.DisplayName ?? "This project has no owner", project.CreatedAt, permissionType.Value));
                 }
             }
             return projectResponses;
@@ -127,7 +127,7 @@ namespace Astraeus.Api.Services
             var permissionType = await permissionService.GetUserPermissionTypeForProject(project, userContext.UserId)
                 ?? throw new KeyNotFoundException($"Project with ID or codename '{projectId}' not found.");
 
-            return new ProjectResponse(project.Id, project.CodeName, project.Name, project.CreatedAt, permissionType);
+            return new ProjectResponse(project.Id, project.CodeName, project.Name, project.Owner?.DisplayName ?? "This project has no owner", project.CreatedAt, permissionType);
         }
 
         public async Task<UserResponse?> GetProjectOwner(Guid projectId)

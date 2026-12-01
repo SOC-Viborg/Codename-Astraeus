@@ -14,7 +14,7 @@
                     </div>
                 </div>
                 <div class="form-group col-12">
-                    <label for="databaseCreateUser" class="form-label">Database</label>
+                    <label for="databaseCreateUser" class="form-label">Database user</label>
                     <InputSelect class="form-select" id="databaseCreateUser" TValue="string" ValueExpression="() => selectedUserId" ValueChanged="OnUserChanged">
                         @foreach (var user in _dbUsers)
                         {
