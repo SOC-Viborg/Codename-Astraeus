@@ -65,12 +65,16 @@
                 }
                 else
                 {
+                    int entryIndex = 0;
                     @foreach (var row in TableContent.Rows)
                     {
                         <tr>
                             @foreach (var entry in row.Entries)
                             {
-                                <ContextTrigger ContextMenu="contextMenu" ElementType="td" Class="td-hover cursor-text">
+                                string trId = $"dbEntry_{entryIndex}";
+                                entryIndex++;
+
+                                <ContextTrigger ContextMenu="contextMenu" ElementType="td" Class="td-hover cursor-text" id="@trId" @ondblclick="() => ShowQuickEdit(row.PrimaryKeys, entry, trId)">
                                     <ChildContent>
                                         @entry.Value
                                     </ChildContent>
@@ -79,15 +83,18 @@
                                             Copy Value
                                         </ContextItem>
                                         <ContextDivider />
+                                        <ContextItem OnClick="() => ShowQuickEdit(row.PrimaryKeys, entry, trId)">
+                                            Edit Field
+                                        </ContextItem>
                                         <ContextItem OnClick="() => ShowRowEdit(row)">
-                                            Edit row
+                                            Edit Row
                                         </ContextItem>
                                         <ContextItem>
-                                            Add row
+                                            Add Row
                                         </ContextItem>
                                         <ContextDivider />
                                         <ContextItem Class="text-danger">
-                                            Remove row
+                                            Remove Row
                                         </ContextItem>
                                     </MenuTemplate>
                                 </ContextTrigger>
@@ -110,3 +117,4 @@
 }
 
 <ContextMenu @ref="contextMenu" />
+<QuickEdit @ref="quickEdit" ProjectId="ProjectId" DatabaseId="DatabaseId" TableName="TableName" />

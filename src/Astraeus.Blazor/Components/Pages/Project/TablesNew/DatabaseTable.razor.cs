@@ -23,6 +23,7 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
         public TableStructureResult? TableStructure { get; set; }
         public TableContentResult? TableContent { get; set; }
         private ContextMenu contextMenu = default!;
+        private QuickEdit quickEdit = default!;
 
         private ElementReference? tableContainer;
         private IJSObjectReference? jsModule;
@@ -96,6 +97,16 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
         private async Task ShowRowEdit(TableRow row)
         {
             // await RowEdit.ShowAsync(row);
+        }
+
+        private async Task ShowQuickEdit(Dictionary<string, object?> primaryKeys, TableRowEntry rowEntry, string elementId)
+        {
+            var columnDefinition = TableStructure?.Columns.FirstOrDefault(c => c.ColumnName == rowEntry.ColumnName);
+
+            if (columnDefinition != null)
+            {
+                await quickEdit.ShowAsync(primaryKeys, rowEntry, columnDefinition, elementId);
+            }
         }
 
         private async Task CopyToClipboard(string text, string Message)

@@ -1,0 +1,14 @@
+﻿.quickedit-backdrop {
+    position: fixed;
+    inset: 0;
+    background: transparent;
+    z-index: 1049;
+}
+
+.quickedit-menu {
+    position: fixed;
+    z-index: 1050;
+    /*width: 100px;
+    height: 40px;
+    background: red;*/
+}

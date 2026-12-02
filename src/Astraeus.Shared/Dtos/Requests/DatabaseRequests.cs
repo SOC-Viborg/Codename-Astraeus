@@ -38,4 +38,23 @@ namespace Astraeus.Shared.Dtos.Requests
         public int? Skip { get; set; }
         public int? Take { get; set; }
     }
+
+    public class TableRowEntryUpdateRequest
+    {
+        [Required(ErrorMessage = "ProjectId is required.")]
+        public Guid ProjectId { get; set; }
+
+        [Required(ErrorMessage = "DatabaseId is required.")]
+        public Guid DatabaseId { get; set; }
+
+        [Required(ErrorMessage = "TableName is required.")]
+        public string TableName { get; set; } = default!;
+
+        public Dictionary<string, object?> PrimaryKeys { get; set; } = [];
+
+        [Required(ErrorMessage = "ColumnName is required.")]
+        public string ColumnName { get; set; } = default!;
+
+        public string Value { get; set; } = default!;
+    }
 }

@@ -2,7 +2,7 @@
 {
     public sealed record ColumnDefinition(string ColumnName, string DataType);
     public sealed record TableRowEntry(string ColumnName, object? Value);
-    public sealed record TableRow(List<TableRowEntry> Entries);
+    public sealed record TableRow(Dictionary<string, object?> PrimaryKeys, List<TableRowEntry> Entries);
     public sealed record TableContentResultOld(List<ColumnDefinition> Structure, List<TableRow> Rows);
 
     public sealed class TableStructureResult

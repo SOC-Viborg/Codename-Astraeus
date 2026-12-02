@@ -1,0 +1,108 @@
+﻿@if (_visible)
+{
+    <div class="quickedit-backdrop" @onclick="HideAsync"
+         @oncontextmenu="HideAsync"
+         @oncontextmenu:preventDefault
+         @oncontextmenu:stopPropagation></div>
+    <div class="quickedit-menu" id="@_menuId" style="top:@_yPx; left:@_xPx;">
+        <div class="card shadow">
+            <div class="card-body p-2">
+                <EditForm class="d-flex gap-2" Model="UpdateRequest" OnValidSubmit="HandleValidSubmit">
+                    <DataAnnotationsValidator />
+
+                    <input type="text" class="form-control value-input" @bind-value="UpdateRequest.Value" />
+                    @* <button type="button" class="btn btn-icon fs-4">
+                        <i class="bi bi-calendar-event"></i>
+                    </button> *@
+                    <button type="submit" class="btn btn-icon fs-4">
+                        <i class="bi bi-floppy"></i>
+                    </button>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    [Parameter] public Guid ProjectId { get; set; }
+    [Parameter] public Guid DatabaseId { get; set; }
+    [Parameter] public string TableName { get; set; } = default!;
+
+    private TableRowEntryUpdateRequest UpdateRequest = new();
+    private string? _originalValue;
+
+    private IJSObjectReference? _module;
+    private TableRowEntry? TableRowEntry { get; set; }
+    private TableColumnDefinition? TableColumnDefinition { get; set; }
+
+    private bool _visible;
+    private string _xPx = "-9999px", _yPx = "-9999px";
+    private string _menuId = $"quickEdit_{Guid.NewGuid()}";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _module = await JS.InvokeAsync<IJSObjectReference>(
+            "import", "./Components/Pages/Project/TablesNew/QuickEdit.razor.js");
+    }
+
+    public async Task ShowAsync(Dictionary<string, object?> primaryKeys, TableRowEntry rowEntry, TableColumnDefinition columnDefinition, string elementId)
+    {
+        TableRowEntry = rowEntry;
+        TableColumnDefinition = columnDefinition;
+
+        UpdateRequest = new()
+        {
+            ProjectId = ProjectId,
+            DatabaseId = DatabaseId,
+            TableName = TableName,
+            PrimaryKeys = primaryKeys,
+            ColumnName = rowEntry.ColumnName,
+            Value = $"{rowEntry.Value}"
+        };
+        _originalValue = UpdateRequest.Value;
+
+        _visible = true;
+
+        await InvokeAsync(StateHasChanged);
+        await Task.Yield();
+
+        var adjusted = await _module!.InvokeAsync<Position>(
+            "adjustPosition", $"#{_menuId}", $"#{elementId}");
+
+        _xPx = $"{(int)adjusted.x}px";
+        _yPx = $"{(int)adjusted.y}px";
+
+        await _module!.InvokeVoidAsync("focusInput", $"#{_menuId}");
+        await _module!.InvokeVoidAsync("lockScroll");
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task HideAsync()
+    {
+        _visible = false;
+        _xPx = "-9999px";
+        _yPx = "-9999px";
+        TableRowEntry = null;
+        TableColumnDefinition = null;
+        _originalValue = null;
+        UpdateRequest = new();
+
+        await _module!.InvokeVoidAsync("unlockScroll");
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (UpdateRequest.Value != _originalValue)
+        {
+            
+        }
+
+        await HideAsync();
+    }
+
+    private record Position(double x, double y);
+}

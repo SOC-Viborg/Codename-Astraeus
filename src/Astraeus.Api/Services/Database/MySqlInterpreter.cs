@@ -190,7 +190,7 @@ namespace Astraeus.Api.Services.Database
                         ));
                     }
 
-                    rows.Add(new TableRow(entries));
+                    rows.Add(new TableRow(new Dictionary<string, object?>(), entries));
                 }
             }
 
@@ -381,47 +381,91 @@ namespace Astraeus.Api.Services.Database
             var cs =
                 $"Server={network.DockerHost};Port={port};User ID={adminUsername};Password={adminPassword};Database={databaseName};";
 
-            //if (!Regex.IsMatch(tableName, "^[A-Za-z0-9_]+$"))
-            //    throw new ArgumentException("Invalid table name");
-
             if (filterSql is not null &&
                 !Regex.IsMatch(filterSql, @"^\s*WHERE\s+[A-Za-z0-9_`""'.\s=<>%-]+$"))
+            {
                 throw new ArgumentException("Invalid filter SQL");
+            }
 
             await using var conn = new MySqlConnection(cs);
             await conn.OpenAsync();
 
             var rows = new List<TableRow>();
 
-            var pagination = (skip.HasValue && take.HasValue);
+            // Hent alle PK-kolonner i korrekt rækkefølge
+            var primaryKeyColumns = new List<string>();
+
+            const string primaryKeySql = @"
+                SELECT COLUMN_NAME
+                FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
+                WHERE TABLE_SCHEMA = @database
+                    AND TABLE_NAME = @table
+                    AND CONSTRAINT_NAME = 'PRIMARY'
+                ORDER BY ORDINAL_POSITION";
+
+            await using (var pkCmd = new MySqlCommand(primaryKeySql, conn))
+            {
+                pkCmd.Parameters.AddWithValue("@database", databaseName);
+                pkCmd.Parameters.AddWithValue("@table", tableName);
+
+                await using var pkReader = await pkCmd.ExecuteReaderAsync();
+
+                while (await pkReader.ReadAsync())
+                {
+                    primaryKeyColumns.Add(pkReader.GetString(0));
+                }
+            }
+
+            var pagination = skip.HasValue && take.HasValue;
 
             var sql = pagination
                 ? $"SELECT * FROM `{tableName}` {filterSql ?? ""} LIMIT @take OFFSET @skip;"
                 : $"SELECT * FROM `{tableName}` {filterSql ?? ""};";
 
-            await using (var cmd = new MySqlCommand(sql, conn))
+            await using var cmd = new MySqlCommand(sql, conn);
+
+            if (pagination)
             {
-                if (pagination)
+                if (skip < 0 || take <= 0)
                 {
-                    if (skip < 0 || take <= 0)
-                        throw new ArgumentException("Invalid pagination values");
-
-                    cmd.Parameters.AddWithValue("@skip", skip.Value);
-                    cmd.Parameters.AddWithValue("@take", take.Value);
+                    throw new ArgumentException("Invalid pagination values");
                 }
 
-                await using var reader = await cmd.ExecuteReaderAsync();
-                while (await reader.ReadAsync())
+                cmd.Parameters.AddWithValue("@skip", skip.Value);
+                cmd.Parameters.AddWithValue("@take", take.Value);
+            }
+
+            await using var reader = await cmd.ExecuteReaderAsync();
+
+            var pkIndexes = primaryKeyColumns.ToDictionary(
+                column => column,
+                column => reader.GetOrdinal(column));
+
+            while (await reader.ReadAsync())
+            {
+                var entries = new List<TableRowEntry>();
+
+                var primaryKeys = new Dictionary<string, object?>();
+
+                foreach (var pk in pkIndexes)
                 {
-                    var entries = new List<TableRowEntry>();
-
-                    for (int i = 0; i < reader.FieldCount; i++)
-                    {
-                        entries.Add(new TableRowEntry(reader.GetName(i), reader.IsDBNull(i) ? null : reader.GetValue(i)));
-                    }
-
-                    rows.Add(new TableRow(entries));
+                    primaryKeys[pk.Key] =
+                        reader.IsDBNull(pk.Value)
+                            ? null
+                            : reader.GetValue(pk.Value);
                 }
+
+                for (int i = 0; i < reader.FieldCount; i++)
+                {
+                    entries.Add(
+                        new TableRowEntry(
+                            reader.GetName(i),
+                            reader.IsDBNull(i)
+                                ? null
+                                : reader.GetValue(i)));
+                }
+
+                rows.Add(new TableRow(primaryKeys, entries));
             }
 
             return new TableContentResult
