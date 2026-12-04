@@ -10,8 +10,8 @@
                     LastLinkIcon="IconName.ChevronDoubleRight"
                     PageChanged="OnPageChangedAsync" />
     </div>
-    <div class="col-auto d-flex">
-        <InputSelect class="form-select me-3" TValue="int?" ValueExpression="() => filterRequest.Take" ValueChanged="OnTakeChanged">
+    <div class="col-auto d-flex gap-3">
+        <InputSelect class="form-select" TValue="int?" ValueExpression="() => filterRequest.Take" ValueChanged="OnTakeChanged">
             <option value="10" selected>10</option>
             <option value="25">25</option>
             <option value="50">50</option>
@@ -20,6 +20,16 @@
         <button class="btn btn-icon fs-4">
             <i class="bi bi-plus-square"></i>
         </button>
+        <Button Class="btn-icon" @onclick="UpdateTableContent" Disabled="@Loading" Loading="@Loading">
+            <LoadingTemplate>
+                <div class="spinner-border spinner-border-sm" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </LoadingTemplate>
+            <ChildContent>
+                <i class="bi bi-arrow-clockwise fs-4"></i>
+            </ChildContent>
+        </Button>
     </div>
 </Toolbar>
 
@@ -65,12 +75,16 @@
                 }
                 else
                 {
+                    int entryIndex = 0;
                     @foreach (var row in TableContent.Rows)
                     {
                         <tr>
                             @foreach (var entry in row.Entries)
                             {
-                                <ContextTrigger ContextMenu="contextMenu" ElementType="td" Class="td-hover cursor-text">
+                                string trId = $"dbEntry_{entryIndex}";
+                                entryIndex++;
+
+                                <ContextTrigger ContextMenu="contextMenu" ElementType="td" Class="td-hover cursor-text" id="@trId" @ondblclick="() => ShowQuickEdit(row.PrimaryKeys, entry, trId)">
                                     <ChildContent>
                                         @entry.Value
                                     </ChildContent>
@@ -79,15 +93,18 @@
                                             Copy Value
                                         </ContextItem>
                                         <ContextDivider />
+                                        <ContextItem OnClick="() => ShowQuickEdit(row.PrimaryKeys, entry, trId)">
+                                            Edit Field
+                                        </ContextItem>
                                         <ContextItem OnClick="() => ShowRowEdit(row)">
-                                            Edit row
+                                            Edit Row
                                         </ContextItem>
                                         <ContextItem>
-                                            Add row
+                                            Add Row
                                         </ContextItem>
                                         <ContextDivider />
                                         <ContextItem Class="text-danger">
-                                            Remove row
+                                            Remove Row
                                         </ContextItem>
                                     </MenuTemplate>
                                 </ContextTrigger>
@@ -110,3 +127,4 @@
 }
 
 <ContextMenu @ref="contextMenu" />
+<QuickEdit @ref="quickEdit" ProjectId="@ProjectId" DatabaseId="@DatabaseId" TableName="@TableName" OnValueChanged="OnRowValueChanged" />

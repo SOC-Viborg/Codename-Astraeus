@@ -142,6 +142,11 @@ namespace Astraeus.Blazor.Services
             return await PostAsync<TableContentResult>($"Database/{projectId}/{databaseId}/{tableName}/Content", filterRequest);
         }
 
+        public async Task<ApiResponse<EmptyResponse>> UpdateTableRowEntry(TableRowEntryUpdateRequest request)
+        {
+            return await PostAsync<EmptyResponse>($"Database/UpdateRowEntry", request);
+        }
+
         public async Task<ApiResponse<ConnectionStringsResponse>> GetProjectConnectionStrings(Guid projectId, Guid databaseId)
         {
             return await GetAsync<ConnectionStringsResponse>($"Project/{projectId}/ConnectionStrings/{databaseId}");

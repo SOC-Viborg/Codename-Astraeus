@@ -1,8 +1,12 @@
-﻿using Astraeus.Api.Models.Configuration;
+﻿using Astraeus.Api.Helpers;
+using Astraeus.Api.Models.Configuration;
 using Astraeus.Api.Services.Docker;
+using Astraeus.Shared.Dtos.Requests;
 using Astraeus.Shared.Dtos.Responses;
+using Astraeus.Shared.Enums;
 using Microsoft.Extensions.Options;
 using MySqlConnector;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Astraeus.Api.Services.Database
@@ -190,7 +194,7 @@ namespace Astraeus.Api.Services.Database
                         ));
                     }
 
-                    rows.Add(new TableRow(entries));
+                    rows.Add(new TableRow(new Dictionary<string, object?>(), entries));
                 }
             }
 
@@ -381,47 +385,91 @@ namespace Astraeus.Api.Services.Database
             var cs =
                 $"Server={network.DockerHost};Port={port};User ID={adminUsername};Password={adminPassword};Database={databaseName};";
 
-            //if (!Regex.IsMatch(tableName, "^[A-Za-z0-9_]+$"))
-            //    throw new ArgumentException("Invalid table name");
-
             if (filterSql is not null &&
                 !Regex.IsMatch(filterSql, @"^\s*WHERE\s+[A-Za-z0-9_`""'.\s=<>%-]+$"))
+            {
                 throw new ArgumentException("Invalid filter SQL");
+            }
 
             await using var conn = new MySqlConnection(cs);
             await conn.OpenAsync();
 
             var rows = new List<TableRow>();
 
-            var pagination = (skip.HasValue && take.HasValue);
+            // Hent alle PK-kolonner i korrekt rækkefølge
+            var primaryKeyColumns = new List<string>();
+
+            const string primaryKeySql = @"
+                SELECT COLUMN_NAME
+                FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
+                WHERE TABLE_SCHEMA = @database
+                    AND TABLE_NAME = @table
+                    AND CONSTRAINT_NAME = 'PRIMARY'
+                ORDER BY ORDINAL_POSITION";
+
+            await using (var pkCmd = new MySqlCommand(primaryKeySql, conn))
+            {
+                pkCmd.Parameters.AddWithValue("@database", databaseName);
+                pkCmd.Parameters.AddWithValue("@table", tableName);
+
+                await using var pkReader = await pkCmd.ExecuteReaderAsync();
+
+                while (await pkReader.ReadAsync())
+                {
+                    primaryKeyColumns.Add(pkReader.GetString(0));
+                }
+            }
+
+            var pagination = skip.HasValue && take.HasValue;
 
             var sql = pagination
                 ? $"SELECT * FROM `{tableName}` {filterSql ?? ""} LIMIT @take OFFSET @skip;"
                 : $"SELECT * FROM `{tableName}` {filterSql ?? ""};";
 
-            await using (var cmd = new MySqlCommand(sql, conn))
+            await using var cmd = new MySqlCommand(sql, conn);
+
+            if (pagination)
             {
-                if (pagination)
+                if (skip < 0 || take <= 0)
                 {
-                    if (skip < 0 || take <= 0)
-                        throw new ArgumentException("Invalid pagination values");
-
-                    cmd.Parameters.AddWithValue("@skip", skip.Value);
-                    cmd.Parameters.AddWithValue("@take", take.Value);
+                    throw new ArgumentException("Invalid pagination values");
                 }
 
-                await using var reader = await cmd.ExecuteReaderAsync();
-                while (await reader.ReadAsync())
+                cmd.Parameters.AddWithValue("@skip", skip.Value);
+                cmd.Parameters.AddWithValue("@take", take.Value);
+            }
+
+            await using var reader = await cmd.ExecuteReaderAsync();
+
+            var pkIndexes = primaryKeyColumns.ToDictionary(
+                column => column,
+                column => reader.GetOrdinal(column));
+
+            while (await reader.ReadAsync())
+            {
+                var entries = new List<TableRowEntry>();
+
+                var primaryKeys = new Dictionary<string, object?>();
+
+                foreach (var pk in pkIndexes)
                 {
-                    var entries = new List<TableRowEntry>();
-
-                    for (int i = 0; i < reader.FieldCount; i++)
-                    {
-                        entries.Add(new TableRowEntry(reader.GetName(i), reader.IsDBNull(i) ? null : reader.GetValue(i)));
-                    }
-
-                    rows.Add(new TableRow(entries));
+                    primaryKeys[pk.Key] =
+                        reader.IsDBNull(pk.Value)
+                            ? null
+                            : reader.GetValue(pk.Value);
                 }
+
+                for (int i = 0; i < reader.FieldCount; i++)
+                {
+                    entries.Add(
+                        new TableRowEntry(
+                            reader.GetName(i),
+                            reader.IsDBNull(i)
+                                ? null
+                                : reader.GetValue(i)));
+                }
+
+                rows.Add(new TableRow(primaryKeys, entries));
             }
 
             return new TableContentResult
@@ -429,6 +477,164 @@ namespace Astraeus.Api.Services.Database
                 Rows = rows
             };
         }
+
+        public async Task UpdateTableRowEntryAsync(
+            int port,
+            string databaseName,
+            string adminUsername,
+            string adminPassword,
+            TableRowEntryUpdateRequest request)
+        {
+            var cs =
+                $"Server={network.DockerHost};Port={port};User ID={adminUsername};Password={adminPassword};Database={databaseName};";
+
+            await using var conn = new MySqlConnection(cs);
+            await conn.OpenAsync();
+
+            var identifierRegex = new Regex(@"^[A-Za-z_][A-Za-z0-9_]*$");
+
+            if (!identifierRegex.IsMatch(request.TableName))
+                throw new ArgumentException("Invalid table name");
+
+            if (!identifierRegex.IsMatch(request.ColumnName))
+                throw new ArgumentException("Invalid column name");
+
+            if (request.PrimaryKeys.Count == 0)
+                throw new ArgumentException("At least one primary key is required");
+
+            // Hent kolonnetyper
+            var columnTypes = new Dictionary<string, string>();
+
+            await using (var typeCmd = new MySqlCommand(
+                """
+                SELECT COLUMN_NAME, DATA_TYPE
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = @databaseName
+                AND TABLE_NAME = @tableName
+                """,
+                conn))
+            {
+                typeCmd.Parameters.AddWithValue("@databaseName", databaseName);
+                typeCmd.Parameters.AddWithValue("@tableName", request.TableName);
+
+                await using var reader = await typeCmd.ExecuteReaderAsync();
+
+                while (await reader.ReadAsync())
+                {
+                    columnTypes.Add(
+                        reader.GetString(0),
+                        reader.GetString(1));
+                }
+            }
+
+            var whereParts = new List<string>();
+
+            await using var cmd = new MySqlCommand();
+            cmd.Connection = conn;
+
+            cmd.Parameters.AddWithValue(
+                "@value",
+                DatabaseValueConverter.ConvertValue(
+                    request.Value,
+                    columnTypes[request.ColumnName],
+                    DatabaseType.MySql));
+
+            var parameterIndex = 0;
+
+            foreach (var pk in request.PrimaryKeys)
+            {
+                if (!identifierRegex.IsMatch(pk.Key))
+                    throw new ArgumentException(
+                        $"Invalid primary key column: {pk.Key}");
+
+                var parameterName = $"@pk{parameterIndex}";
+
+                whereParts.Add($"`{pk.Key}` = {parameterName}");
+
+                cmd.Parameters.AddWithValue(
+                    parameterName,
+                    DatabaseValueConverter.ConvertValue(
+                        pk.Value,
+                        columnTypes[pk.Key],
+                        DatabaseType.MySql));
+
+                parameterIndex++;
+            }
+
+            cmd.CommandText = $"""
+                UPDATE `{request.TableName}`
+                SET `{request.ColumnName}` = @value
+                WHERE {string.Join(" AND ", whereParts)}
+                """;
+
+            var affectedRows = await cmd.ExecuteNonQueryAsync();
+
+            if (affectedRows == 0)
+                throw new Exception("No rows were updated");
+
+            if (affectedRows > 1)
+                throw new Exception(
+                    $"Expected exactly one row, but updated {affectedRows}");
+        }
+
+        //private static object ConvertMySqlValue(
+        //    object? value,
+        //    string mysqlType)
+        //{
+        //    if (value is JsonElement json)
+        //    {
+        //        value = json.ValueKind switch
+        //        {
+        //            JsonValueKind.String => json.GetString(),
+        //            JsonValueKind.Number => json.ToString(),
+        //            JsonValueKind.True => "true",
+        //            JsonValueKind.False => "false",
+        //            JsonValueKind.Null => null,
+        //            _ => json.ToString()
+        //        };
+        //    }
+
+        //    if (value == null)
+        //        return DBNull.Value;
+
+        //    var str = value.ToString()!;
+
+        //    return mysqlType.ToLowerInvariant() switch
+        //    {
+        //        "tinyint" => byte.Parse(str),
+        //        "smallint" => short.Parse(str),
+        //        "mediumint" => int.Parse(str),
+        //        "int" => int.Parse(str),
+        //        "integer" => int.Parse(str),
+        //        "bigint" => long.Parse(str),
+
+        //        "float" => float.Parse(str),
+        //        "double" => double.Parse(str),
+        //        "decimal" => decimal.Parse(str),
+
+        //        "bit" => bool.Parse(str),
+        //        "bool" => bool.Parse(str),
+        //        "boolean" => bool.Parse(str),
+
+        //        "date" => DateTime.Parse(str).Date,
+        //        "datetime" => DateTime.Parse(str),
+        //        "timestamp" => DateTime.Parse(str),
+
+        //        "char" => str,
+        //        "varchar" => str,
+        //        "text" => str,
+        //        "tinytext" => str,
+        //        "mediumtext" => str,
+        //        "longtext" => str,
+
+        //        "binary" => str,
+        //        "varbinary" => str,
+
+        //        "json" => str,
+
+        //        _ => str
+        //    };
+        //}
 
         private static object? NormalizeMySqlDefault(object? raw)
         {

@@ -92,5 +92,13 @@ namespace Astraeus.Api.Controllers
 
             return Ok(result);
         }
+
+        [HttpPost("UpdateRowEntry")]
+        public async Task<ActionResult> UpdateTableRowEntry(TableRowEntryUpdateRequest request)
+        {
+            await sqlService.UpdateTableRowEntryAsync(request);
+
+            return Ok();
+        }
     }
 }

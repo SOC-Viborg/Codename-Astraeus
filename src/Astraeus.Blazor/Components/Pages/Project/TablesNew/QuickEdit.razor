@@ -1,0 +1,150 @@
+﻿@if (_visible)
+{
+    <div class="quickedit-backdrop" @onclick="HideAsync"
+         @oncontextmenu="HideAsync"
+         @oncontextmenu:preventDefault
+         @oncontextmenu:stopPropagation></div>
+    <div class="quickedit-menu" id="@_menuId" style="top:@_yPx; left:@_xPx;">
+        <div class="card shadow">
+            <div class="card-body p-2">
+                <EditForm class="d-flex gap-2" Model="UpdateRequest" OnValidSubmit="HandleValidSubmit">
+                    <DataAnnotationsValidator />
+
+                    <input type="text" class="form-control value-input" @bind-value="UpdateRequest.Value" @onkeydown="HandleKeyDown" />
+                    @* <button type="button" class="btn btn-icon fs-4">
+                        <i class="bi bi-calendar-event"></i>
+                    </button> *@
+                    <button type="submit" class="btn btn-icon fs-4">
+                        <i class="bi bi-floppy"></i>
+                    </button>
+                </EditForm>
+                @if (!string.IsNullOrEmpty(ErrorMessage))
+                {
+                    <div class="text-danger mt-1">@ErrorMessage</div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+    [Inject] private ApiService ApiService { get; set; } = default!;
+    [Inject] private ToastService ToastService { get; set; } = default!;
+    [Inject] private BrowserTimeProvider TimeProvider { get; set; } = default!;
+
+    [Parameter] public Guid ProjectId { get; set; }
+    [Parameter] public Guid DatabaseId { get; set; }
+    [Parameter] public string TableName { get; set; } = default!;
+    [Parameter] public EventCallback OnValueChanged { get; set; }
+
+    private TableRowEntryUpdateRequest UpdateRequest = new();
+    private string? _originalValue;
+    private string? ErrorMessage { get; set; }
+    private string? TdId { get; set; }
+
+    private IJSObjectReference? _module;
+    private TableRowEntry? TableRowEntry { get; set; }
+    private TableColumnDefinition? TableColumnDefinition { get; set; }
+
+    private bool _visible;
+    private string _xPx = "-9999px", _yPx = "-9999px";
+    private string _menuId = $"quickEdit_{Guid.NewGuid()}";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _module = await JS.InvokeAsync<IJSObjectReference>(
+            "import", "./Components/Pages/Project/TablesNew/QuickEdit.razor.js");
+    }
+
+    public async Task ShowAsync(Dictionary<string, object?> primaryKeys, TableRowEntry rowEntry, TableColumnDefinition columnDefinition, string elementId)
+    {
+        TableRowEntry = rowEntry;
+        TableColumnDefinition = columnDefinition;
+        TdId = $"#{elementId}";
+
+        UpdateRequest = new()
+        {
+            ProjectId = ProjectId,
+            DatabaseId = DatabaseId,
+            TableName = TableName,
+            PrimaryKeys = primaryKeys,
+            ColumnName = rowEntry.ColumnName,
+            Value = $"{rowEntry.Value}"
+        };
+        _originalValue = UpdateRequest.Value;
+
+        _visible = true;
+
+        await InvokeAsync(StateHasChanged);
+        await Task.Yield();
+
+        var adjusted = await _module!.InvokeAsync<Position>(
+            "adjustPosition", $"#{_menuId}", TdId);
+
+        _xPx = $"{(int)adjusted.x}px";
+        _yPx = $"{(int)adjusted.y}px";
+
+        await _module!.InvokeVoidAsync("focusInput", $"#{_menuId}");
+        await _module!.InvokeVoidAsync("lockScroll");
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task HideAsync()
+    {
+        await _module!.InvokeVoidAsync("onClosed", TdId);
+
+        _visible = false;
+        _xPx = "-9999px";
+        _yPx = "-9999px";
+        TableRowEntry = null;
+        TableColumnDefinition = null;
+        _originalValue = null;
+        UpdateRequest = new();
+        ErrorMessage = null;
+        TdId = null;
+
+        await _module!.InvokeVoidAsync("unlockScroll");
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (UpdateRequest.Value != _originalValue)
+        {
+            var result = await ApiService.UpdateTableRowEntry(UpdateRequest);
+            if (result.Success)
+            {
+                await OnValueChanged.InvokeAsync();
+                await HideAsync();
+
+                ToastService.Notify(new ToastMessage
+                {
+                    Type = ToastType.Success,
+                    Title = "Value change Success",
+                    HelpText = TimeProvider.GetLocalNow().ToString("f"),
+                    Message = $"The value was succesfully changed.",
+                });
+            }
+            else
+            {
+                ErrorMessage = result.ErrorMessage;
+            }
+        }
+        else
+        {
+            await HideAsync();
+        }
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" || e.Key == "Tab")
+        {
+            await HideAsync();
+        }
+    }
+
+    private record Position(double x, double y);
+}
