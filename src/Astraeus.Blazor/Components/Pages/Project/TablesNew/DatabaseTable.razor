@@ -10,8 +10,8 @@
                     LastLinkIcon="IconName.ChevronDoubleRight"
                     PageChanged="OnPageChangedAsync" />
     </div>
-    <div class="col-auto d-flex">
-        <InputSelect class="form-select me-3" TValue="int?" ValueExpression="() => filterRequest.Take" ValueChanged="OnTakeChanged">
+    <div class="col-auto d-flex gap-3">
+        <InputSelect class="form-select" TValue="int?" ValueExpression="() => filterRequest.Take" ValueChanged="OnTakeChanged">
             <option value="10" selected>10</option>
             <option value="25">25</option>
             <option value="50">50</option>
@@ -20,6 +20,16 @@
         <button class="btn btn-icon fs-4">
             <i class="bi bi-plus-square"></i>
         </button>
+        <Button Class="btn-icon" @onclick="UpdateTableContent" Disabled="@Loading" Loading="@Loading">
+            <LoadingTemplate>
+                <div class="spinner-border spinner-border-sm" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </LoadingTemplate>
+            <ChildContent>
+                <i class="bi bi-arrow-clockwise fs-4"></i>
+            </ChildContent>
+        </Button>
     </div>
 </Toolbar>
 
@@ -117,4 +127,4 @@
 }
 
 <ContextMenu @ref="contextMenu" />
-<QuickEdit @ref="quickEdit" ProjectId="ProjectId" DatabaseId="DatabaseId" TableName="TableName" />
+<QuickEdit @ref="quickEdit" ProjectId="@ProjectId" DatabaseId="@DatabaseId" TableName="@TableName" OnValueChanged="OnRowValueChanged" />

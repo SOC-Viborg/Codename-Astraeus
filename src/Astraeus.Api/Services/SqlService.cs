@@ -51,6 +51,13 @@ namespace Astraeus.Api.Services
             return await interpreter.GetTableContentAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password, tableName, filterSql, skip, take);
         }
 
+        public async Task UpdateTableRowEntryAsync(TableRowEntryUpdateRequest request)
+        {
+            var (project, database, container, permissionType) = await FindProjectAsync(request.ProjectId, request.DatabaseId);
+            var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
+            await interpreter.UpdateTableRowEntryAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password, request);
+        }
+
         private async Task<(ProjectEntity, DatabaseEntity, ContainerEntity, ProjectPermissionType)> FindProjectAsync(Guid projectId, Guid databaseId)
         {
             var project = await projectRepository.GetProjectById(projectId)

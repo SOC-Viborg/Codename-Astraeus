@@ -5,6 +5,7 @@ using Astraeus.Shared.Dtos.Responses;
 using BlazorBootstrap;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
+using System.Runtime.CompilerServices;
 
 namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
 {
@@ -28,6 +29,7 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
         private ElementReference? tableContainer;
         private IJSObjectReference? jsModule;
         private bool markedForUpdate = false;
+        private bool Loading = false;
 
         private readonly TableFilterRequest filterRequest = new()
         {
@@ -60,6 +62,17 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
             TableContent = null;
             filterRequest.Skip = 0;
             await InvokeAsync(StateHasChanged);
+            await UpdateTableContent();
+            markedForUpdate = true;
+        }
+
+        private async Task UpdateTableContent()
+        {
+            if (Loading)
+                return;
+
+            Loading = true;
+            await InvokeAsync(StateHasChanged);
 
             var tableStructureResponse = await ApiService.GetTableStructure(ProjectId, DatabaseId, TableName);
             if (tableStructureResponse.Success)
@@ -75,15 +88,17 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
                     if (tableContentResponse.Success)
                     {
                         TableContent = tableContentResponse.Data;
-                        markedForUpdate = true;
                     }
                 }
             }
+
+            Loading = false;
+            await InvokeAsync(StateHasChanged);
         }
 
         private async Task OnPageChangedAsync(int newPageNumber)
         {
-            await OnParametersSetAsync();
+            await UpdateTableContent();
             filterRequest.Skip = newPageNumber - 1;
         }
 
@@ -91,7 +106,7 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
         {
             take = Math.Max(1, take ?? 1);
             filterRequest.Take = take;
-            await OnParametersSetAsync();
+            await UpdateTableContent();
         }
 
         private async Task ShowRowEdit(TableRow row)
@@ -107,6 +122,11 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
             {
                 await quickEdit.ShowAsync(primaryKeys, rowEntry, columnDefinition, elementId);
             }
+        }
+
+        private async Task OnRowValueChanged()
+        {
+            await UpdateTableContent();
         }
 
         private async Task CopyToClipboard(string text, string Message)

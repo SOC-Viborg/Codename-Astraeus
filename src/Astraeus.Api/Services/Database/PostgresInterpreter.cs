@@ -1,8 +1,12 @@
-﻿using Astraeus.Api.Models.Configuration;
+﻿using Astraeus.Api.Helpers;
+using Astraeus.Api.Models.Configuration;
 using Astraeus.Api.Services.Docker;
+using Astraeus.Shared.Dtos.Requests;
 using Astraeus.Shared.Dtos.Responses;
+using Astraeus.Shared.Enums;
 using Microsoft.Extensions.Options;
 using Npgsql;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Astraeus.Api.Services.Database
@@ -511,6 +515,232 @@ namespace Astraeus.Api.Services.Database
             };
         }
 
+        //public async Task UpdateTableRowEntryAsync(
+        //    int port,
+        //    string databaseName,
+        //    string adminUsername,
+        //    string adminPassword,
+        //    TableRowEntryUpdateRequest request)
+        //{
+        //    var cs =
+        //        $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database={databaseName}";
+
+        //    await using var conn = new NpgsqlConnection(cs);
+        //    await conn.OpenAsync();
+
+        //    var identifierRegex = new Regex(@"^[A-Za-z_][A-Za-z0-9_]*$");
+
+        //    if (!identifierRegex.IsMatch(request.TableName))
+        //        throw new ArgumentException("Invalid table name");
+
+        //    if (!identifierRegex.IsMatch(request.ColumnName))
+        //        throw new ArgumentException("Invalid column name");
+
+        //    if (request.PrimaryKeys.Count == 0)
+        //        throw new ArgumentException("At least one primary key is required");
+
+        //    var whereParts = new List<string>();
+
+        //    await using var cmd = new NpgsqlCommand
+        //    {
+        //        Connection = conn
+        //    };
+
+        //    cmd.Parameters.AddWithValue("value", request.Value);
+
+        //    var parameterIndex = 0;
+
+        //    foreach (var pk in request.PrimaryKeys)
+        //    {
+        //        if (!identifierRegex.IsMatch(pk.Key))
+        //            throw new ArgumentException(
+        //                $"Invalid primary key column: {pk.Key}");
+
+        //        var parameterName = $"pk{parameterIndex}";
+
+        //        whereParts.Add($"\"{pk.Key}\" = @{parameterName}");
+
+        //        var normalizedValue = NormalizeJsonValue(pk.Value);
+
+        //        cmd.Parameters.AddWithValue(
+        //            parameterName,
+        //            normalizedValue ?? DBNull.Value);
+
+        //        parameterIndex++;
+        //    }
+
+        //    cmd.CommandText = $"""
+        //        UPDATE "{request.TableName}"
+        //        SET "{request.ColumnName}" = @value
+        //        WHERE {string.Join(" AND ", whereParts)}
+        //        """;
+
+        //    var affectedRows = await cmd.ExecuteNonQueryAsync();
+
+        //    if (affectedRows == 0)
+        //    {
+        //        throw new Exception("No rows were updated");
+        //    }
+
+        //    if (affectedRows > 1)
+        //    {
+        //        throw new Exception(
+        //            $"Expected exactly one row, but updated {affectedRows}");
+        //    }
+        //}
+
+        public async Task UpdateTableRowEntryAsync(
+            int port,
+            string databaseName,
+            string adminUsername,
+            string adminPassword,
+            TableRowEntryUpdateRequest request)
+        {
+            var cs =
+                $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database={databaseName}";
+
+            await using var conn = new NpgsqlConnection(cs);
+            await conn.OpenAsync();
+
+            var identifierRegex = new Regex(@"^[A-Za-z_][A-Za-z0-9_]*$");
+
+            if (!identifierRegex.IsMatch(request.TableName))
+                throw new ArgumentException("Invalid table name");
+
+            if (!identifierRegex.IsMatch(request.ColumnName))
+                throw new ArgumentException("Invalid column name");
+
+            if (request.PrimaryKeys.Count == 0)
+                throw new ArgumentException("At least one primary key is required");
+
+            // Hent kolonnetyper
+            var columnTypes = new Dictionary<string, string>();
+
+            await using (var typeCmd = new NpgsqlCommand(
+                """
+                SELECT column_name, data_type
+                FROM information_schema.columns
+                WHERE table_schema = 'public'
+                AND table_name = @tableName
+                """,
+                conn))
+            {
+                typeCmd.Parameters.AddWithValue("tableName", request.TableName);
+
+                await using var reader = await typeCmd.ExecuteReaderAsync();
+
+                while (await reader.ReadAsync())
+                {
+                    columnTypes.Add(
+                        reader.GetString(0),
+                        reader.GetString(1));
+                }
+            }
+
+            var whereParts = new List<string>();
+
+            await using var cmd = new NpgsqlCommand
+            {
+                Connection = conn
+            };
+
+            // Værdi som opdateres
+            cmd.Parameters.AddWithValue(
+                "value",
+                DatabaseValueConverter.ConvertValue(
+                    request.Value,
+                    columnTypes[request.ColumnName],
+                    DatabaseType.Postgres));
+
+            var parameterIndex = 0;
+
+            foreach (var pk in request.PrimaryKeys)
+            {
+                if (!identifierRegex.IsMatch(pk.Key))
+                    throw new ArgumentException(
+                        $"Invalid primary key column: {pk.Key}");
+
+                var parameterName = $"pk{parameterIndex}";
+
+                whereParts.Add($"\"{pk.Key}\" = @{parameterName}");
+
+                cmd.Parameters.AddWithValue(
+                    parameterName,
+                    DatabaseValueConverter.ConvertValue(
+                        pk.Value,
+                        columnTypes[pk.Key],
+                        DatabaseType.Postgres));
+
+                parameterIndex++;
+            }
+
+            cmd.CommandText = $"""
+                UPDATE "{request.TableName}"
+                SET "{request.ColumnName}" = @value
+                WHERE {string.Join(" AND ", whereParts)}
+                """;
+
+            var affectedRows = await cmd.ExecuteNonQueryAsync();
+
+            if (affectedRows == 0)
+                throw new Exception("No rows were updated");
+
+            if (affectedRows > 1)
+                throw new Exception(
+                    $"Expected exactly one row, but updated {affectedRows}");
+        }
+
+        //private static object ConvertValue(
+        //    object? value,
+        //    string postgresType)
+        //{
+        //    if (value is JsonElement json)
+        //    {
+        //        value = json.ValueKind switch
+        //        {
+        //            JsonValueKind.String => json.GetString(),
+        //            JsonValueKind.Number => json.ToString(),
+        //            JsonValueKind.True => "true",
+        //            JsonValueKind.False => "false",
+        //            JsonValueKind.Null => null,
+        //            _ => json.ToString()
+        //        };
+        //    }
+
+        //    if (value == null)
+        //        return DBNull.Value;
+
+        //    var str = value.ToString()!;
+
+        //    try
+        //    {
+        //        return postgresType switch
+        //        {
+        //            "uuid" => Guid.Parse(str),
+
+        //            "smallint" => short.Parse(str),
+        //            "integer" => int.Parse(str),
+        //            "bigint" => long.Parse(str),
+
+        //            "real" => float.Parse(str),
+        //            "double precision" => double.Parse(str),
+        //            "numeric" => decimal.Parse(str),
+
+        //            "boolean" => bool.Parse(str),
+
+        //            "date" => DateTime.Parse(str).Date,
+        //            "timestamp without time zone" => DateTime.Parse(str),
+        //            "timestamp with time zone" => DateTime.Parse(str),
+
+        //            _ => str
+        //        };
+        //    }
+        //    catch
+        //    {
+        //        throw new ArgumentException($"Value '{str}' is not valid for PostgreSQL type '{postgresType}'");
+        //    }
+        //}
+
         private static string BuildFullDataType(TableColumnDefinition col)
         {
             if (col.CharacterMaximumLength.HasValue)
@@ -526,6 +756,5 @@ namespace Astraeus.Api.Services.Database
 
             return col.DataType;
         }
-
     }
 }

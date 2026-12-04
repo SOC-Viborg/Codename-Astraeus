@@ -3,6 +3,8 @@
     const tr = document.querySelector(trId);
     if (!menu || !tr) return { x: 0, y: 0 };
 
+    tr.classList.add("active");
+
     const trX = tr.getBoundingClientRect().left;
     const trY = tr.getBoundingClientRect().bottom;
 
@@ -31,6 +33,13 @@ export function focusInput(selector) {
             input.focus();
         }
     }
+}
+
+export function onClosed(trId) {
+    const tr = document.querySelector(trId);
+    if (!tr) return;
+
+    tr.classList.remove("active");
 }
 
 export function lockScroll() {

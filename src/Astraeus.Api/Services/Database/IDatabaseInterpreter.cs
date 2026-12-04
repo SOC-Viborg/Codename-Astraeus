@@ -1,4 +1,5 @@
 ﻿using Astraeus.Api.Services.Docker;
+using Astraeus.Shared.Dtos.Requests;
 using Astraeus.Shared.Dtos.Responses;
 
 namespace Astraeus.Api.Services.Database
@@ -67,5 +68,12 @@ namespace Astraeus.Api.Services.Database
             string? filterSql,
             int? skip,
             int? take);
+
+        Task UpdateTableRowEntryAsync(
+            int port,
+            string databaseName,
+            string adminUsername,
+            string adminPassword,
+            TableRowEntryUpdateRequest request);
     }
 }
