@@ -17,7 +17,7 @@
             <option value="50">50</option>
             <option value="100">100</option>
         </InputSelect>
-        <button class="btn btn-icon fs-4">
+        <button class="btn btn-icon fs-4" @onclick="AddFilter">
             <i class="bi bi-plus-square"></i>
         </button>
         <Button Class="btn-icon" @onclick="UpdateTableContent" Disabled="@Loading" Loading="@Loading">
@@ -31,6 +31,12 @@
             </ChildContent>
         </Button>
     </div>
+    @foreach (var rule in filterRequest.Filter?.Rules ?? Enumerable.Empty<FilterRule>())
+    {
+        <div class="col-12">
+            <FilterBlock Rule="rule" Columns="TableStructure?.Columns" OnRemove="() => RemoveFilter(rule)" />
+        </div>
+    }
 </Toolbar>
 
 @if (TableStructure is not null && TableContent is not null)

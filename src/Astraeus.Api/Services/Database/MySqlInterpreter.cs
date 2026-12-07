@@ -478,6 +478,216 @@ namespace Astraeus.Api.Services.Database
             };
         }
 
+
+
+        public async Task<int> GetTableCountAsync(
+            int port,
+            string databaseName,
+            string adminUsername,
+            string adminPassword,
+            string tableName,
+            FilterGroup? filter)
+        {
+            var identifierRegex =
+                new Regex(@"^[A-Za-z_][A-Za-z0-9_]*$");
+
+            if (!identifierRegex.IsMatch(tableName))
+            {
+                throw new ArgumentException(
+                    "Invalid table name");
+            }
+
+            var cs =
+                $"Server={network.DockerHost};Port={port};Database={databaseName};Uid={adminUsername};Pwd={adminPassword};";
+
+            await using var conn =
+                new MySqlConnection(cs);
+
+            await conn.OpenAsync();
+
+            await using var cmd = new MySqlCommand
+            {
+                Connection = conn
+            };
+
+            var columnTypes =
+                await GetColumnTypesAsync(
+                    conn,
+                    tableName,
+                    databaseName);
+
+            var whereClause =
+                BuildWhereClause(
+                    filter,
+                    cmd,
+                    columnTypes);
+
+            cmd.CommandText =
+                $"SELECT COUNT(*) FROM `{tableName}` {whereClause};";
+
+            var result =
+                await cmd.ExecuteScalarAsync();
+
+            return Convert.ToInt32(result);
+        }
+
+        public async Task<TableContentResult> GetTableContentAsync(
+            int port,
+            string databaseName,
+            string adminUsername,
+            string adminPassword,
+            string tableName,
+            FilterGroup? filter,
+            int? skip,
+            int? take)
+        {
+            var identifierRegex =
+                new Regex(@"^[A-Za-z_][A-Za-z0-9_]*$");
+
+            if (!identifierRegex.IsMatch(tableName))
+            {
+                throw new ArgumentException(
+                    "Invalid table name");
+            }
+
+            var cs =
+                $"Server={network.DockerHost};Port={port};Database={databaseName};Uid={adminUsername};Pwd={adminPassword};";
+
+            await using var conn =
+                new MySqlConnection(cs);
+
+            await conn.OpenAsync();
+
+            var rows = new List<TableRow>();
+
+            var primaryKeyColumns =
+                new List<string>();
+
+            const string primaryKeySql = """
+                SELECT COLUMN_NAME
+                FROM information_schema.KEY_COLUMN_USAGE
+                WHERE TABLE_SCHEMA = @databaseName
+                  AND TABLE_NAME = @tableName
+                  AND CONSTRAINT_NAME = 'PRIMARY'
+                ORDER BY ORDINAL_POSITION
+                """;
+
+            await using (var pkCmd =
+                new MySqlCommand(
+                    primaryKeySql,
+                    conn))
+            {
+                pkCmd.Parameters.AddWithValue(
+                    "databaseName",
+                    databaseName);
+
+                pkCmd.Parameters.AddWithValue(
+                    "tableName",
+                    tableName);
+
+                await using var pkReader =
+                    await pkCmd.ExecuteReaderAsync();
+
+                while (await pkReader.ReadAsync())
+                {
+                    primaryKeyColumns.Add(
+                        pkReader.GetString(0));
+                }
+            }
+
+            var columnTypes =
+                await GetColumnTypesAsync(
+                    conn,
+                    tableName,
+                    databaseName);
+
+            var pagination =
+                skip.HasValue &&
+                take.HasValue;
+
+            await using var cmd =
+                new MySqlCommand
+                {
+                    Connection = conn
+                };
+
+            var whereClause =
+                BuildWhereClause(
+                    filter,
+                    cmd,
+                    columnTypes);
+
+            cmd.CommandText = pagination
+                ? $"SELECT * FROM `{tableName}` {whereClause} LIMIT @take OFFSET @skip;"
+                : $"SELECT * FROM `{tableName}` {whereClause};";
+
+            if (pagination)
+            {
+                if (skip < 0 || take <= 0)
+                {
+                    throw new ArgumentException(
+                        "Invalid pagination values");
+                }
+
+                cmd.Parameters.AddWithValue(
+                    "skip",
+                    skip.Value);
+
+                cmd.Parameters.AddWithValue(
+                    "take",
+                    take.Value);
+            }
+
+            await using var reader =
+                await cmd.ExecuteReaderAsync();
+
+            var pkIndexes =
+                primaryKeyColumns.ToDictionary(
+                    pk => pk,
+                    pk => reader.GetOrdinal(pk));
+
+            while (await reader.ReadAsync())
+            {
+                var primaryKeys =
+                    new Dictionary<string, object?>();
+
+                foreach (var pk in pkIndexes)
+                {
+                    primaryKeys[pk.Key] =
+                        reader.IsDBNull(pk.Value)
+                            ? null
+                            : reader.GetValue(pk.Value);
+                }
+
+                var entries =
+                    new List<TableRowEntry>();
+
+                for (var i = 0; i < reader.FieldCount; i++)
+                {
+                    entries.Add(
+                        new TableRowEntry(
+                            reader.GetName(i),
+                            reader.IsDBNull(i)
+                                ? null
+                                : reader.GetValue(i)));
+                }
+
+                rows.Add(
+                    new TableRow(
+                        primaryKeys,
+                        entries));
+            }
+
+            return new TableContentResult
+            {
+                Rows = rows
+            };
+        }
+
+
+
+
+
         public async Task UpdateTableRowEntryAsync(
             int port,
             string databaseName,
@@ -653,6 +863,227 @@ namespace Astraeus.Api.Services.Database
             }
 
             return raw;
+        }
+
+        private static async Task<Dictionary<string, string>> GetColumnTypesAsync(
+            MySqlConnection conn,
+            string tableName,
+            string databaseName)
+        {
+            var columnTypes = new Dictionary<string, string>();
+
+            await using var cmd = new MySqlCommand(
+                """
+                SELECT column_name, data_type
+                FROM information_schema.columns
+                WHERE table_schema = @databaseName
+                AND table_name = @tableName
+                """,
+                conn);
+
+            cmd.Parameters.AddWithValue(
+                "databaseName",
+                databaseName);
+
+            cmd.Parameters.AddWithValue(
+                "tableName",
+                tableName);
+
+            await using var reader =
+                await cmd.ExecuteReaderAsync();
+
+            while (await reader.ReadAsync())
+            {
+                columnTypes.Add(
+                    reader.GetString(0),
+                    reader.GetString(1));
+            }
+
+            return columnTypes;
+        }
+
+        private static string BuildWhereClause(
+            FilterGroup? group,
+            MySqlCommand cmd,
+            Dictionary<string, string> columnTypes)
+        {
+            if (group == null)
+            {
+                return string.Empty;
+            }
+
+            var parameterIndex = 0;
+
+            string BuildGroup(FilterGroup currentGroup)
+            {
+                var parts = new List<string>();
+
+                foreach (var rule in currentGroup.Rules)
+                {
+                    if (!columnTypes.TryGetValue(
+                            rule.Field,
+                            out var dataType))
+                    {
+                        throw new ArgumentException(
+                            $"Invalid column name: {rule.Field}");
+                    }
+
+                    var parameterName = $"p{parameterIndex++}";
+
+                    switch (rule.Operator)
+                    {
+                        case FilterOperator.Equals:
+
+                            parts.Add(
+                                $"`{rule.Field}` = @{parameterName}");
+
+                            cmd.Parameters.AddWithValue(
+                                parameterName,
+                                DatabaseValueConverter.ConvertValue(
+                                    rule.Value,
+                                    dataType,
+                                    DatabaseType.MySql));
+
+                            break;
+
+                        case FilterOperator.NotEquals:
+
+                            parts.Add(
+                                $"`{rule.Field}` <> @{parameterName}");
+
+                            cmd.Parameters.AddWithValue(
+                                parameterName,
+                                DatabaseValueConverter.ConvertValue(
+                                    rule.Value,
+                                    dataType,
+                                    DatabaseType.MySql));
+
+                            break;
+
+                        case FilterOperator.GreaterThan:
+
+                            parts.Add(
+                                $"`{rule.Field}` > @{parameterName}");
+
+                            cmd.Parameters.AddWithValue(
+                                parameterName,
+                                DatabaseValueConverter.ConvertValue(
+                                    rule.Value,
+                                    dataType,
+                                    DatabaseType.MySql));
+
+                            break;
+
+                        case FilterOperator.GreaterThanOrEqual:
+
+                            parts.Add(
+                                $"`{rule.Field}` >= @{parameterName}");
+
+                            cmd.Parameters.AddWithValue(
+                                parameterName,
+                                DatabaseValueConverter.ConvertValue(
+                                    rule.Value,
+                                    dataType,
+                                    DatabaseType.MySql));
+
+                            break;
+
+                        case FilterOperator.LessThan:
+
+                            parts.Add(
+                                $"`{rule.Field}` < @{parameterName}");
+
+                            cmd.Parameters.AddWithValue(
+                                parameterName,
+                                DatabaseValueConverter.ConvertValue(
+                                    rule.Value,
+                                    dataType,
+                                    DatabaseType.MySql));
+
+                            break;
+
+                        case FilterOperator.LessThanOrEqual:
+
+                            parts.Add(
+                                $"`{rule.Field}` <= @{parameterName}");
+
+                            cmd.Parameters.AddWithValue(
+                                parameterName,
+                                DatabaseValueConverter.ConvertValue(
+                                    rule.Value,
+                                    dataType,
+                                    DatabaseType.MySql));
+
+                            break;
+
+                        case FilterOperator.Contains:
+
+                            parts.Add(
+                                $"`{rule.Field}` LIKE @{parameterName}");
+
+                            cmd.Parameters.AddWithValue(
+                                parameterName,
+                                $"%{rule.Value}%");
+
+                            break;
+
+                        case FilterOperator.StartsWith:
+
+                            parts.Add(
+                                $"`{rule.Field}` LIKE @{parameterName}");
+
+                            cmd.Parameters.AddWithValue(
+                                parameterName,
+                                $"{rule.Value}%");
+
+                            break;
+
+                        case FilterOperator.EndsWith:
+
+                            parts.Add(
+                                $"`{rule.Field}` LIKE @{parameterName}");
+
+                            cmd.Parameters.AddWithValue(
+                                parameterName,
+                                $"%{rule.Value}");
+
+                            break;
+
+                        default:
+
+                            throw new NotSupportedException(
+                                $"Operator '{rule.Operator}' is not supported");
+                    }
+                }
+
+                foreach (var childGroup in currentGroup.Groups)
+                {
+                    var childSql = BuildGroup(childGroup);
+
+                    if (!string.IsNullOrWhiteSpace(childSql))
+                    {
+                        parts.Add(childSql);
+                    }
+                }
+
+                if (parts.Count == 0)
+                {
+                    return string.Empty;
+                }
+
+                var separator =
+                    currentGroup.Operator == LogicalOperator.And
+                        ? " AND "
+                        : " OR ";
+
+                return $"({string.Join(separator, parts)})";
+            }
+
+            var sql = BuildGroup(group);
+
+            return string.IsNullOrWhiteSpace(sql)
+                ? string.Empty
+                : $"WHERE {sql}";
         }
     }
 }

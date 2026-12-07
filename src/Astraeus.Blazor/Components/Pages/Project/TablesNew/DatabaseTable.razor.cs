@@ -2,10 +2,12 @@
 using Astraeus.Blazor.Services;
 using Astraeus.Shared.Dtos.Requests;
 using Astraeus.Shared.Dtos.Responses;
+using Astraeus.Shared.Enums;
 using BlazorBootstrap;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using System.Runtime.CompilerServices;
+using FilterOperator = Astraeus.Shared.Enums.FilterOperator;
 
 namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
 {
@@ -33,6 +35,7 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
 
         private readonly TableFilterRequest filterRequest = new()
         {
+            Filter = new(),
             Take = 10,
             Skip = 0
         };
@@ -61,6 +64,7 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
             TableStructure = null;
             TableContent = null;
             filterRequest.Skip = 0;
+            filterRequest.Filter = new();
             await InvokeAsync(StateHasChanged);
             await UpdateTableContent();
             markedForUpdate = true;
@@ -107,6 +111,28 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
             take = Math.Max(1, take ?? 1);
             filterRequest.Take = take;
             await UpdateTableContent();
+        }
+
+        private async Task AddFilter()
+        {
+            filterRequest.Filter ??= new();
+            var field = TableStructure?.Columns.FirstOrDefault()?.ColumnName ?? string.Empty;
+
+            filterRequest.Filter.Rules.Add(new FilterRule
+            {
+                Field = field,
+                Operator = FilterOperator.Equals,
+                Value = string.Empty
+            });
+        }
+
+        private async Task RemoveFilter(FilterRule rule)
+        {
+            if (filterRequest.Filter != null)
+            {
+                filterRequest.Filter.Rules.Remove(rule);
+                await UpdateTableContent();
+            }
         }
 
         private async Task ShowRowEdit(TableRow row)

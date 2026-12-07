@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Astraeus.Shared.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace Astraeus.Shared.Dtos.Requests
 {
@@ -34,9 +35,24 @@ namespace Astraeus.Shared.Dtos.Requests
     // public sealed record TableFilterRequest(string? FilterSql, int? Skip, int? Take);
     public class TableFilterRequest
     {
-        public string? FilterSql { get; set; }
+        //public string? FilterSql { get; set; }
+        public FilterGroup? Filter { get; set; }
         public int? Skip { get; set; }
         public int? Take { get; set; }
+    }
+
+    public class FilterGroup
+    {
+        public LogicalOperator Operator { get; set; }
+        public List<FilterRule> Rules { get; set; } = [];
+        public List<FilterGroup> Groups { get; set; } = [];
+    }
+
+    public class FilterRule
+    {
+        public string Field { get; set; } = string.Empty;
+        public FilterOperator Operator { get; set; }
+        public object? Value { get; set; }
     }
 
     public class TableRowEntryUpdateRequest
