@@ -6,7 +6,6 @@ using Astraeus.Shared.Enums;
 using BlazorBootstrap;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
-using System.Runtime.CompilerServices;
 using FilterOperator = Astraeus.Shared.Enums.FilterOperator;
 
 namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
@@ -19,6 +18,8 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
         [Inject] protected BrowserTimeProvider TimeProvider { get; set; } = default!;
 
         [Parameter] public Guid ProjectId { get; set; }
+        [Parameter] public ProjectPermissionType PermissionType { get; set; }
+        //[Parameter] public required ProjectResponse Project { get; set; }
         [Parameter] public Guid DatabaseId { get; set; }
         [Parameter] public string TableName { get; set; } = default!;
         [Parameter] public EventCallback OnNavToggle { get; set; }
@@ -137,11 +138,17 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
 
         private async Task ShowRowEdit(TableRow row)
         {
+            if (!PermissionType.HasPermission(ProjectPermissionType.Write))
+                return;
+
             // await RowEdit.ShowAsync(row);
         }
 
         private async Task ShowQuickEdit(Dictionary<string, object?> primaryKeys, TableRowEntry rowEntry, string elementId)
         {
+            if (!PermissionType.HasPermission(ProjectPermissionType.Write))
+                return;
+
             var columnDefinition = TableStructure?.Columns.FirstOrDefault(c => c.ColumnName == rowEntry.ColumnName);
 
             if (columnDefinition != null)

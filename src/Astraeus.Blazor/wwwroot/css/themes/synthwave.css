@@ -860,3 +860,37 @@ i.bi-synthwave,
         [data-bs-theme=synthwave] .navbar-nav .nav-link.show .avatar-img {
             box-shadow: 0 0 0 .08rem var(--bs-nav-link-hover-color), 0 0 6px rgba(0, 240, 255, 0.9), 0 0 16px rgba(0, 240, 255, 0.6);
         }
+
+        [data-bs-theme=synthwave] .pagination {
+            --bs-pagination-color: #ffd6f6;
+            --bs-pagination-bg: #1e1130;
+            --bs-pagination-border-color: rgba(255, 0, 127, 0.45);
+            --bs-pagination-hover-color: #00f0ff;
+            --bs-pagination-hover-bg: rgba(0, 240, 255, 0.12);
+            --bs-pagination-hover-border-color: #00f0ff;
+            --bs-pagination-focus-color: #00f0ff;
+            --bs-pagination-focus-bg: rgba(0, 240, 255, 0.15);
+            --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(0, 240, 255, 0.25);
+            --bs-pagination-active-color: #ffffff;
+            --bs-pagination-active-bg: #ff007f;
+            --bs-pagination-active-border-color: #ff007f;
+            --bs-pagination-disabled-color: rgba(255, 214, 246, 0.35);
+            --bs-pagination-disabled-bg: #160c24;
+            --bs-pagination-disabled-border-color: rgba(76, 45, 115, 0.4);
+        }
+
+        [data-bs-theme=synthwave] .page-link {
+            transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, text-shadow 0.25s ease;
+        }
+
+            [data-bs-theme=synthwave] .page-link:hover,
+            [data-bs-theme=synthwave] .page-link:focus {
+                text-shadow: 0 0 8px rgba(0, 240, 255, 0.75);
+                box-shadow: inset 0 0 8px rgba(0, 240, 255, 0.25), 0 0 10px rgba(0, 240, 255, 0.35);
+                z-index: 2;
+            }
+
+        [data-bs-theme=synthwave] .page-item.active .page-link {
+            box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.25), 0 0 14px rgba(255, 0, 127, 0.65);
+            z-index: 3;
+        }

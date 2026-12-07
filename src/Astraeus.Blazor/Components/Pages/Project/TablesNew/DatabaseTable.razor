@@ -98,20 +98,22 @@
                                         <ContextItem OnClick='() => CopyToClipboard($"{entry.Value}", $"<div>The value: <strong>{entry.ColumnName}</strong></div><div>Was succesfully copied to the clipboard.</div>")'>
                                             Copy Value
                                         </ContextItem>
-                                        <ContextDivider />
-                                        <ContextItem OnClick="() => ShowQuickEdit(row.PrimaryKeys, entry, trId)">
-                                            Edit Field
-                                        </ContextItem>
-                                        <ContextItem OnClick="() => ShowRowEdit(row)">
-                                            Edit Row
-                                        </ContextItem>
-                                        <ContextItem>
-                                            Add Row
-                                        </ContextItem>
-                                        <ContextDivider />
-                                        <ContextItem Class="text-danger">
-                                            Remove Row
-                                        </ContextItem>
+                                        <PermissionContent ProjectPermission="PermissionType" RequiredPermission="ProjectPermissionType.Write">
+                                            <ContextDivider />
+                                            <ContextItem OnClick="() => ShowQuickEdit(row.PrimaryKeys, entry, trId)">
+                                                Edit Field
+                                            </ContextItem>
+                                            <ContextItem OnClick="() => ShowRowEdit(row)">
+                                                Edit Row
+                                            </ContextItem>
+                                            <ContextItem>
+                                                Add Row
+                                            </ContextItem>
+                                            <ContextDivider />
+                                            <ContextItem Class="text-danger">
+                                                Remove Row
+                                            </ContextItem>
+                                        </PermissionContent>
                                     </MenuTemplate>
                                 </ContextTrigger>
                             }
@@ -121,13 +123,15 @@
             </tbody>
         </table>
 
-        <ContextTrigger ContextMenu="contextMenu" Class="flex-fill w-100">
-            <MenuTemplate>
-                <ContextItem>
-                    Add row
-                </ContextItem>
-            </MenuTemplate>
-        </ContextTrigger>
+        <PermissionContent ProjectPermission="PermissionType" RequiredPermission="ProjectPermissionType.Write">
+            <ContextTrigger ContextMenu="contextMenu" Class="flex-fill w-100">
+                <MenuTemplate>
+                    <ContextItem>
+                        Add row
+                    </ContextItem>
+                </MenuTemplate>
+            </ContextTrigger>
+        </PermissionContent>
 
     </div>
 }
