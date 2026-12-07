@@ -17,7 +17,7 @@
             <option value="50">50</option>
             <option value="100">100</option>
         </InputSelect>
-        <button class="btn btn-icon fs-4">
+        <button class="btn btn-icon fs-4" @onclick="AddFilter">
             <i class="bi bi-plus-square"></i>
         </button>
         <Button Class="btn-icon" @onclick="UpdateTableContent" Disabled="@Loading" Loading="@Loading">
@@ -31,6 +31,12 @@
             </ChildContent>
         </Button>
     </div>
+    @foreach (var rule in filterRequest.Filter?.Rules ?? Enumerable.Empty<FilterRule>())
+    {
+        <div class="col-12">
+            <FilterBlock Rule="rule" Columns="TableStructure?.Columns" OnRemove="() => RemoveFilter(rule)" />
+        </div>
+    }
 </Toolbar>
 
 @if (TableStructure is not null && TableContent is not null)
@@ -92,20 +98,22 @@
                                         <ContextItem OnClick='() => CopyToClipboard($"{entry.Value}", $"<div>The value: <strong>{entry.ColumnName}</strong></div><div>Was succesfully copied to the clipboard.</div>")'>
                                             Copy Value
                                         </ContextItem>
-                                        <ContextDivider />
-                                        <ContextItem OnClick="() => ShowQuickEdit(row.PrimaryKeys, entry, trId)">
-                                            Edit Field
-                                        </ContextItem>
-                                        <ContextItem OnClick="() => ShowRowEdit(row)">
-                                            Edit Row
-                                        </ContextItem>
-                                        <ContextItem>
-                                            Add Row
-                                        </ContextItem>
-                                        <ContextDivider />
-                                        <ContextItem Class="text-danger">
-                                            Remove Row
-                                        </ContextItem>
+                                        <PermissionContent ProjectPermission="PermissionType" RequiredPermission="ProjectPermissionType.Write">
+                                            <ContextDivider />
+                                            <ContextItem OnClick="() => ShowQuickEdit(row.PrimaryKeys, entry, trId)">
+                                                Edit Field
+                                            </ContextItem>
+                                            <ContextItem OnClick="() => ShowRowEdit(row)">
+                                                Edit Row
+                                            </ContextItem>
+                                            <ContextItem>
+                                                Add Row
+                                            </ContextItem>
+                                            <ContextDivider />
+                                            <ContextItem Class="text-danger">
+                                                Remove Row
+                                            </ContextItem>
+                                        </PermissionContent>
                                     </MenuTemplate>
                                 </ContextTrigger>
                             }
@@ -115,13 +123,15 @@
             </tbody>
         </table>
 
-        <ContextTrigger ContextMenu="contextMenu" Class="flex-fill w-100">
-            <MenuTemplate>
-                <ContextItem>
-                    Add row
-                </ContextItem>
-            </MenuTemplate>
-        </ContextTrigger>
+        <PermissionContent ProjectPermission="PermissionType" RequiredPermission="ProjectPermissionType.Write">
+            <ContextTrigger ContextMenu="contextMenu" Class="flex-fill w-100">
+                <MenuTemplate>
+                    <ContextItem>
+                        Add row
+                    </ContextItem>
+                </MenuTemplate>
+            </ContextTrigger>
+        </PermissionContent>
 
     </div>
 }

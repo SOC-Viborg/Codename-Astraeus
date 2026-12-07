@@ -57,7 +57,7 @@ namespace Astraeus.Api.Services.Database
             string adminUsername,
             string adminPassword,
             string tableName,
-            string? filterSql);
+            FilterGroup? filter);
 
         Task<TableContentResult> GetTableContentAsync(
             int port,
@@ -65,7 +65,7 @@ namespace Astraeus.Api.Services.Database
             string adminUsername,
             string adminPassword,
             string tableName,
-            string? filterSql,
+            FilterGroup? filter,
             int? skip,
             int? take);
 

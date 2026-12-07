@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using MySqlConnector;
+using Npgsql;
 
 namespace Astraeus.Api.Middlewares
 {
@@ -27,7 +29,9 @@ namespace Astraeus.Api.Middlewares
                 InvalidOperationException => StatusCodes.Status400BadRequest,
                 KeyNotFoundException => StatusCodes.Status404NotFound,
                 UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
-                Npgsql.PostgresException => StatusCodes.Status400BadRequest,
+                PostgresException => StatusCodes.Status400BadRequest,
+                MySqlException => StatusCodes.Status400BadRequest,
+                FormatException => StatusCodes.Status400BadRequest,
                 _ => StatusCodes.Status500InternalServerError
             };
 

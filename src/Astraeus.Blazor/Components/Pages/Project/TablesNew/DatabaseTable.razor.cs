@@ -2,10 +2,11 @@
 using Astraeus.Blazor.Services;
 using Astraeus.Shared.Dtos.Requests;
 using Astraeus.Shared.Dtos.Responses;
+using Astraeus.Shared.Enums;
 using BlazorBootstrap;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
-using System.Runtime.CompilerServices;
+using FilterOperator = Astraeus.Shared.Enums.FilterOperator;
 
 namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
 {
@@ -17,6 +18,8 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
         [Inject] protected BrowserTimeProvider TimeProvider { get; set; } = default!;
 
         [Parameter] public Guid ProjectId { get; set; }
+        [Parameter] public ProjectPermissionType PermissionType { get; set; }
+        //[Parameter] public required ProjectResponse Project { get; set; }
         [Parameter] public Guid DatabaseId { get; set; }
         [Parameter] public string TableName { get; set; } = default!;
         [Parameter] public EventCallback OnNavToggle { get; set; }
@@ -33,6 +36,7 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
 
         private readonly TableFilterRequest filterRequest = new()
         {
+            Filter = new(),
             Take = 10,
             Skip = 0
         };
@@ -61,6 +65,7 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
             TableStructure = null;
             TableContent = null;
             filterRequest.Skip = 0;
+            filterRequest.Filter = new();
             await InvokeAsync(StateHasChanged);
             await UpdateTableContent();
             markedForUpdate = true;
@@ -109,13 +114,41 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
             await UpdateTableContent();
         }
 
+        private async Task AddFilter()
+        {
+            filterRequest.Filter ??= new();
+            var field = TableStructure?.Columns.FirstOrDefault()?.ColumnName ?? string.Empty;
+
+            filterRequest.Filter.Rules.Add(new FilterRule
+            {
+                Field = field,
+                Operator = FilterOperator.Equals,
+                Value = string.Empty
+            });
+        }
+
+        private async Task RemoveFilter(FilterRule rule)
+        {
+            if (filterRequest.Filter != null)
+            {
+                filterRequest.Filter.Rules.Remove(rule);
+                await UpdateTableContent();
+            }
+        }
+
         private async Task ShowRowEdit(TableRow row)
         {
+            if (!PermissionType.HasPermission(ProjectPermissionType.Write))
+                return;
+
             // await RowEdit.ShowAsync(row);
         }
 
         private async Task ShowQuickEdit(Dictionary<string, object?> primaryKeys, TableRowEntry rowEntry, string elementId)
         {
+            if (!PermissionType.HasPermission(ProjectPermissionType.Write))
+                return;
+
             var columnDefinition = TableStructure?.Columns.FirstOrDefault(c => c.ColumnName == rowEntry.ColumnName);
 
             if (columnDefinition != null)

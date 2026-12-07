@@ -37,18 +37,18 @@ namespace Astraeus.Api.Services
             return await interpreter.GetTableStructureAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password, tableName);
         }
 
-        public async Task<int> GetTableCountAsync(Guid projectId, Guid databaseId, string tableName, string? filterSql)
+        public async Task<int> GetTableCountAsync(Guid projectId, Guid databaseId, string tableName, FilterGroup? filter)
         {
             var (project, database, container, permissionType) = await FindProjectAsync(projectId, databaseId);
             var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
-            return await interpreter.GetTableCountAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password, tableName, filterSql);
+            return await interpreter.GetTableCountAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password, tableName, filter);
         }
 
-        public async Task<TableContentResult> GetTableContentAsync(Guid projectId, Guid databaseId, string tableName, string? filterSql, int? skip, int? take)
+        public async Task<TableContentResult> GetTableContentAsync(Guid projectId, Guid databaseId, string tableName, FilterGroup? filter, int? skip, int? take)
         {
             var (project, database, container, permissionType) = await FindProjectAsync(projectId, databaseId);
             var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
-            return await interpreter.GetTableContentAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password, tableName, filterSql, skip, take);
+            return await interpreter.GetTableContentAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password, tableName, filter, skip, take);
         }
 
         public async Task UpdateTableRowEntryAsync(TableRowEntryUpdateRequest request)

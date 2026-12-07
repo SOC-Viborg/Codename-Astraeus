@@ -35,9 +35,11 @@
                                     No tables found.
                                 </ChildContent>
                                 <MenuTemplate>
-                                    <ContextItem>
-                                        Add table
-                                    </ContextItem>
+                                    <PermissionContent ProjectPermission="Project.PermissionType" RequiredPermission="ProjectPermissionType.Write">
+                                        <ContextItem>
+                                            Add table
+                                        </ContextItem>
+                                    </PermissionContent>
                                 </MenuTemplate>
                             </ContextTrigger>
                         }
@@ -54,24 +56,28 @@
                                         <ContextItem OnClick="() => ShowStructureModal(table)">
                                             Table structure
                                         </ContextItem>
-                                        <ContextDivider />
-                                        <ContextItem>
-                                            Add table
-                                        </ContextItem>
-                                        <ContextDivider />
-                                        <ContextItem Class="text-danger">
-                                            Remove table
-                                        </ContextItem>
+                                        <PermissionContent ProjectPermission="Project.PermissionType" RequiredPermission="ProjectPermissionType.Write">
+                                            <ContextDivider />
+                                            <ContextItem>
+                                                Add table
+                                            </ContextItem>
+                                            <ContextDivider />
+                                            <ContextItem Class="text-danger">
+                                                Remove table
+                                            </ContextItem>
+                                        </PermissionContent>
                                     </MenuTemplate>
                                 </ContextTrigger>
                             }
                         }
                     </ul>
-
-                    <div class="p-3">
-                        <p class="fw-bold pb-1 m-0">SQL: [NYI]</p>
-                        <button class="btn btn-outline-secondary w-100" disabled>Run query</button>
-                    </div>
+                    
+                    <PermissionContent ProjectPermission="Project.PermissionType" RequiredPermission="ProjectPermissionType.Write">
+                        <div class="p-3">
+                            <p class="fw-bold pb-1 m-0">SQL: [NYI]</p>
+                            <button class="btn btn-outline-secondary w-100" disabled>Run query</button>
+                        </div>
+                    </PermissionContent>
 
                 </div>
             }
@@ -129,7 +135,7 @@
         }
         else if (SelectedTableName is not null)
         {
-            <DatabaseTable ProjectId="Project.Id" DatabaseId="Guid.Parse(SelectedDatabaseId)" TableName="@SelectedTableName" OnNavToggle="ShowSidebarOffcanvas" />
+            <DatabaseTable ProjectId="Project.Id" PermissionType="Project.PermissionType" DatabaseId="Guid.Parse(SelectedDatabaseId)" TableName="@SelectedTableName" OnNavToggle="ShowSidebarOffcanvas" />
         }
 
     </div>

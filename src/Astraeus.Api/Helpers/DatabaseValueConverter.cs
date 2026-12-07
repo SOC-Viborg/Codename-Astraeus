@@ -1,6 +1,4 @@
-﻿
-using Astraeus.Shared.Enums;
-using MySqlConnector;
+﻿using Astraeus.Shared.Enums;
 using System.Text.Json;
 
 namespace Astraeus.Api.Helpers
@@ -19,12 +17,19 @@ namespace Astraeus.Api.Helpers
 
             var str = value.ToString()!;
 
-            return databaseType switch
+            try
             {
-                DatabaseType.Postgres => ConvertPostgreSqlValue(str, dataType),
-                DatabaseType.MySql => ConvertMySqlValue(str, dataType),
-                _ => str
-            };
+                return databaseType switch
+                {
+                    DatabaseType.Postgres => ConvertPostgreSqlValue(str, dataType),
+                    DatabaseType.MySql => ConvertMySqlValue(str, dataType),
+                    _ => str
+                };
+            }
+            catch (Exception ex)
+            {
+                throw new FormatException($"Failed to convert value '{str}' to type '{dataType}' for database type '{databaseType}'.", ex);
+            }
         }
 
         private static object? NormalizeJsonValue(object? value)
@@ -70,8 +75,8 @@ namespace Astraeus.Api.Helpers
         }
 
         private static object ConvertMySqlValue(
-    string value,
-    string dataType)
+            string value,
+            string dataType)
         {
             return dataType.ToLowerInvariant() switch
             {

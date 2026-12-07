@@ -80,7 +80,7 @@ namespace Astraeus.Api.Controllers
         [HttpPost("{projectId}/{databaseId}/{tableName}/Count")]
         public async Task<ActionResult<int>> GetTableCount(Guid projectId, Guid databaseId, string tableName, [FromBody] TableFilterRequest filterRequest)
         {
-            var count = await sqlService.GetTableCountAsync(projectId, databaseId, tableName, filterRequest.FilterSql);
+            var count = await sqlService.GetTableCountAsync(projectId, databaseId, tableName, filterRequest.Filter);
 
             return Ok(count);
         }
@@ -88,7 +88,7 @@ namespace Astraeus.Api.Controllers
         [HttpPost("{projectId}/{databaseId}/{tableName}/Content")]
         public async Task<ActionResult<TableContentResult>> GetTableContent(Guid projectId, Guid databaseId, string tableName, [FromBody] TableFilterRequest filterRequest)
         {
-            var result = await sqlService.GetTableContentAsync(projectId, databaseId, tableName, filterRequest.FilterSql, filterRequest.Skip, filterRequest.Take);
+            var result = await sqlService.GetTableContentAsync(projectId, databaseId, tableName, filterRequest.Filter, filterRequest.Skip, filterRequest.Take);
 
             return Ok(result);
         }
