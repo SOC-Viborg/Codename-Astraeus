@@ -51,15 +51,6 @@ namespace Astraeus.Api.Services.Database
             string adminPassword,
             string tableName);
 
-        [Obsolete("Use GetTableCountAsync with FilterGroup instead.")]
-        Task<int> GetTableCountAsync(
-            int port,
-            string databaseName,
-            string adminUsername,
-            string adminPassword,
-            string tableName,
-            string? filterSql);
-
         Task<int> GetTableCountAsync(
             int port,
             string databaseName,
@@ -67,17 +58,6 @@ namespace Astraeus.Api.Services.Database
             string adminPassword,
             string tableName,
             FilterGroup? filter);
-
-        [Obsolete("Use GetTableContentAsync with FilterGroup instead.")]
-        Task<TableContentResult> GetTableContentAsync(
-            int port,
-            string databaseName,
-            string adminUsername,
-            string adminPassword,
-            string tableName,
-            string? filterSql,
-            int? skip,
-            int? take);
 
         Task<TableContentResult> GetTableContentAsync(
             int port,
