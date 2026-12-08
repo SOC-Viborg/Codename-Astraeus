@@ -14,8 +14,10 @@ namespace Astraeus.Api.Services
         {
             var (project, database, container, permissionType) = await FindProjectAsync(projectId, databaseId);
 
-            var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
+            if (!permissionType.HasPermission(ProjectPermissionType.Read))
+                throw new UnauthorizedAccessException("You do not have permission to read tables in this project.");
 
+            var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
             return await interpreter.GetTablesAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password);
         }
 
@@ -23,8 +25,10 @@ namespace Astraeus.Api.Services
         {
             var (project, database, container, permissionType) = await FindProjectAsync(projectId, databaseId);
 
-            var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
+            if (!permissionType.HasPermission(ProjectPermissionType.Read))
+                throw new UnauthorizedAccessException("You do not have permission to read table content in this project.");
 
+            var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
             return await interpreter.GetTableContentWithStructureAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password, tableName);
         }
 
@@ -32,14 +36,20 @@ namespace Astraeus.Api.Services
         {
             var (project, database, container, permissionType) = await FindProjectAsync(projectId, databaseId);
 
-            var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
+            if (!permissionType.HasPermission(ProjectPermissionType.Read))
+                throw new UnauthorizedAccessException("You do not have permission to read table structure in this project.");
 
+            var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
             return await interpreter.GetTableStructureAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password, tableName);
         }
 
         public async Task<int> GetTableCountAsync(Guid projectId, Guid databaseId, string tableName, FilterGroup? filter)
         {
             var (project, database, container, permissionType) = await FindProjectAsync(projectId, databaseId);
+
+            if (!permissionType.HasPermission(ProjectPermissionType.Read))
+                throw new UnauthorizedAccessException("You do not have permission to read table count in this project.");
+
             var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
             return await interpreter.GetTableCountAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password, tableName, filter);
         }
@@ -47,6 +57,10 @@ namespace Astraeus.Api.Services
         public async Task<TableContentResult> GetTableContentAsync(Guid projectId, Guid databaseId, string tableName, FilterGroup? filter, int? skip, int? take)
         {
             var (project, database, container, permissionType) = await FindProjectAsync(projectId, databaseId);
+
+            if (!permissionType.HasPermission(ProjectPermissionType.Read))
+                throw new UnauthorizedAccessException("You do not have permission to read table content in this project.");
+
             var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
             return await interpreter.GetTableContentAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password, tableName, filter, skip, take);
         }
@@ -54,6 +68,10 @@ namespace Astraeus.Api.Services
         public async Task UpdateTableRowEntryAsync(TableRowEntryUpdateRequest request)
         {
             var (project, database, container, permissionType) = await FindProjectAsync(request.ProjectId, request.DatabaseId);
+
+            if (!permissionType.HasPermission(ProjectPermissionType.Write))
+                throw new UnauthorizedAccessException("You do not have permission to update table rows in this project.");
+
             var interpreter = interpreterFactory.Get(project.Container!.DatabaseVersion);
             await interpreter.UpdateTableRowEntryAsync((int)container.Port!, database.Name, project.Data.Username, project.Data.Password, request);
         }
