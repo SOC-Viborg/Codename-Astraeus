@@ -17,9 +17,6 @@
             <option value="50">50</option>
             <option value="100">100</option>
         </InputSelect>
-        <button class="btn btn-icon fs-4" @onclick="AddFilter">
-            <i class="bi bi-plus-square"></i>
-        </button>
         <Button Class="btn-icon" @onclick="UpdateTableContent" Disabled="@Loading" Loading="@Loading">
             <LoadingTemplate>
                 <div class="spinner-border spinner-border-sm" role="status">
@@ -31,10 +28,28 @@
             </ChildContent>
         </Button>
     </div>
+    <div class="col d-flex justify-content-end">
+        @* <button class="btn btn-icon fs-4" @onclick="AddFilter">
+            <i class="bi bi-plus-square"></i>
+        </button> *@
+        <button class="btn btn-outline-primary" @onclick="AddFilter">
+            <i class="bi bi-funnel"></i>
+            Add filter
+        </button>
+    </div>
     @foreach (var rule in filterRequest.Filter?.Rules ?? Enumerable.Empty<FilterRule>())
     {
         <div class="col-12">
             <FilterBlock Rule="rule" Columns="TableStructure?.Columns" OnRemove="() => RemoveFilter(rule)" />
+        </div>
+    }
+    @if (filterRequest.Filter?.Rules.Count > 0)
+    {
+        <div class="col-auto">
+            <button class="btn btn-outline-primary" @onclick="UpdateTableContent">
+                <i class="bi bi-arrow-clockwise"></i>
+                Apply filter
+            </button>
         </div>
     }
 </Toolbar>
@@ -55,14 +70,17 @@
                                     @column.ColumnName
                                 </span>
 
-                                @if (TableStructure.Columns.Last() != column)
+                                @* @if (TableStructure.Columns.Last() != column)
                                 {
                                     <span class="resize-handle"></span>
-                                }
+                                } *@
+
+                                <span class="resize-handle"></span>
 
                             </div>
                         </th>
                     }
+                    <th class="table-end"></th>
                 </tr>
             </thead>
             <tbody>
@@ -117,6 +135,7 @@
                                     </MenuTemplate>
                                 </ContextTrigger>
                             }
+                            <td></td>
                         </tr>
                     }
                 }

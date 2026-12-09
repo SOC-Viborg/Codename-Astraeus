@@ -17,7 +17,11 @@
         color: #fff;
     }
 
-@media (min-width: 576px){
+.project-sidebar .project-name {
+
+}
+
+@media (min-width: 576px) {
     .project-sidebar {
         --bs-bg-opacity: 1;
         padding: 1rem !important;

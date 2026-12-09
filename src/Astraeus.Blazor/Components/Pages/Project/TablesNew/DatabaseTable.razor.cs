@@ -119,12 +119,16 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
             filterRequest.Filter ??= new();
             var field = TableStructure?.Columns.FirstOrDefault()?.ColumnName ?? string.Empty;
 
+            if (filterRequest.Filter.Rules.Count >= 5)
+                return;
+
             filterRequest.Filter.Rules.Add(new FilterRule
             {
                 Field = field,
                 Operator = FilterOperator.Equals,
                 Value = string.Empty
             });
+            //await UpdateTableContent();
         }
 
         private async Task RemoveFilter(FilterRule rule)

@@ -373,6 +373,193 @@ namespace Astraeus.Api.Services.Database
             };
         }
 
+        //public async Task<int> GetTableCountAsync(
+        //    int port,
+        //    string databaseName,
+        //    string adminUsername,
+        //    string adminPassword,
+        //    string tableName,
+        //    FilterGroup? filter)
+        //{
+        //    var identifierRegex =
+        //        new Regex(@"^[A-Za-z_][A-Za-z0-9_]*$");
+
+        //    if (!identifierRegex.IsMatch(tableName))
+        //    {
+        //        throw new ArgumentException("Invalid table name");
+        //    }
+
+        //    var cs =
+        //        $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database={databaseName}";
+
+        //    await using var conn = new NpgsqlConnection(cs);
+
+        //    await conn.OpenAsync();
+
+        //    await using var cmd = new NpgsqlCommand
+        //    {
+        //        Connection = conn
+        //    };
+
+        //    var columnTypes =
+        //        await GetColumnTypesAsync(
+        //            conn,
+        //            tableName);
+
+        //    var whereClause =
+        //        BuildWhereClause(
+        //            filter,
+        //            cmd,
+        //            columnTypes);
+
+        //    cmd.CommandText =
+        //        $"SELECT COUNT(*) FROM \"{tableName}\" {whereClause};";
+
+        //    var result = await cmd.ExecuteScalarAsync();
+
+        //    return Convert.ToInt32(result);
+        //}
+
+        //public async Task<TableContentResult> GetTableContentAsync(
+        //    int port,
+        //    string databaseName,
+        //    string adminUsername,
+        //    string adminPassword,
+        //    string tableName,
+        //    FilterGroup? filter,
+        //    int? skip,
+        //    int? take)
+        //{
+        //    var identifierRegex =
+        //        new Regex(@"^[A-Za-z_][A-Za-z0-9_]*$");
+
+        //    if (!identifierRegex.IsMatch(tableName))
+        //    {
+        //        throw new ArgumentException("Invalid table name");
+        //    }
+
+        //    var cs = $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database={databaseName}";
+
+        //    await using var conn = new NpgsqlConnection(cs);
+
+        //    await conn.OpenAsync();
+
+        //    var rows = new List<TableRow>();
+
+        //    var primaryKeyColumns = new List<string>();
+
+        //    const string primaryKeySql = """
+        //        SELECT kcu.column_name
+        //        FROM information_schema.table_constraints tc
+        //        JOIN information_schema.key_column_usage kcu
+        //            ON tc.constraint_name = kcu.constraint_name
+        //            AND tc.table_schema = kcu.table_schema
+        //        WHERE tc.constraint_type = 'PRIMARY KEY'
+        //            AND tc.table_name = @tableName
+        //            AND tc.table_schema = 'public'
+        //        ORDER BY kcu.ordinal_position;
+        //        """;
+
+        //    await using (var pkCmd = new NpgsqlCommand(primaryKeySql, conn))
+        //    {
+        //        pkCmd.Parameters.AddWithValue(
+        //            "tableName",
+        //            tableName);
+
+        //        await using var pkReader =
+        //            await pkCmd.ExecuteReaderAsync();
+
+        //        while (await pkReader.ReadAsync())
+        //        {
+        //            primaryKeyColumns.Add(
+        //                pkReader.GetString(0));
+        //        }
+        //    }
+
+        //    var columnTypes =
+        //        await GetColumnTypesAsync(
+        //            conn,
+        //            tableName);
+
+        //    var pagination =
+        //        skip.HasValue && take.HasValue;
+
+        //    await using var cmd = new NpgsqlCommand
+        //    {
+        //        Connection = conn
+        //    };
+
+        //    var whereClause =
+        //        BuildWhereClause(
+        //            filter,
+        //            cmd,
+        //            columnTypes);
+
+        //    cmd.CommandText = pagination
+        //        ? $"SELECT * FROM \"{tableName}\" {whereClause} OFFSET @skip LIMIT @take;"
+        //        : $"SELECT * FROM \"{tableName}\" {whereClause};";
+
+        //    if (pagination)
+        //    {
+        //        if (skip < 0 || take <= 0)
+        //        {
+        //            throw new ArgumentException(
+        //                "Invalid pagination values");
+        //        }
+
+        //        cmd.Parameters.AddWithValue(
+        //            "skip",
+        //            skip.Value);
+
+        //        cmd.Parameters.AddWithValue(
+        //            "take",
+        //            take.Value);
+        //    }
+
+        //    await using var reader =
+        //        await cmd.ExecuteReaderAsync();
+
+        //    var pkIndexes = primaryKeyColumns.ToDictionary(
+        //        pk => pk,
+        //        pk => reader.GetOrdinal(pk));
+
+        //    while (await reader.ReadAsync())
+        //    {
+        //        var primaryKeys =
+        //            new Dictionary<string, object?>();
+
+        //        foreach (var pk in pkIndexes)
+        //        {
+        //            primaryKeys[pk.Key] =
+        //                reader.IsDBNull(pk.Value)
+        //                    ? null
+        //                    : reader.GetValue(pk.Value);
+        //        }
+
+        //        var entries = new List<TableRowEntry>();
+
+        //        for (var i = 0; i < reader.FieldCount; i++)
+        //        {
+        //            entries.Add(
+        //                new TableRowEntry(
+        //                    reader.GetName(i),
+        //                    reader.IsDBNull(i)
+        //                        ? null
+        //                        : reader.GetValue(i)));
+        //        }
+
+        //        rows.Add(
+        //            new TableRow(
+        //                primaryKeys,
+        //                entries));
+        //    }
+
+        //    return new TableContentResult
+        //    {
+        //        Rows = rows
+        //    };
+        //}
+
         public async Task<int> GetTableCountAsync(
             int port,
             string databaseName,
@@ -406,11 +593,20 @@ namespace Astraeus.Api.Services.Database
                     conn,
                     tableName);
 
-            var whereClause =
-                BuildWhereClause(
-                    filter,
-                    cmd,
-                    columnTypes);
+            string whereClause;
+
+            try
+            {
+                whereClause =
+                    BuildWhereClause(
+                        filter,
+                        cmd,
+                        columnTypes);
+            }
+            catch
+            {
+                return 0;
+            }
 
             cmd.CommandText =
                 $"SELECT COUNT(*) FROM \"{tableName}\" {whereClause};";
@@ -438,7 +634,8 @@ namespace Astraeus.Api.Services.Database
                 throw new ArgumentException("Invalid table name");
             }
 
-            var cs = $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database={databaseName}";
+            var cs =
+                $"Host={network.DockerHost};Port={port};Username={adminUsername};Password={adminPassword};Database={databaseName}";
 
             await using var conn = new NpgsqlConnection(cs);
 
@@ -482,18 +679,31 @@ namespace Astraeus.Api.Services.Database
                     tableName);
 
             var pagination =
-                skip.HasValue && take.HasValue;
+                skip.HasValue &&
+                take.HasValue;
 
             await using var cmd = new NpgsqlCommand
             {
                 Connection = conn
             };
 
-            var whereClause =
-                BuildWhereClause(
-                    filter,
-                    cmd,
-                    columnTypes);
+            string whereClause;
+
+            try
+            {
+                whereClause =
+                    BuildWhereClause(
+                        filter,
+                        cmd,
+                        columnTypes);
+            }
+            catch
+            {
+                return new TableContentResult
+                {
+                    Rows = []
+                };
+            }
 
             cmd.CommandText = pagination
                 ? $"SELECT * FROM \"{tableName}\" {whereClause} OFFSET @skip LIMIT @take;"
