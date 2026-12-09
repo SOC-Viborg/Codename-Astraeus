@@ -71,3 +71,7 @@
     .resize-handle:active {
         background-color: var(--bs-border-color);
     }
+
+.table-end {
+    width: 160px !important;
+}
