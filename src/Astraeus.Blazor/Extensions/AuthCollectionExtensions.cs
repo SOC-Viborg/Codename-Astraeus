@@ -33,7 +33,7 @@ namespace Astraeus.Blazor.Extensions
                     oidcOptions.ResponseType = OpenIdConnectResponseType.Code;
 
                     oidcOptions.GetClaimsFromUserInfoEndpoint = true;
-                    oidcOptions.SaveTokens = true;
+                    oidcOptions.SaveTokens = false;
 
                     oidcOptions.MapInboundClaims = false;
                     oidcOptions.TokenValidationParameters.NameClaimType = JwtRegisteredClaimNames.Name;
