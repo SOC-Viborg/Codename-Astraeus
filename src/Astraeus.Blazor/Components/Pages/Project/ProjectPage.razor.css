@@ -1,8 +1,4 @@
-﻿.project-sidebar {
-    width: 80px;
-}
-
-.project-sidebar ::deep .nav-link {
+﻿.project-sidebar ::deep .nav-link {
     color: var(--bs-secondary-color);
 }
 
