@@ -28,14 +28,16 @@
             </ChildContent>
         </Button>
     </div>
-    <div class="col d-flex justify-content-end">
+    <div class="col d-flex justify-content-end align-items-end">
         @* <button class="btn btn-icon fs-4" @onclick="AddFilter">
             <i class="bi bi-plus-square"></i>
         </button> *@
-        <button class="btn btn-outline-primary" @onclick="AddFilter">
-            <i class="bi bi-funnel"></i>
-            Add filter
-        </button>
+        <div class="text-nowrap">
+            <Button Class="btn btn-outline-primary btn-sm" @onclick="AddFilter" Disabled="@(filterRequest.Filter?.Rules.Count >= 5)">
+                <i class="bi bi-funnel"></i>
+                Add filter
+            </Button>
+        </div>
     </div>
     @foreach (var rule in filterRequest.Filter?.Rules ?? Enumerable.Empty<FilterRule>())
     {
@@ -45,8 +47,23 @@
     }
     @if (filterRequest.Filter?.Rules.Count > 0)
     {
-        <div class="col-12 d-flex justify-content-end">
-            <button class="btn btn-outline-primary" @onclick="UpdateTableContent">
+        <div class="col"></div>
+        @if (filterRequest.Filter?.Rules.Count > 1)
+        {
+            <div class="col-auto">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text">Operator</span>
+                    <InputSelect class="form-select form-select-sm" @bind-Value="filterRequest.Filter.Operator">
+                        @foreach (var op in Enum.GetValues<Shared.Enums.LogicalOperator>())
+                        {
+                            <option value="@op">@op</option>
+                        }
+                    </InputSelect>
+                </div>
+            </div>
+        }
+        <div class="col-auto">
+            <button class="btn btn-outline-primary btn-sm" @onclick="UpdateTableContent">
                 <i class="bi bi-arrow-clockwise"></i>
                 Apply filter
             </button>

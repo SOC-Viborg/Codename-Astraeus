@@ -1,6 +1,6 @@
 ﻿<div class="row g-1">
     <div class="col">
-        <InputSelect class="form-select" @bind-Value="Rule.Field">
+        <InputSelect class="form-select form-select-sm" @bind-Value="Rule.Field">
             @foreach (var col in Columns)
             {
                 <option value="@col.ColumnName">@col.ColumnName</option>
@@ -8,7 +8,7 @@
         </InputSelect>
     </div>
     <div class="col">
-        <InputSelect class="form-select" @bind-Value="Rule.Operator">
+        <InputSelect class="form-select form-select-sm" @bind-Value="Rule.Operator">
             @foreach (var op in Enum.GetValues<Shared.Enums.FilterOperator>())
             {
                 <option value="@op">@op</option>
@@ -16,10 +16,10 @@
         </InputSelect>
     </div>
     <div class="col">
-        <InputText @bind-Value="Value" Placeholder="Value" Class="form-control" />
+        <InputText @bind-Value="Value" Placeholder="Value" Class="form-control form-control-sm" />
     </div>
     <div class="col-auto">
-        <button class="btn btn-icon fs-4" @onclick="() => OnRemove.InvokeAsync(Rule)">
+        <button class="btn btn-icon fs-5" @onclick="() => OnRemove.InvokeAsync(Rule)">
             <i class="bi bi-dash-square"></i>
         </button>
     </div>

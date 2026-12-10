@@ -137,6 +137,9 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
             {
                 filterRequest.Filter.Rules.Remove(rule);
                 await UpdateTableContent();
+
+                if (filterRequest.Filter.Rules.Count == 1)
+                    filterRequest.Filter.Operator = LogicalOperator.And;
             }
         }
 
