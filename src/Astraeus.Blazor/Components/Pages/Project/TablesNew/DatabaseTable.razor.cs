@@ -28,6 +28,7 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
         public TableContentResult? TableContent { get; set; }
         private ContextMenu contextMenu = default!;
         private QuickEdit quickEdit = default!;
+        private RemoveRowModal removeRowModal = default!;
 
         private ElementReference? tableContainer;
         private IJSObjectReference? jsModule;
@@ -162,6 +163,14 @@ namespace Astraeus.Blazor.Components.Pages.Project.TablesNew
             {
                 await quickEdit.ShowAsync(primaryKeys, rowEntry, columnDefinition, elementId);
             }
+        }
+
+        private async Task ShowRowRemove(TableRow row)
+        {
+            if (!PermissionType.HasPermission(ProjectPermissionType.Write))
+                return;
+
+            await removeRowModal.ShowAsync();
         }
 
         private async Task OnRowValueChanged()

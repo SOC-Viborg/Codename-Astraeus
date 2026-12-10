@@ -63,10 +63,10 @@
             </div>
         }
         <div class="col-auto">
-            <button class="btn btn-outline-primary btn-sm" @onclick="UpdateTableContent">
+            <Button class="btn btn-outline-primary btn-sm" @onclick="UpdateTableContent" Disabled="Loading">
                 <i class="bi bi-arrow-clockwise"></i>
                 Apply filter
-            </button>
+            </Button>
         </div>
     }
 </Toolbar>
@@ -145,7 +145,7 @@
                                                 Add Row
                                             </ContextItem>
                                             <ContextDivider />
-                                            <ContextItem Class="text-danger">
+                                            <ContextItem Class="text-danger" OnClick="() => ShowRowRemove(row)">
                                                 Remove Row
                                             </ContextItem>
                                         </PermissionContent>
@@ -174,3 +174,4 @@
 
 <ContextMenu @ref="contextMenu" />
 <QuickEdit @ref="quickEdit" ProjectId="@ProjectId" DatabaseId="@DatabaseId" TableName="@TableName" OnValueChanged="OnRowValueChanged" />
+<RemoveRowModal @ref="removeRowModal" />
