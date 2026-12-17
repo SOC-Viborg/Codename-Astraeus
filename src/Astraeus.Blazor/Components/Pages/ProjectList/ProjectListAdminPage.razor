@@ -8,12 +8,12 @@
     <div class="container py-3">
         <div class="card shadow">
 
-            <ListHeader IsAdminPage="true">
+            <ListHeader>
                 <div class="d-flex justify-content-between align-items-center gap-3">
                     <h1 class="mb-0">Projects</h1>
                 </div>
                 <small class="text-body-secondary">
-                    Manage all projects.
+                    This page lists all projects in the system. You can filter the list by project name using the search box below.
                 </small>
             </ListHeader>
 
@@ -34,7 +34,7 @@
                     </div>
                     <div class="col-12 col-sm-6 col-md-auto">
                         <div class="input-group mb-3">
-                            <input type="text" class="form-control" placeholder="Project name">
+                            <input name="list-filter" type="text" class="form-control" placeholder="Project name" @oninput="OnFilterTextChanged">
                             <span class="input-group-text">
                                 <i class="bi bi-search"></i>
                             </span>
@@ -45,9 +45,9 @@
                 <ul class="list-group">
                     @if (!IsLoading)
                     {
-                        @if (AllProjects.Count > 0)
+                        @if (FilteredProjects.Count > 0)
                         {
-                            @foreach (var project in AllProjects)
+                            @foreach (var project in FilteredProjects)
                             {
                                 <li class="list-group-item list-group-item-action">
                                     <a class="stretched-link text-decoration-none fw-semibold"
@@ -93,8 +93,12 @@
 
 @code {
     private bool IsLoading { get; set; } = true;
+    private string FilterText { get; set; } = string.Empty;
 
     private List<ProjectResponse> AllProjects { get; set; } = new List<ProjectResponse>();
+    private List<ProjectResponse> FilteredProjects => string.IsNullOrWhiteSpace(FilterText)
+        ? AllProjects
+        : AllProjects.Where(p => p.Name.Contains(FilterText, StringComparison.OrdinalIgnoreCase)).ToList();
 
     protected override async Task OnInitializedAsync()
     {
@@ -105,5 +109,11 @@
         }
 
         IsLoading = false;
+    }
+
+    private void OnFilterTextChanged(ChangeEventArgs e)
+    {
+        FilterText = e.Value?.ToString()?.Trim() ?? string.Empty;
+        StateHasChanged();
     }
 }

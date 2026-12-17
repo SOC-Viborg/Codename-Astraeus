@@ -6,10 +6,10 @@
         <div class="card-header border-0 p-0">
             <ul class="nav nav-tabs py-0 px-3">
                 <li class="nav-item">
-                    <a class="nav-link @(IsAdminPage ? "" : "active")" aria-current="page" href="/projects">User</a>
+                    <NavLink Match="NavLinkMatch.All" class="nav-link" aria-current="page" href="/projects">User</NavLink>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link @(IsAdminPage ? "active" : "")" aria-current="page" href="/projects/admin">Admin</a>
+                    <NavLink class="nav-link" aria-current="page" href="/projects/admin">Admin</NavLink>
                 </li>
             </ul>
         </div>
@@ -23,5 +23,4 @@
 
 @code {
     [Parameter] public RenderFragment? ChildContent { get; set; }
-    [Parameter] public bool IsAdminPage { get; set; } = false;
 }
