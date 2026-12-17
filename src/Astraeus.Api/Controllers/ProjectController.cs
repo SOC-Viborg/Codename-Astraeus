@@ -32,6 +32,13 @@ namespace Astraeus.Api.Controllers
             return Ok(projects);
         }
 
+        [HttpGet("AllProjects"), Authorize(Policy = "AdminOnly")]
+        public async Task<ActionResult<List<ProjectResponse>>> GetAllProjects()
+        {
+            var projects = await projectService.GetAllProjects();
+            return Ok(projects);
+        }
+
         [HttpGet("{projectId}")]
         public async Task<ActionResult<ProjectResponse>> GetProjectByIdOrCodename(string projectId)
         {

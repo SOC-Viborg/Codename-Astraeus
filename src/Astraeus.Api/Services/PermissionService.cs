@@ -2,11 +2,12 @@
 using Astraeus.Api.Repositories;
 using Astraeus.Shared.Dtos.Responses;
 using Astraeus.Shared.Enums;
+using Microsoft.AspNetCore.Authorization;
 using System.Security;
 
 namespace Astraeus.Api.Services
 {
-    public class PermissionService(PermissionRepository permissionRepository, ProjectRepository projectRepository, IUserContext userContext, IHttpContextAccessor httpContextAccessor)
+    public class PermissionService(PermissionRepository permissionRepository, ProjectRepository projectRepository, IUserContext userContext, IHttpContextAccessor httpContextAccessor, IAuthorizationService authorizationService)
     {
         public async Task<List<PermissionResponse>> GetPermissionsAsync(Guid projectId)
         {
@@ -69,7 +70,7 @@ namespace Astraeus.Api.Services
         // Has access validation method to check if the user has access to the project
         public async Task<ProjectPermissionType?> GetUserPermissionTypeForProject(ProjectEntity project, Guid userId)
         {
-            if (await HasAdminRole())
+            if (await HasAdminRoleAsync())
                 return ProjectPermissionType.Admin;
 
             if (project.OwnerId == userId)
@@ -89,14 +90,46 @@ namespace Astraeus.Api.Services
             return userPermission?.HasPermission(projectPermissionType) ?? false;
         }
 
-        private async Task<bool> HasAdminRole()
+        public async Task<bool> HasAdminRoleAsync()
         {
             var user = httpContextAccessor.HttpContext?.User;
-            if (user is not null && user.IsInRole("admin"))
-                return true;
+            if (user is null)
+            {
+                return false;
+            }
 
-            return false;
+            var result = await authorizationService.AuthorizeAsync(user, "AdminOnly");
+            return result.Succeeded;
         }
+
+        //private async Task<bool> HasAdminRole()
+        //{
+        //    var user = httpContextAccessor.HttpContext?.User;
+        //    if (user is not null)
+        //    {
+        //        //var adminGroups = configuration
+        //        //.GetSection("Authorization:AdminGroups")
+        //        //.Get<string[]>() ?? [];
+
+        //        //services.AddAuthorizationBuilder()
+        //        //    .AddPolicy("AdminOnly", policy =>
+        //        //    {
+        //        //        policy.RequireAuthenticatedUser();
+
+        //        //        if (adminGroups.Length > 0)
+        //        //            policy.RequireRole(adminGroups);
+        //        //        else
+        //        //            policy.RequireAssertion(_ => false);
+        //        //    });
+
+        //        // Check if the user has the "AdminOnly" policy
+        //        // isInRole does not work with policies
+
+        //    }
+
+
+        //    return false;
+        //}
 
         //private async Task ValidateUserAccess(ProjectEntity project)
         //{

@@ -108,6 +108,12 @@ namespace Astraeus.Api.Services
             return projectResponses;
         }
 
+        public async Task<List<ProjectResponse>> GetAllProjects()
+        {
+            var projects = await projectRepository.GetAllProjects();
+            return projects.Select(p => new ProjectResponse(p.Id, p.CodeName, p.Name, p.Owner?.DisplayName ?? "This project has no owner", p.CreatedAt, ProjectPermissionType.Admin)).ToList();
+        }
+
         public async Task<ProjectResponse> GetProjectByIdOrCodename(string projectId)
         {
             ProjectEntity? project;

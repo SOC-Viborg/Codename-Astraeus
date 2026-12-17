@@ -100,6 +100,11 @@ namespace Astraeus.Blazor.Services
             return await GetAsync<List<ProjectResponse>>("Project/SharedProjects");
         }
 
+        public async Task<ApiResponse<List<ProjectResponse>>> GetAllProjects()
+        {
+            return await GetAsync<List<ProjectResponse>>("Project/AllProjects");
+        }
+
         public async Task<ApiResponse<ProjectResponse>> GetProjectByIdOrCodename(string projectId)
         {
             return await GetAsync<ProjectResponse>($"Project/{projectId}");
